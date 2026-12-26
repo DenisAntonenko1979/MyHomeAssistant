@@ -464,6 +464,41 @@ entry_door_overlay = svg_overlay(
     f"[[[ return entity?.state === 'on' ? `{entry_door_open_svg}` : ''; ]]]",
 )
 
+# 7. Новогодний падающий снег поверх тёмного фона (лёгкий SVG, pointer-events: none)
+snow_flakes = []
+for i in range(28):
+    x = int((i * 37 + 17) % 100)
+    r = [1.4, 2.0, 2.6, 1.7][i % 4]
+    dur = 9 + (i % 7) * 1.8
+    delay = -((i * 1.7) % dur)
+    op = [0.45, 0.65, 0.80, 0.55][i % 4]
+    cls = "sn1" if i % 2 == 0 else "sn2"
+    snow_flakes.append(
+        f'<circle class="{cls}" cx="{x}%" cy="0" r="{r}" fill="#e8f6ff" opacity="{op}" '
+        f'style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s;"/>'
+    )
+snow_svg = '<svg viewBox="0 0 1344 756" style="width:100%;height:auto;display:block;overflow:hidden;">' + "".join(snow_flakes) + "</svg>"
+new_year_snow_overlay = svg_overlay(
+    "sun.sun", "50%", "50%", "100%",
+    f"[[[ return `{snow_svg}`; ]]]",
+    extra_styles="""
+@keyframes snFall1 {
+  0% { transform: translate(0px, -20px); opacity: 0; }
+  10% { opacity: 0.75; }
+  90% { opacity: 0.65; }
+  100% { transform: translate(28px, 780px); opacity: 0; }
+}
+@keyframes snFall2 {
+  0% { transform: translate(0px, -20px); opacity: 0; }
+  10% { opacity: 0.70; }
+  90% { opacity: 0.60; }
+  100% { transform: translate(-26px, 780px); opacity: 0; }
+}
+.sn1 { animation: snFall1 12s linear infinite; }
+.sn2 { animation: snFall2 14s linear infinite; }
+""",
+)
+
 
 CAM_OPTIONS = [
     ("Домофон", "camera.ulitsa_camera_doorphone", "mdi:doorbell-video"),
@@ -663,6 +698,7 @@ elements = [
     kitchen_flood_overlay,
     terrace_door_overlay,
     entry_door_overlay,
+    new_year_snow_overlay,
     sconce_halo("switch.lumi_lumi_switch_l2aeu1_vykliuchatel", "41.5%", "34.5%", "left"),
     sconce_halo("switch.lumi_lumi_switch_l2aeu1_vykliuchatel_2", "41.5%", "42.0%", "left"),
     sconce_halo("switch.bra_vykliuchatel", "51.0%", "73.5%", "right"),
@@ -760,7 +796,7 @@ dashboard_config = {
             "title": "3D План",
             "path": "plan",
             "type": "panel",
-            "theme": "ios-dark-mode-dark-blue",
+            "theme": "New Year Animated",
             "background": "#1e2430",
             "cards": [
                 {
