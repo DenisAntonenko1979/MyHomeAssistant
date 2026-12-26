@@ -1,0 +1,2233 @@
+button_card_templates:
+  fp_base:
+    show_name: false
+    show_state: false
+    show_label: false
+    tap_action:
+      action: toggle
+    hold_action:
+      action: more-info
+    extra_styles: "\n@keyframes fpAmberPulse {\n  0%, 100% { box-shadow: 0 0 8px rgba(255,170,0,0.60),\
+      \ 0 0 0 0 rgba(255,196,0,0.55); transform: scale(1); }\n  50% { box-shadow:\
+      \ 0 0 24px rgba(255,185,0,1), 0 0 0 6px rgba(255,196,0,0); transform: scale(1.08);\
+      \ }\n}\n@keyframes fpCyanPulse {\n  0%, 100% { box-shadow: 0 0 8px rgba(0,229,255,0.60),\
+      \ 0 0 0 0 rgba(0,229,255,0.55); transform: scale(1); }\n  50% { box-shadow:\
+      \ 0 0 24px rgba(0,229,255,1), 0 0 0 6px rgba(0,229,255,0); transform: scale(1.08);\
+      \ }\n}\n@keyframes fpPurplePulse {\n  0%, 100% { box-shadow: 0 0 8px rgba(186,104,200,0.65);\
+      \ transform: scale(1); }\n  50% { box-shadow: 0 0 24px rgba(206,147,216,1);\
+      \ transform: scale(1.08); }\n}\n@keyframes fpAlertPulse {\n  0%, 100% { box-shadow:\
+      \ 0 0 10px rgba(255,82,82,0.75); transform: scale(1); }\n  50% { box-shadow:\
+      \ 0 0 26px rgba(255,82,82,1); transform: scale(1.10); }\n}\n"
+    styles:
+      card:
+      - width: 37px
+      - height: 37px
+      - border-radius: 50%!important
+      - padding: '0'
+      - background: rgba(10,20,34,0.82)!important
+      - border: 1px solid rgba(0,229,255,0.45)!important
+      - box-shadow: 0 2px 8px rgba(0,0,0,0.5)
+      icon:
+      - width: 21px
+      - color: '#7dd8e8'
+  fp_icon:
+    template: fp_base
+    extra_styles: "\n@keyframes fpAmberPulse {\n  0%, 100% { box-shadow: 0 0 8px rgba(255,170,0,0.60),\
+      \ 0 0 0 0 rgba(255,196,0,0.55); transform: scale(1); }\n  50% { box-shadow:\
+      \ 0 0 24px rgba(255,185,0,1), 0 0 0 6px rgba(255,196,0,0); transform: scale(1.08);\
+      \ }\n}\n@keyframes fpCyanPulse {\n  0%, 100% { box-shadow: 0 0 8px rgba(0,229,255,0.60),\
+      \ 0 0 0 0 rgba(0,229,255,0.55); transform: scale(1); }\n  50% { box-shadow:\
+      \ 0 0 24px rgba(0,229,255,1), 0 0 0 6px rgba(0,229,255,0); transform: scale(1.08);\
+      \ }\n}\n@keyframes fpPurplePulse {\n  0%, 100% { box-shadow: 0 0 8px rgba(186,104,200,0.65);\
+      \ transform: scale(1); }\n  50% { box-shadow: 0 0 24px rgba(206,147,216,1);\
+      \ transform: scale(1.08); }\n}\n@keyframes fpAlertPulse {\n  0%, 100% { box-shadow:\
+      \ 0 0 10px rgba(255,82,82,0.75); transform: scale(1); }\n  50% { box-shadow:\
+      \ 0 0 26px rgba(255,82,82,1); transform: scale(1.10); }\n}\n"
+    state:
+    - value: 'on'
+      styles:
+        card:
+        - background: rgba(255,170,0,0.36)!important
+        - border: '1.5px solid #ffc400!important'
+        - animation: fpAmberPulse 1.8s ease-in-out infinite
+        icon:
+        - color: '#ffca28'
+    - value: unavailable
+      styles:
+        card:
+        - opacity: '0.5'
+        icon:
+        - color: '#607d8b'
+  fp_cyan:
+    template: fp_base
+    extra_styles: "\n@keyframes fpAmberPulse {\n  0%, 100% { box-shadow: 0 0 8px rgba(255,170,0,0.60),\
+      \ 0 0 0 0 rgba(255,196,0,0.55); transform: scale(1); }\n  50% { box-shadow:\
+      \ 0 0 24px rgba(255,185,0,1), 0 0 0 6px rgba(255,196,0,0); transform: scale(1.08);\
+      \ }\n}\n@keyframes fpCyanPulse {\n  0%, 100% { box-shadow: 0 0 8px rgba(0,229,255,0.60),\
+      \ 0 0 0 0 rgba(0,229,255,0.55); transform: scale(1); }\n  50% { box-shadow:\
+      \ 0 0 24px rgba(0,229,255,1), 0 0 0 6px rgba(0,229,255,0); transform: scale(1.08);\
+      \ }\n}\n@keyframes fpPurplePulse {\n  0%, 100% { box-shadow: 0 0 8px rgba(186,104,200,0.65);\
+      \ transform: scale(1); }\n  50% { box-shadow: 0 0 24px rgba(206,147,216,1);\
+      \ transform: scale(1.08); }\n}\n@keyframes fpAlertPulse {\n  0%, 100% { box-shadow:\
+      \ 0 0 10px rgba(255,82,82,0.75); transform: scale(1); }\n  50% { box-shadow:\
+      \ 0 0 26px rgba(255,82,82,1); transform: scale(1.10); }\n}\n"
+    state:
+    - value: 'on'
+      styles:
+        card:
+        - background: rgba(0,229,255,0.34)!important
+        - border: '1.5px solid #00e5ff!important'
+        - animation: fpCyanPulse 1.8s ease-in-out infinite
+        icon:
+        - color: '#00e5ff'
+    - value: unavailable
+      styles:
+        card:
+        - opacity: '0.5'
+        icon:
+        - color: '#607d8b'
+  fp_fan:
+    template: fp_base
+    extra_styles: "\n@keyframes fpAmberPulse {\n  0%, 100% { box-shadow: 0 0 8px rgba(255,170,0,0.60),\
+      \ 0 0 0 0 rgba(255,196,0,0.55); transform: scale(1); }\n  50% { box-shadow:\
+      \ 0 0 24px rgba(255,185,0,1), 0 0 0 6px rgba(255,196,0,0); transform: scale(1.08);\
+      \ }\n}\n@keyframes fpCyanPulse {\n  0%, 100% { box-shadow: 0 0 8px rgba(0,229,255,0.60),\
+      \ 0 0 0 0 rgba(0,229,255,0.55); transform: scale(1); }\n  50% { box-shadow:\
+      \ 0 0 24px rgba(0,229,255,1), 0 0 0 6px rgba(0,229,255,0); transform: scale(1.08);\
+      \ }\n}\n@keyframes fpPurplePulse {\n  0%, 100% { box-shadow: 0 0 8px rgba(186,104,200,0.65);\
+      \ transform: scale(1); }\n  50% { box-shadow: 0 0 24px rgba(206,147,216,1);\
+      \ transform: scale(1.08); }\n}\n@keyframes fpAlertPulse {\n  0%, 100% { box-shadow:\
+      \ 0 0 10px rgba(255,82,82,0.75); transform: scale(1); }\n  50% { box-shadow:\
+      \ 0 0 26px rgba(255,82,82,1); transform: scale(1.10); }\n}\n"
+    styles:
+      card:
+      - background: rgba(10,20,34,0.84)!important
+      - border: 1px solid rgba(120,144,156,0.55)!important
+      icon:
+      - color: '#78909c'
+    state:
+    - value: 'on'
+      spin: true
+      styles:
+        card:
+        - background: rgba(0,184,212,0.38)!important
+        - border: '1.5px solid #00e5ff!important'
+        - animation: fpCyanPulse 1.8s ease-in-out infinite
+        icon:
+        - color: '#e0f7fa'
+  fp_motion:
+    template: fp_base
+    tap_action:
+      action: more-info
+    styles:
+      card:
+      - width: 32px
+      - height: 32px
+      icon:
+      - width: 18px
+    state:
+    - value: 'on'
+      styles:
+        card:
+        - background: rgba(0,230,118,0.28)!important
+        - border: '1.5px solid #00e676!important'
+        - box-shadow: 0 0 14px rgba(0,230,118,0.85)!important
+        icon:
+        - color: '#00e676'
+  fp_alert:
+    template: fp_base
+    extra_styles: "\n@keyframes fpAmberPulse {\n  0%, 100% { box-shadow: 0 0 8px rgba(255,170,0,0.60),\
+      \ 0 0 0 0 rgba(255,196,0,0.55); transform: scale(1); }\n  50% { box-shadow:\
+      \ 0 0 24px rgba(255,185,0,1), 0 0 0 6px rgba(255,196,0,0); transform: scale(1.08);\
+      \ }\n}\n@keyframes fpCyanPulse {\n  0%, 100% { box-shadow: 0 0 8px rgba(0,229,255,0.60),\
+      \ 0 0 0 0 rgba(0,229,255,0.55); transform: scale(1); }\n  50% { box-shadow:\
+      \ 0 0 24px rgba(0,229,255,1), 0 0 0 6px rgba(0,229,255,0); transform: scale(1.08);\
+      \ }\n}\n@keyframes fpPurplePulse {\n  0%, 100% { box-shadow: 0 0 8px rgba(186,104,200,0.65);\
+      \ transform: scale(1); }\n  50% { box-shadow: 0 0 24px rgba(206,147,216,1);\
+      \ transform: scale(1.08); }\n}\n@keyframes fpAlertPulse {\n  0%, 100% { box-shadow:\
+      \ 0 0 10px rgba(255,82,82,0.75); transform: scale(1); }\n  50% { box-shadow:\
+      \ 0 0 26px rgba(255,82,82,1); transform: scale(1.10); }\n}\n"
+    tap_action:
+      action: more-info
+    styles:
+      card:
+      - width: 32px
+      - height: 32px
+      icon:
+      - width: 18px
+    state:
+    - value: 'on'
+      styles:
+        card:
+        - background: rgba(255,82,82,0.40)!important
+        - border: '1.5px solid #ff5252!important'
+        - animation: fpAlertPulse 1.4s ease-in-out infinite
+        icon:
+        - color: '#ff5252'
+  fp_door:
+    template: fp_base
+    extra_styles: "\n@keyframes fpAmberPulse {\n  0%, 100% { box-shadow: 0 0 8px rgba(255,170,0,0.60),\
+      \ 0 0 0 0 rgba(255,196,0,0.55); transform: scale(1); }\n  50% { box-shadow:\
+      \ 0 0 24px rgba(255,185,0,1), 0 0 0 6px rgba(255,196,0,0); transform: scale(1.08);\
+      \ }\n}\n@keyframes fpCyanPulse {\n  0%, 100% { box-shadow: 0 0 8px rgba(0,229,255,0.60),\
+      \ 0 0 0 0 rgba(0,229,255,0.55); transform: scale(1); }\n  50% { box-shadow:\
+      \ 0 0 24px rgba(0,229,255,1), 0 0 0 6px rgba(0,229,255,0); transform: scale(1.08);\
+      \ }\n}\n@keyframes fpPurplePulse {\n  0%, 100% { box-shadow: 0 0 8px rgba(186,104,200,0.65);\
+      \ transform: scale(1); }\n  50% { box-shadow: 0 0 24px rgba(206,147,216,1);\
+      \ transform: scale(1.08); }\n}\n@keyframes fpAlertPulse {\n  0%, 100% { box-shadow:\
+      \ 0 0 10px rgba(255,82,82,0.75); transform: scale(1); }\n  50% { box-shadow:\
+      \ 0 0 26px rgba(255,82,82,1); transform: scale(1.10); }\n}\n"
+    tap_action:
+      action: more-info
+    styles:
+      card:
+      - width: 32px
+      - height: 32px
+      - background: '#1b8a3e!important'
+      - border: '1.5px solid #69f0ae!important'
+      - box-shadow: 0 0 10px rgba(0,230,118,0.45)!important
+      icon:
+      - width: 18px
+      - color: '#ffffff'
+    state:
+    - value: 'on'
+      icon: mdi:door-open
+      styles:
+        card:
+        - background: '#d32f2f!important'
+        - border: '1.5px solid #ff8a80!important'
+        - animation: fpAlertPulse 1.4s ease-in-out infinite
+        icon:
+        - color: '#ffffff'
+    - value: unlocked
+      icon: mdi:lock-open-variant
+      styles:
+        card:
+        - background: '#d32f2f!important'
+        - border: '1.5px solid #ff8a80!important'
+        - animation: fpAlertPulse 1.4s ease-in-out infinite
+        icon:
+        - color: '#ffffff'
+  fp_pill:
+    show_name: false
+    show_state: false
+    show_label: true
+    tap_action:
+      action: more-info
+    styles:
+      card:
+      - width: auto
+      - height: 28px
+      - border-radius: 999px!important
+      - padding: 0 9px
+      - background: rgba(8,18,30,0.86)!important
+      - border: 1px solid rgba(0,229,255,0.45)!important
+      grid:
+      - grid-template-areas: '"i l"'
+      - grid-template-columns: auto auto
+      - column-gap: 4px
+      icon:
+      - width: 15px
+      - color: '#4dd0e1'
+      label:
+      - font-size: 11.5px
+      - font-weight: '700'
+      - color: '#eafcff'
+      - white-space: nowrap
+kiosk_mode:
+  mobile_settings:
+    custom_width: 1280
+    hide_header: false
+    hide_sidebar: true
+title: 3D План
+views:
+- title: 3D План
+  path: plan
+  type: panel
+  theme: ios-dark-mode-dark-blue
+  background: '#1e2430'
+  cards:
+  - type: picture-elements
+    image: /local/floorplan_v3.jpg?v=3
+    card_mod:
+      style: 'ha-card{background:#1e2430!important;border:none!important;box-shadow:none!important;border-radius:0!important;max-height:calc(100vh
+        - 56px)!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;}
+        #root{width:100%!important;max-width:calc((100vh - 56px) * 1.7778)!important;margin:0
+        auto!important;}'
+    elements:
+    - type: custom:button-card
+      entity: light.ulitsa_umnoe_rele_terassa
+      show_icon: false
+      show_name: false
+      show_state: false
+      show_label: true
+      tap_action:
+        action: none
+      label: '[[[ return entity?.state === ''on'' ? `<svg viewBox="0 0 200 105" style="width:100%;height:auto;display:block;overflow:visible;"><path
+        d="M8,100 L8,8 L192,8 L192,100" fill="none" stroke="rgba(255,213,79,0.75)"
+        stroke-width="1.8"/><circle class="gb" cx="10" cy="8" r="3.6" fill="#ffd54f"
+        style="animation-delay:0.00s"/><circle class="gb" cx="28" cy="8" r="3.6" fill="#ffab00"
+        style="animation-delay:0.27s"/><circle class="gb" cx="46" cy="8" r="3.6" fill="#fff59d"
+        style="animation-delay:0.54s"/><circle class="gb" cx="64" cy="8" r="3.6" fill="#ffd54f"
+        style="animation-delay:0.81s"/><circle class="gb" cx="82" cy="8" r="3.6" fill="#ffab00"
+        style="animation-delay:1.08s"/><circle class="gb" cx="100" cy="8" r="3.6"
+        fill="#fff59d" style="animation-delay:1.35s"/><circle class="gb" cx="118"
+        cy="8" r="3.6" fill="#ffd54f" style="animation-delay:1.62s"/><circle class="gb"
+        cx="136" cy="8" r="3.6" fill="#ffab00" style="animation-delay:1.89s"/><circle
+        class="gb" cx="154" cy="8" r="3.6" fill="#fff59d" style="animation-delay:0.16s"/><circle
+        class="gb" cx="172" cy="8" r="3.6" fill="#ffd54f" style="animation-delay:0.43s"/><circle
+        class="gb" cx="190" cy="8" r="3.6" fill="#ffab00" style="animation-delay:0.70s"/><circle
+        class="gb" cx="8" cy="26" r="3.6" fill="#ffab00" style="animation-delay:0.40s"/><circle
+        class="gb" cx="192" cy="26" r="3.6" fill="#fff59d" style="animation-delay:0.80s"/><circle
+        class="gb" cx="8" cy="48" r="3.6" fill="#ffd54f" style="animation-delay:0.75s"/><circle
+        class="gb" cx="192" cy="48" r="3.6" fill="#ffd54f" style="animation-delay:1.11s"/><circle
+        class="gb" cx="8" cy="70" r="3.6" fill="#fff59d" style="animation-delay:1.10s"/><circle
+        class="gb" cx="192" cy="70" r="3.6" fill="#ffab00" style="animation-delay:1.42s"/><circle
+        class="gb" cx="8" cy="92" r="3.6" fill="#ffab00" style="animation-delay:1.45s"/><circle
+        class="gb" cx="192" cy="92" r="3.6" fill="#fff59d" style="animation-delay:1.73s"/></svg>`
+        : `<svg viewBox="0 0 200 105" style="width:100%;height:auto;display:block;overflow:visible;"><path
+        d="M8,100 L8,8 L192,8 L192,100" fill="none" stroke="rgba(55,65,78,0.85)" stroke-width="1.5"/><circle
+        cx="10" cy="8" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)"
+        stroke-width="0.9"/><circle cx="28" cy="8" r="3.0" fill="rgba(165,180,195,0.45)"
+        stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle cx="46" cy="8" r="3.0"
+        fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle
+        cx="64" cy="8" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)"
+        stroke-width="0.9"/><circle cx="82" cy="8" r="3.0" fill="rgba(165,180,195,0.45)"
+        stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle cx="100" cy="8" r="3.0"
+        fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle
+        cx="118" cy="8" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)"
+        stroke-width="0.9"/><circle cx="136" cy="8" r="3.0" fill="rgba(165,180,195,0.45)"
+        stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle cx="154" cy="8" r="3.0"
+        fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle
+        cx="172" cy="8" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)"
+        stroke-width="0.9"/><circle cx="190" cy="8" r="3.0" fill="rgba(165,180,195,0.45)"
+        stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle cx="8" cy="26" r="3.0"
+        fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle
+        cx="192" cy="26" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)"
+        stroke-width="0.9"/><circle cx="8" cy="48" r="3.0" fill="rgba(165,180,195,0.45)"
+        stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle cx="192" cy="48"
+        r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle
+        cx="8" cy="70" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)"
+        stroke-width="0.9"/><circle cx="192" cy="70" r="3.0" fill="rgba(165,180,195,0.45)"
+        stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle cx="8" cy="92" r="3.0"
+        fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle
+        cx="192" cy="92" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)"
+        stroke-width="0.9"/></svg>`; ]]]'
+      styles:
+        card:
+        - width: 100%
+        - background: transparent!important
+        - border: none!important
+        - box-shadow: none!important
+        - padding: '0'
+        - pointer-events: none
+        - overflow: visible
+        grid:
+        - grid-template-areas: '"l"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: 1fr
+        label:
+        - width: 100%
+        - display: block
+        - pointer-events: none
+      style:
+        left: 46.2%
+        top: 11.2%
+        width: 17.2%
+        pointer-events: none
+      extra_styles: '@keyframes fpTwinkle{0%,100%{opacity:.35;filter:drop-shadow(0
+        0 2px #ffab00);}50%{opacity:1;filter:drop-shadow(0 0 10px #fff176);}} .gb{animation:fpTwinkle
+        1.6s ease-in-out infinite;}'
+    - type: custom:button-card
+      entity: media_player.smart_tv_pro_2
+      show_icon: false
+      show_name: false
+      show_state: false
+      show_label: true
+      tap_action:
+        action: none
+      label: '[[[ const on = [''on'',''playing'',''paused''].includes(states[''media_player.smart_tv_pro_2'']?.state)
+        || states[''remote.smart_tv_pro'']?.state === ''on'' || [''on'',''playing'',''paused''].includes(states[''media_player.smart_tv_pro_3'']?.state)
+        || states[''binary_sensor.55c765_screen'']?.state === ''on''; return on ?
+        `<svg viewBox="0 0 120 180" style="width:100%;height:auto;display:block;overflow:visible;"><defs><radialGradient
+        id="tvg" cx="100%" cy="50%" r="85%"><stop offset="0%" stop-color="rgba(0,229,255,0.82)"/><stop
+        offset="45%" stop-color="rgba(64,196,255,0.38)"/><stop offset="100%" stop-color="rgba(0,229,255,0)"/></radialGradient></defs><polygon
+        class="tvs" points="120,28 120,152 0,180 0,0" fill="url(#tvg)"/></svg>` :
+        ''''; ]]]'
+      styles:
+        card:
+        - width: 100%
+        - background: transparent!important
+        - border: none!important
+        - box-shadow: none!important
+        - padding: '0'
+        - pointer-events: none
+        - overflow: visible
+        grid:
+        - grid-template-areas: '"l"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: 1fr
+        label:
+        - width: 100%
+        - display: block
+        - pointer-events: none
+      style:
+        left: 48.2%
+        top: 41.5%
+        width: 8.8%
+        pointer-events: none
+      extra_styles: '@keyframes fpTv{0%,100%{opacity:.62;filter:hue-rotate(0deg);}33%{opacity:1;filter:hue-rotate(22deg);}66%{opacity:.72;filter:hue-rotate(-18deg);}}
+        .tvs{animation:fpTv 2.6s ease-in-out infinite;}'
+      triggers_update:
+      - media_player.smart_tv_pro_2
+      - remote.smart_tv_pro
+      - media_player.smart_tv_pro_3
+      - binary_sensor.55c765_screen
+    - type: custom:button-card
+      entity: cover.spalnia_motor_dlia_shtor
+      show_icon: false
+      show_name: false
+      show_state: false
+      show_label: true
+      tap_action:
+        action: none
+      label: "[[[\n      const st = entity?.state;\n      const pos = st === 'opening'\
+        \ ? 100 : (st === 'closing' ? 0 : (entity?.attributes?.current_position ??\
+        \ (st === 'open' ? 100 : 0)));\n      const w = Math.round(18 + (100 - pos)\
+        \ * 0.80);\n      const col = pos < 20 ? '#00e5ff' : '#ffca28';\n      return\
+        \ `<svg viewBox=\"0 0 100 28\" style=\"width:100%;height:auto;display:block;overflow:visible;\"\
+        >\n        <defs><pattern id=\"pl\" width=\"8\" height=\"28\" patternUnits=\"\
+        userSpaceOnUse\">\n          <rect width=\"4\" height=\"28\" fill=\"rgba(165,195,208,0.95)\"\
+        />\n          <rect x=\"4\" width=\"4\" height=\"28\" fill=\"rgba(115,148,164,0.95)\"\
+        />\n        </pattern></defs>\n        <line x1=\"0\" y1=\"3\" x2=\"100\"\
+        \ y2=\"3\" stroke=\"rgba(255,255,255,0.45)\" stroke-width=\"2\"/>\n      \
+        \  <rect x=\"0\" y=\"5\" width=\"${w}\" height=\"20\" rx=\"3\" fill=\"url(#pl)\"\
+        \ stroke=\"${col}\" stroke-width=\"1.8\" style=\"transition:width 2.8s ease-in-out;\"\
+        />\n      </svg>`;\n    ]]]"
+      styles:
+        card:
+        - width: 100%
+        - background: transparent!important
+        - border: none!important
+        - box-shadow: none!important
+        - padding: '0'
+        - pointer-events: none
+        - overflow: visible
+        grid:
+        - grid-template-areas: '"l"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: 1fr
+        label:
+        - width: 100%
+        - display: block
+        - pointer-events: none
+      style:
+        left: 61.0%
+        top: 21.6%
+        width: 7.4%
+        pointer-events: none
+    - type: custom:button-card
+      entity: light.spalnia_podstvetka
+      show_icon: false
+      show_name: false
+      show_state: false
+      show_label: true
+      tap_action:
+        action: none
+      label: '[[[ return entity?.state === ''on'' ? `<svg viewBox="0 0 36 124" style="width:100%;height:auto;display:block;overflow:visible;"><defs><linearGradient
+        id="hbg" x1="100%" y1="0%" x2="0%" y2="0%"><stop offset="0%" stop-color="rgba(0,229,255,0.72)"/><stop
+        offset="100%" stop-color="rgba(0,229,255,0)"/></linearGradient></defs><rect
+        class="hba" x="0" y="6" width="26" height="112" rx="4" fill="url(#hbg)"/><line
+        x1="24" y1="8" x2="24" y2="116" stroke="rgba(0,229,255,0.85)" stroke-width="2"/><circle
+        class="hb" cx="24" cy="12" r="3.2" fill="#00e5ff" style="animation-delay:0.00s"/><circle
+        class="hb" cx="24" cy="26" r="3.2" fill="#80f4ff" style="animation-delay:0.25s"/><circle
+        class="hb" cx="24" cy="40" r="3.2" fill="#40c4ff" style="animation-delay:0.50s"/><circle
+        class="hb" cx="24" cy="54" r="3.2" fill="#00e5ff" style="animation-delay:0.75s"/><circle
+        class="hb" cx="24" cy="68" r="3.2" fill="#80f4ff" style="animation-delay:1.00s"/><circle
+        class="hb" cx="24" cy="82" r="3.2" fill="#40c4ff" style="animation-delay:1.25s"/><circle
+        class="hb" cx="24" cy="96" r="3.2" fill="#00e5ff" style="animation-delay:1.50s"/><circle
+        class="hb" cx="24" cy="110" r="3.2" fill="#80f4ff" style="animation-delay:1.75s"/></svg>`
+        : `<svg viewBox="0 0 36 124" style="width:100%;height:auto;display:block;overflow:visible;"><line
+        x1="24" y1="8" x2="24" y2="116" stroke="rgba(60,72,85,0.8)" stroke-width="1.6"/><circle
+        cx="24" cy="12" r="2.5" fill="rgba(140,160,175,0.45)" stroke="rgba(45,55,65,0.8)"
+        stroke-width="0.8"/><circle cx="24" cy="26" r="2.5" fill="rgba(140,160,175,0.45)"
+        stroke="rgba(45,55,65,0.8)" stroke-width="0.8"/><circle cx="24" cy="40" r="2.5"
+        fill="rgba(140,160,175,0.45)" stroke="rgba(45,55,65,0.8)" stroke-width="0.8"/><circle
+        cx="24" cy="54" r="2.5" fill="rgba(140,160,175,0.45)" stroke="rgba(45,55,65,0.8)"
+        stroke-width="0.8"/><circle cx="24" cy="68" r="2.5" fill="rgba(140,160,175,0.45)"
+        stroke="rgba(45,55,65,0.8)" stroke-width="0.8"/><circle cx="24" cy="82" r="2.5"
+        fill="rgba(140,160,175,0.45)" stroke="rgba(45,55,65,0.8)" stroke-width="0.8"/><circle
+        cx="24" cy="96" r="2.5" fill="rgba(140,160,175,0.45)" stroke="rgba(45,55,65,0.8)"
+        stroke-width="0.8"/><circle cx="24" cy="110" r="2.5" fill="rgba(140,160,175,0.45)"
+        stroke="rgba(45,55,65,0.8)" stroke-width="0.8"/></svg>`; ]]]'
+      styles:
+        card:
+        - width: 100%
+        - background: transparent!important
+        - border: none!important
+        - box-shadow: none!important
+        - padding: '0'
+        - pointer-events: none
+        - overflow: visible
+        grid:
+        - grid-template-areas: '"l"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: 1fr
+        label:
+        - width: 100%
+        - display: block
+        - pointer-events: none
+      style:
+        left: 69.8%
+        top: 34.5%
+        width: 3.4%
+        pointer-events: none
+      extra_styles: '@keyframes hbGlow{0%,100%{opacity:.45;filter:drop-shadow(0 0
+        3px #00e5ff);}50%{opacity:1;filter:drop-shadow(0 0 10px #80f4ff);}} .hb{animation:hbGlow
+        1.8s ease-in-out infinite;} .hba{animation:hbGlow 2.4s ease-in-out infinite;}'
+    - type: custom:button-card
+      entity: binary_sensor.datchik_protechki
+      show_icon: false
+      show_name: false
+      show_state: false
+      show_label: true
+      tap_action:
+        action: none
+      label: '[[[ return entity?.state === ''on'' ? `<svg viewBox="0 0 160 160" style="width:100%;height:auto;display:block;overflow:visible;"><circle
+        class="fw1" cx="80" cy="80" r="68" fill="rgba(0,176,255,0.34)" stroke="rgba(64,196,255,0.9)"
+        stroke-width="3"/><circle class="fw2" cx="80" cy="80" r="68" fill="rgba(0,145,234,0.24)"
+        stroke="rgba(128,216,255,0.85)" stroke-width="2.5"/><rect x="24" y="66" width="112"
+        height="28" rx="14" fill="rgba(213,0,0,0.92)" stroke="#ff8a80" stroke-width="2"/><text
+        x="80" y="85" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">💧
+        ПРОТЕЧКА!</text></svg>` : ''''; ]]]'
+      styles:
+        card:
+        - width: 100%
+        - background: transparent!important
+        - border: none!important
+        - box-shadow: none!important
+        - padding: '0'
+        - pointer-events: none
+        - overflow: visible
+        grid:
+        - grid-template-areas: '"l"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: 1fr
+        label:
+        - width: 100%
+        - display: block
+        - pointer-events: none
+      style:
+        left: 44.0%
+        top: 84.0%
+        width: 12.5%
+        pointer-events: none
+      extra_styles: '@keyframes fwRip{0%{transform:scale(.35);opacity:.95;}100%{transform:scale(1.15);opacity:.08;}}
+        .fw1,.fw2{transform-origin:80px 80px;animation:fwRip 2.0s ease-out infinite;}
+        .fw2{animation-delay:1.0s;}'
+    - type: custom:button-card
+      entity: switch.lumi_lumi_switch_l2aeu1_vykliuchatel
+      show_icon: false
+      show_name: false
+      show_state: false
+      show_label: true
+      tap_action:
+        action: none
+      label: '[[[ return entity?.state === ''on'' ? `<svg viewBox="0 0 100 100" style="width:100%;height:auto;display:block;overflow:visible;"><defs><radialGradient
+        id="g_switch_lumi_lumi_switch_l2aeu1_vykliuchatel" cx="18%" cy="50%" r="58%"><stop
+        offset="0%" stop-color="rgba(255,205,70,0.72)"/><stop offset="48%" stop-color="rgba(255,175,30,0.32)"/><stop
+        offset="100%" stop-color="rgba(255,160,0,0)"/></radialGradient></defs><circle
+        class="sh" cx="50" cy="50" r="50" fill="url(#g_switch_lumi_lumi_switch_l2aeu1_vykliuchatel)"/></svg>`
+        : ''''; ]]]'
+      styles:
+        card:
+        - width: 100%
+        - background: transparent!important
+        - border: none!important
+        - box-shadow: none!important
+        - padding: '0'
+        - pointer-events: none
+        - overflow: visible
+        grid:
+        - grid-template-areas: '"l"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: 1fr
+        label:
+        - width: 100%
+        - display: block
+        - pointer-events: none
+      style:
+        left: 41.5%
+        top: 34.5%
+        width: 7.2%
+        pointer-events: none
+      extra_styles: '@keyframes shBreathe{0%,100%{opacity:.78;}50%{opacity:1;}} .sh{animation:shBreathe
+        2.6s ease-in-out infinite;}'
+    - type: custom:button-card
+      entity: switch.lumi_lumi_switch_l2aeu1_vykliuchatel_2
+      show_icon: false
+      show_name: false
+      show_state: false
+      show_label: true
+      tap_action:
+        action: none
+      label: '[[[ return entity?.state === ''on'' ? `<svg viewBox="0 0 100 100" style="width:100%;height:auto;display:block;overflow:visible;"><defs><radialGradient
+        id="g_switch_lumi_lumi_switch_l2aeu1_vykliuchatel_2" cx="18%" cy="50%" r="58%"><stop
+        offset="0%" stop-color="rgba(255,205,70,0.72)"/><stop offset="48%" stop-color="rgba(255,175,30,0.32)"/><stop
+        offset="100%" stop-color="rgba(255,160,0,0)"/></radialGradient></defs><circle
+        class="sh" cx="50" cy="50" r="50" fill="url(#g_switch_lumi_lumi_switch_l2aeu1_vykliuchatel_2)"/></svg>`
+        : ''''; ]]]'
+      styles:
+        card:
+        - width: 100%
+        - background: transparent!important
+        - border: none!important
+        - box-shadow: none!important
+        - padding: '0'
+        - pointer-events: none
+        - overflow: visible
+        grid:
+        - grid-template-areas: '"l"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: 1fr
+        label:
+        - width: 100%
+        - display: block
+        - pointer-events: none
+      style:
+        left: 41.5%
+        top: 42.0%
+        width: 7.2%
+        pointer-events: none
+      extra_styles: '@keyframes shBreathe{0%,100%{opacity:.78;}50%{opacity:1;}} .sh{animation:shBreathe
+        2.6s ease-in-out infinite;}'
+    - type: custom:button-card
+      entity: switch.bra_vykliuchatel
+      show_icon: false
+      show_name: false
+      show_state: false
+      show_label: true
+      tap_action:
+        action: none
+      label: '[[[ return entity?.state === ''on'' ? `<svg viewBox="0 0 100 100" style="width:100%;height:auto;display:block;overflow:visible;"><defs><radialGradient
+        id="g_switch_bra_vykliuchatel" cx="82%" cy="50%" r="58%"><stop offset="0%"
+        stop-color="rgba(255,205,70,0.72)"/><stop offset="48%" stop-color="rgba(255,175,30,0.32)"/><stop
+        offset="100%" stop-color="rgba(255,160,0,0)"/></radialGradient></defs><circle
+        class="sh" cx="50" cy="50" r="50" fill="url(#g_switch_bra_vykliuchatel)"/></svg>`
+        : ''''; ]]]'
+      styles:
+        card:
+        - width: 100%
+        - background: transparent!important
+        - border: none!important
+        - box-shadow: none!important
+        - padding: '0'
+        - pointer-events: none
+        - overflow: visible
+        grid:
+        - grid-template-areas: '"l"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: 1fr
+        label:
+        - width: 100%
+        - display: block
+        - pointer-events: none
+      style:
+        left: 51.0%
+        top: 73.5%
+        width: 7.2%
+        pointer-events: none
+      extra_styles: '@keyframes shBreathe{0%,100%{opacity:.78;}50%{opacity:1;}} .sh{animation:shBreathe
+        2.6s ease-in-out infinite;}'
+    - type: custom:button-card
+      entity: switch.bra_vykliuchatel_2
+      show_icon: false
+      show_name: false
+      show_state: false
+      show_label: true
+      tap_action:
+        action: none
+      label: '[[[ return entity?.state === ''on'' ? `<svg viewBox="0 0 100 100" style="width:100%;height:auto;display:block;overflow:visible;"><defs><radialGradient
+        id="g_switch_bra_vykliuchatel_2" cx="82%" cy="50%" r="58%"><stop offset="0%"
+        stop-color="rgba(255,205,70,0.72)"/><stop offset="48%" stop-color="rgba(255,175,30,0.32)"/><stop
+        offset="100%" stop-color="rgba(255,160,0,0)"/></radialGradient></defs><circle
+        class="sh" cx="50" cy="50" r="50" fill="url(#g_switch_bra_vykliuchatel_2)"/></svg>`
+        : ''''; ]]]'
+      styles:
+        card:
+        - width: 100%
+        - background: transparent!important
+        - border: none!important
+        - box-shadow: none!important
+        - padding: '0'
+        - pointer-events: none
+        - overflow: visible
+        grid:
+        - grid-template-areas: '"l"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: 1fr
+        label:
+        - width: 100%
+        - display: block
+        - pointer-events: none
+      style:
+        left: 51.0%
+        top: 80.5%
+        width: 7.2%
+        pointer-events: none
+      extra_styles: '@keyframes shBreathe{0%,100%{opacity:.78;}50%{opacity:1;}} .sh{animation:shBreathe
+        2.6s ease-in-out infinite;}'
+    - type: custom:button-card
+      template: fp_icon
+      entity: light.ulitsa_umnoe_rele_terassa
+      icon: mdi:outdoor-lamp
+      tooltip: Терраса 1 (Гирлянда)
+      style:
+        left: 41%
+        top: 12%
+    - type: custom:button-card
+      template: fp_icon
+      entity: light.ulitsa_umnoe_rele_terassa_2
+      icon: mdi:outdoor-lamp
+      tooltip: Терраса 2
+      style:
+        left: 50.5%
+        top: 12%
+    - type: custom:button-card
+      template: fp_motion
+      entity: binary_sensor.ulitsa_datchik_prisutstviia_ulitsa_zaniatost
+      icon: mdi:motion-sensor
+      tooltip: Присутствие терраса
+      style:
+        left: 46%
+        top: 14%
+    - type: custom:button-card
+      template: fp_door
+      entity: binary_sensor.unknown
+      icon: mdi:door-closed
+      tooltip: Дверь на террасу
+      style:
+        left: 46%
+        top: 21.5%
+    - type: custom:button-card
+      template: fp_motion
+      entity: binary_sensor.lumi_lumi_motion_agl02_zaniatost
+      icon: mdi:motion-sensor
+      tooltip: Движение и освещённость (Ванная)
+      style:
+        left: 30.2%
+        top: 30.5%
+    - type: custom:button-card
+      template: fp_fan
+      entity: switch.rozetka_ventiliator
+      icon: mdi:fan
+      tooltip: Вытяжной вентилятор
+      style:
+        left: 35.4%
+        top: 30.5%
+    - type: custom:button-card
+      template: fp_pill
+      entity: sensor.lumi_lumi_weather_temperatura_2
+      icon: mdi:thermometer
+      tooltip: Климат (Ванная)
+      style:
+        left: 31.8%
+        top: 39.5%
+      label: '[[[ const t=parseFloat(states[''sensor.lumi_lumi_weather_temperatura_2'']?.state);
+        const h=parseFloat(states[''sensor.lumi_lumi_weather_vlazhnost_2'']?.state);
+        return `${isNaN(t)?''—'':t.toFixed(1)}° ${isNaN(h)?''—'':Math.round(h)}%`;
+        ]]]'
+      triggers_update:
+      - sensor.lumi_lumi_weather_temperatura_2
+      - sensor.lumi_lumi_weather_vlazhnost_2
+    - type: custom:button-card
+      template: fp_icon
+      entity: switch.unknown
+      icon: mdi:vanity-light
+      tooltip: Свет над зеркалом
+      style:
+        left: 32.5%
+        top: 47.2%
+    - type: custom:button-card
+      template: fp_door
+      entity: lock.gostinaia_zamok_vkhodnoi_dveri
+      icon: mdi:lock
+      tooltip: Замок входной двери
+      style:
+        left: 31.5%
+        top: 68%
+    - type: custom:button-card
+      template: fp_door
+      entity: binary_sensor.datchik_dveri_vkhod
+      icon: mdi:door-closed
+      tooltip: Входная дверь
+      style:
+        left: 35.4%
+        top: 68%
+    - type: custom:button-card
+      template: fp_icon
+      entity: light.kabinet_torsher
+      icon: mdi:floor-lamp
+      tooltip: Торшер
+      style:
+        left: 40.2%
+        top: 26.5%
+    - type: custom:button-card
+      template: fp_icon
+      entity: switch.lumi_lumi_switch_l2aeu1_vykliuchatel
+      icon: mdi:wall-sconce
+      tooltip: Бра 1 (Зал)
+      style:
+        left: 39.2%
+        top: 34.5%
+    - type: custom:button-card
+      template: fp_icon
+      entity: switch.lumi_lumi_switch_l2aeu1_vykliuchatel_2
+      icon: mdi:wall-sconce
+      tooltip: Бра 2 (Зал)
+      style:
+        left: 39.2%
+        top: 42%
+    - type: custom:button-card
+      template: fp_pill
+      entity: climate.ochistitel_vozdukha
+      icon: mdi:air-purifier
+      tooltip: Очиститель воздуха
+      style:
+        left: 42%
+        top: 49.5%
+      label: '[[[ const pm=states[''sensor.ochistitel_vozdukha_uroven_chastits_pm2_5'']?.state;
+        return `PM ${pm??''—''}`; ]]]'
+      triggers_update:
+      - climate.ochistitel_vozdukha
+      - sensor.ochistitel_vozdukha_uroven_chastits_pm2_5
+    - type: custom:button-card
+      template: fp_cyan
+      entity: light.gostinaia_tv_backlight_3_lite
+      icon: mdi:television-ambient-light
+      tooltip: Govee подсветка ТВ
+      style:
+        left: 52.6%
+        top: 35.5%
+    - type: custom:button-card
+      template: fp_base
+      entity: media_player.smart_tv_pro_3
+      icon: mdi:television
+      tooltip: ТВ 55C765
+      style:
+        left: 52.6%
+        top: 41.5%
+      tap_action:
+        action: more-info
+      triggers_update:
+      - media_player.smart_tv_pro_3
+      - media_player.smart_tv_pro_2
+      - remote.smart_tv_pro
+      styles:
+        card:
+        - background: '[[[ return (states[''media_player.smart_tv_pro_2'']?.state
+            === ''on'' || states[''remote.smart_tv_pro'']?.state === ''on'') ? ''rgba(0,229,255,0.32)!important''
+            : ''rgba(10,20,34,0.82)!important''; ]]]'
+        - border: '[[[ return (states[''media_player.smart_tv_pro_2'']?.state ===
+            ''on'' || states[''remote.smart_tv_pro'']?.state === ''on'') ? ''1.5px
+            solid #00e5ff!important'' : ''1px solid rgba(0,229,255,0.45)!important'';
+            ]]]'
+        - animation: '[[[ return (states[''media_player.smart_tv_pro_2'']?.state ===
+            ''on'' || states[''remote.smart_tv_pro'']?.state === ''on'') ? ''fpCyanPulse
+            2.0s ease-in-out infinite'' : ''none''; ]]]'
+        icon:
+        - color: '[[[ return (states[''media_player.smart_tv_pro_2'']?.state === ''on''
+            || states[''remote.smart_tv_pro'']?.state === ''on'') ? ''#00e5ff'' :
+            ''#7dd8e8''; ]]]'
+    - type: custom:button-card
+      template: fp_base
+      entity: media_player.yandex_station_xb000000000000027121000295b158f4
+      icon: mdi:speaker
+      tooltip: Яндекс Станция Макс
+      style:
+        left: 52.6%
+        top: 47.8%
+      tap_action:
+        action: more-info
+      state:
+      - value: playing
+        styles:
+          card:
+          - background: rgba(156,39,176,0.36)!important
+          - border: '1.5px solid #ce93d8!important'
+          - animation: fpPurplePulse 1.8s ease-in-out infinite
+          icon:
+          - color: '#ce93d8'
+    - type: custom:button-card
+      template: fp_pill
+      entity: sensor.lumi_lumi_sensor_ht_agl02_temperatura
+      icon: mdi:thermometer
+      tooltip: Климат (Зал)
+      style:
+        left: 51.8%
+        top: 53.5%
+      label: '[[[ const t=parseFloat(states[''sensor.lumi_lumi_sensor_ht_agl02_temperatura'']?.state);
+        const h=parseFloat(states[''sensor.lumi_lumi_sensor_ht_agl02_vlazhnost'']?.state);
+        return `${isNaN(t)?''—'':t.toFixed(1)}° ${isNaN(h)?''—'':Math.round(h)}%`;
+        ]]]'
+      triggers_update:
+      - sensor.lumi_lumi_sensor_ht_agl02_temperatura
+      - sensor.lumi_lumi_sensor_ht_agl02_vlazhnost
+    - type: custom:button-card
+      template: fp_cyan
+      entity: camera.kladovka_videoregistrator_gostinaia
+      icon: mdi:cctv
+      tooltip: Камера Зал
+      style:
+        left: 52.8%
+        top: 24%
+      tap_action:
+        action: more-info
+    - type: custom:button-card
+      template: fp_icon
+      entity: switch.aqara_lumi_switch_acn058_vykliuchatel_3
+      icon: mdi:light-recessed
+      tooltip: Рабочая поверхность (Кухня)
+      style:
+        left: 46.5%
+        top: 89%
+    - type: custom:button-card
+      template: fp_icon
+      entity: switch.aqara_lumi_switch_acn058_vykliuchatel
+      icon: mdi:ceiling-light
+      tooltip: Свет над столом
+      style:
+        left: 47.2%
+        top: 76%
+    - type: custom:button-card
+      template: fp_icon
+      entity: switch.aqara_lumi_switch_acn058_vykliuchatel_2
+      icon: mdi:lightbulb-on
+      tooltip: Свет над мойкой
+      style:
+        left: 40.2%
+        top: 80%
+    - type: custom:button-card
+      template: fp_alert
+      entity: binary_sensor.datchik_protechki
+      icon: mdi:water-check
+      tooltip: Датчик протечки
+      style:
+        left: 40.2%
+        top: 86.5%
+      state:
+      - value: 'on'
+        icon: mdi:water-alert
+    - type: custom:button-card
+      template: fp_icon
+      entity: switch.bra_vykliuchatel
+      icon: mdi:wall-sconce
+      tooltip: Бра 1 (Кухня)
+      style:
+        left: 53.2%
+        top: 73.5%
+    - type: custom:button-card
+      template: fp_icon
+      entity: switch.bra_vykliuchatel_2
+      icon: mdi:wall-sconce
+      tooltip: Бра 2 (Кухня)
+      style:
+        left: 53.2%
+        top: 80.5%
+    - type: custom:button-card
+      template: fp_cyan
+      entity: switch.spalnia_rozetka_konditsioner
+      icon: mdi:air-conditioner
+      tooltip: Кондиционер (розетка)
+      style:
+        left: 56.6%
+        top: 23%
+    - type: custom:button-card
+      template: fp_motion
+      entity: binary_sensor.aqara_motion_and_light_sensor_p2_zaniatost
+      icon: mdi:motion-sensor
+      tooltip: Датчик движения P2 (Спальня)
+      style:
+        left: 56.6%
+        top: 28.5%
+    - type: custom:button-card
+      template: fp_base
+      entity: cover.spalnia_motor_dlia_shtor
+      icon: mdi:curtains-closed
+      tooltip: Шторы (Спальня)
+      style:
+        left: 60.8%
+        top: 26.5%
+      state:
+      - value: open
+        icon: mdi:curtains
+        styles:
+          card:
+          - background: rgba(255,170,0,0.34)!important
+          - border: '1.5px solid #ffc400!important'
+          icon:
+          - color: '#ffca28'
+    - type: custom:button-card
+      template: fp_cyan
+      entity: input_boolean.uvlazhnitel_spalnia_rabotaet
+      icon: mdi:air-humidifier
+      tooltip: Увлажнитель воздуха
+      style:
+        left: 56.5%
+        top: 34.8%
+      tap_action:
+        action: call-service
+        service: script.turn_on
+        service_data:
+          entity_id: '[[[ return entity?.state === ''on'' ? ''script.uvlazhnitel_spalnia_vykliuchit''
+            : ''script.uvlazhnitel_spalnia_vkliuchit''; ]]]'
+    - type: custom:button-card
+      template: fp_icon
+      entity: switch.lumi_lumi_switch_l1aeu1_2
+      icon: mdi:ceiling-light
+      tooltip: Свет спальня
+      style:
+        left: 61.2%
+        top: 41%
+    - type: custom:button-card
+      template: fp_cyan
+      entity: light.spalnia_podstvetka
+      icon: mdi:led-strip-variant
+      tooltip: Подсветка изголовья
+      style:
+        left: 68.5%
+        top: 34.5%
+    - type: custom:button-card
+      template: fp_base
+      entity: vacuum.pylik
+      icon: mdi:robot-vacuum
+      tooltip: Робот-пылесос
+      style:
+        left: 61.2%
+        top: 51.5%
+      tap_action:
+        action: more-info
+      card_mod:
+        style: "\n{% set r = states('sensor.pylik_current_room') | lower %}\n{% set\
+          \ pos = {'left': '61.2%', 'top': '51.5%'} %}\n{% if 'гостин' in r or 'зал'\
+          \ in r %}{% set pos = {'left': '46%', 'top': '38%'} %}\n{% elif 'кухн' in\
+          \ r %}{% set pos = {'left': '46%', 'top': '72%'} %}\n{% elif 'спальн' in\
+          \ r %}{% set pos = {'left': '63%', 'top': '33%'} %}\n{% elif 'кабинет' in\
+          \ r %}{% set pos = {'left': '63%', 'top': '80%'} %}\n{% elif 'коридор' in\
+          \ r %}{% set pos = {'left': '57%', 'top': '55%'} %}\n{% endif %}\n:host\
+          \ {\n  left: {{ pos.left }} !important;\n  top: {{ pos.top }} !important;\n\
+          \  transition: left 1.5s ease, top 1.5s ease !important;\n}\n"
+      state:
+      - value: cleaning
+        spin: true
+        styles:
+          card:
+          - background: rgba(0,229,255,0.34)!important
+          - border: '1.5px solid #00e5ff!important'
+          - animation: fpCyanPulse 1.8s ease-in-out infinite
+          icon:
+          - color: '#00e5ff'
+    - type: custom:button-card
+      template: fp_icon
+      entity: switch.lumi_lumi_switch_l1aeu1
+      icon: mdi:ceiling-light
+      tooltip: Свет кладовка
+      style:
+        left: 61.2%
+        top: 58.8%
+    - type: custom:button-card
+      template: fp_motion
+      entity: binary_sensor.expertwifi_ebg15_internet
+      icon: mdi:router-network-wireless
+      tooltip: Сетевое оборудование (ротанг)
+      style:
+        left: 67.4%
+        top: 65.8%
+    - type: custom:button-card
+      template: fp_icon
+      entity: light.lumi_lumi_switch_l2aeu1_osveshchenie_3
+      icon: mdi:ceiling-light
+      tooltip: Люстра 1 (Кабинет)
+      style:
+        left: 60.5%
+        top: 78.5%
+    - type: custom:button-card
+      template: fp_icon
+      entity: light.lumi_lumi_switch_l2aeu1_osveshchenie_4
+      icon: mdi:ceiling-light
+      tooltip: Люстра 2 (Кабинет)
+      style:
+        left: 65.5%
+        top: 78.5%
+    - type: custom:button-card
+      template: fp_cyan
+      entity: light.lenta
+      icon: mdi:led-strip-variant
+      tooltip: Лента (Кабинет)
+      style:
+        left: 59.5%
+        top: 88.5%
+    - type: custom:button-card
+      template: fp_cyan
+      entity: light.nochnik
+      icon: mdi:lamp
+      tooltip: Ночник (Кабинет)
+      style:
+        left: 67.8%
+        top: 83.5%
+    - type: custom:button-card
+      show_icon: false
+      show_name: false
+      show_state: false
+      show_label: true
+      triggers_update: all
+      tap_action:
+        action: navigate
+        navigation_path: /my-home/main
+      label: '[[[ const now=new Date(); const hhmm=now.toLocaleTimeString(''ru-RU'',{hour:''2-digit'',minute:''2-digit''});
+        const d=now.toLocaleDateString(''ru-RU'',{weekday:''short'',day:''numeric'',month:''short''});
+        const home=states[''input_boolean.kto_to_doma'']?.state===''on''; const wm={sunny:''☀️'',''clear-night'':''🌙'',cloudy:''☁️'',partlycloudy:''⛅'',rainy:''🌧️'',pouring:''🌧️'',snowy:''❄️'',fog:''🌫️'',windy:''💨''};
+        const w=wm[states[''weather.yandex_weather'']?.state]||''☁️''; return `<div
+        style="display:flex;flex-direction:column;align-items:center;gap:2px;"><div
+        style="font-size:24px;font-weight:800;color:#eafcff;line-height:1.05;">${hhmm}</div><div
+        style="font-size:11px;color:#9ed4e0;text-transform:capitalize;">${w} ${d}
+        · <span style="color:${home?''#69f0ae'':''#ffab40''}">${home?''Дома'':''Нет
+        дома''}</span></div></div>`; ]]]'
+      styles:
+        card:
+        - background: rgba(10,20,34,0.80)!important
+        - border: 1px solid rgba(0,229,255,0.28)!important
+        - border-radius: 14px!important
+        - padding: 8px 10px
+        label:
+        - width: 100%
+      style:
+        left: 63.8%
+        top: 10.5%
+        width: 16.5%
+    - type: custom:button-card
+      show_icon: false
+      show_name: false
+      show_state: false
+      show_label: true
+      label: '[[[ const t=parseFloat(states[''sensor.datchik_temperatury_ulitsa_temperatura'']?.state);
+        const h=parseFloat(states[''sensor.datchik_temperatury_ulitsa_vlazhnost'']?.state);
+        return `<div style="display:flex;justify-content:space-between;align-items:center;"><span
+        style="font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;">Улица</span><span
+        style="font-size:12px;font-weight:700;color:#fff;">${isNaN(t)?''—'':t.toFixed(1)+''°C''}
+        · ${isNaN(h)?''—'':Math.round(h)+''%''}</span></div>`; ]]]'
+      triggers_update: all
+      tap_action:
+        action: none
+      custom_fields:
+        body:
+          card:
+            type: grid
+            columns: 2
+            square: false
+            cards:
+            - type: custom:button-card
+              entity: binary_sensor.datchik_dveri_kalitka_otkrytie
+              triggers_update:
+              - binary_sensor.datchik_dveri_kalitka_otkrytie
+              icon: mdi:gate
+              name: Калитка
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: more-info
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: '#d32f2f!important'
+                  - border: '1px solid #ff8a80!important'
+                  icon:
+                  - color: '#ffffff'
+              styles:
+                card:
+                - border-radius: 10px!important
+                - padding: 6px 4px
+                - background: '#1b8a3e!important'
+                - border: '1px solid #69f0ae!important'
+                - transition: all 0.2s ease
+                icon:
+                - width: 18px
+                - color: '#ffffff'
+                name:
+                - font-size: 10.5px
+                - font-weight: '600'
+                - color: '#ffffff'
+                - margin-top: 2px
+            - type: custom:button-card
+              entity: script.open_hikvision_door_1
+              triggers_update:
+              - script.open_hikvision_door_1
+              icon: mdi:door-open
+              name: Открыть
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: call-service
+                service: script.turn_on
+                service_data:
+                  entity_id: script.open_hikvision_door_1
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: rgba(255,170,0,0.24)!important
+                  - border: '1px solid #ffc400!important'
+                  icon:
+                  - color: '#ffca28'
+              styles:
+                card:
+                - border-radius: 10px!important
+                - padding: 6px 4px
+                - background: rgba(255,255,255,0.06)!important
+                - border: 1px solid rgba(0,229,255,0.20)!important
+                - transition: all 0.2s ease
+                icon:
+                - width: 18px
+                - color: '#7dd8e8'
+                name:
+                - font-size: 10.5px
+                - font-weight: '600'
+                - color: '#dff6ff'
+                - margin-top: 2px
+            - type: custom:button-card
+              entity: light.svet_parkovka_1
+              triggers_update:
+              - light.svet_parkovka_1
+              icon: mdi:car-parking-lights
+              name: Парковка 1
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: toggle
+                haptic: light
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: rgba(255,170,0,0.24)!important
+                  - border: '1px solid #ffc400!important'
+                  icon:
+                  - color: '#ffca28'
+              styles:
+                card:
+                - border-radius: 10px!important
+                - padding: 6px 4px
+                - background: rgba(255,255,255,0.06)!important
+                - border: 1px solid rgba(0,229,255,0.20)!important
+                - transition: all 0.2s ease
+                icon:
+                - width: 18px
+                - color: '#7dd8e8'
+                name:
+                - font-size: 10.5px
+                - font-weight: '600'
+                - color: '#dff6ff'
+                - margin-top: 2px
+            - type: custom:button-card
+              entity: light.svet_parkovka_2
+              triggers_update:
+              - light.svet_parkovka_2
+              icon: mdi:car-light-high
+              name: Парковка 2
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: toggle
+                haptic: light
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: rgba(255,170,0,0.24)!important
+                  - border: '1px solid #ffc400!important'
+                  icon:
+                  - color: '#ffca28'
+              styles:
+                card:
+                - border-radius: 10px!important
+                - padding: 6px 4px
+                - background: rgba(255,255,255,0.06)!important
+                - border: 1px solid rgba(0,229,255,0.20)!important
+                - transition: all 0.2s ease
+                icon:
+                - width: 18px
+                - color: '#7dd8e8'
+                name:
+                - font-size: 10.5px
+                - font-weight: '600'
+                - color: '#dff6ff'
+                - margin-top: 2px
+      styles:
+        card:
+        - background: rgba(10,20,34,0.82)!important
+        - border: 1px solid rgba(0,229,255,0.28)!important
+        - border-radius: 14px!important
+        - padding: 9px 10px 8px
+        - box-shadow: 0 4px 16px rgba(0,0,0,0.45)
+        - cursor: default
+        - width: 100%
+        grid:
+        - grid-template-areas: '"l" "body"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: auto auto
+        - row-gap: 7px
+        label:
+        - width: 100%
+        - justify-self: stretch
+        - text-align: left
+        custom_fields:
+          body:
+          - width: 100%
+      style:
+        left: 13.2%
+        top: 16.5%
+        width: 24.2%
+    - type: custom:button-card
+      show_icon: false
+      show_name: false
+      show_state: false
+      show_label: false
+      tap_action:
+        action: none
+      custom_fields:
+        cam:
+          card:
+            type: picture-entity
+            entity: camera.ulitsa_camera_doorphone
+            camera_image: camera.ulitsa_camera_doorphone
+            camera_view: live
+            show_name: false
+            show_state: false
+            aspect_ratio: '16:9'
+            tap_action:
+              action: more-info
+            card_mod:
+              style: ha-card{border-radius:10px!important;overflow:hidden!important;border:1px
+                solid rgba(0,229,255,0.22)!important;}
+        btns:
+          card:
+            type: grid
+            columns: 4
+            square: false
+            cards:
+            - type: custom:button-card
+              entity: camera.ulitsa_camera_doorphone
+              triggers_update:
+              - camera.ulitsa_camera_doorphone
+              icon: mdi:doorbell-video
+              name: Домофон
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: more-info
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: rgba(255,170,0,0.24)!important
+                  - border: '1px solid #ffc400!important'
+                  icon:
+                  - color: '#ffca28'
+              styles:
+                card:
+                - border-radius: 10px!important
+                - padding: 5px 2px
+                - background: rgba(255,255,255,0.06)!important
+                - border: 1px solid rgba(0,229,255,0.20)!important
+                - transition: all 0.2s ease
+                icon:
+                - width: 16px
+                - color: '#7dd8e8'
+                name:
+                - font-size: 9.5px
+                - font-weight: '600'
+                - color: '#dff6ff'
+                - margin-top: 2px
+            - type: custom:button-card
+              entity: camera.gates1_substream
+              triggers_update:
+              - camera.gates1_substream
+              icon: mdi:cctv
+              name: Ворота 1
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: more-info
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: rgba(255,170,0,0.24)!important
+                  - border: '1px solid #ffc400!important'
+                  icon:
+                  - color: '#ffca28'
+              styles:
+                card:
+                - border-radius: 10px!important
+                - padding: 5px 2px
+                - background: rgba(255,255,255,0.06)!important
+                - border: 1px solid rgba(0,229,255,0.20)!important
+                - transition: all 0.2s ease
+                icon:
+                - width: 16px
+                - color: '#7dd8e8'
+                name:
+                - font-size: 9.5px
+                - font-weight: '600'
+                - color: '#dff6ff'
+                - margin-top: 2px
+            - type: custom:button-card
+              entity: camera.hikvision_ds_2cd1043g0_i_substream_2
+              triggers_update:
+              - camera.hikvision_ds_2cd1043g0_i_substream_2
+              icon: mdi:cctv
+              name: Ворота 2
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: more-info
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: rgba(255,170,0,0.24)!important
+                  - border: '1px solid #ffc400!important'
+                  icon:
+                  - color: '#ffca28'
+              styles:
+                card:
+                - border-radius: 10px!important
+                - padding: 5px 2px
+                - background: rgba(255,255,255,0.06)!important
+                - border: 1px solid rgba(0,229,255,0.20)!important
+                - transition: all 0.2s ease
+                icon:
+                - width: 16px
+                - color: '#7dd8e8'
+                name:
+                - font-size: 9.5px
+                - font-weight: '600'
+                - color: '#dff6ff'
+                - margin-top: 2px
+            - type: custom:button-card
+              entity: camera.hikvision_ds_2cd1043g0_i_mainstream
+              triggers_update:
+              - camera.hikvision_ds_2cd1043g0_i_mainstream
+              icon: mdi:cctv
+              name: Вход
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: more-info
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: rgba(255,170,0,0.24)!important
+                  - border: '1px solid #ffc400!important'
+                  icon:
+                  - color: '#ffca28'
+              styles:
+                card:
+                - border-radius: 10px!important
+                - padding: 5px 2px
+                - background: rgba(255,255,255,0.06)!important
+                - border: 1px solid rgba(0,229,255,0.20)!important
+                - transition: all 0.2s ease
+                icon:
+                - width: 16px
+                - color: '#7dd8e8'
+                name:
+                - font-size: 9.5px
+                - font-weight: '600'
+                - color: '#dff6ff'
+                - margin-top: 2px
+      styles:
+        card:
+        - background: rgba(10,20,34,0.82)!important
+        - border: 1px solid rgba(0,229,255,0.28)!important
+        - border-radius: 14px!important
+        - padding: 7px
+        - box-shadow: 0 4px 16px rgba(0,0,0,0.45)
+        - cursor: default
+        - width: 100%
+        grid:
+        - grid-template-areas: '"cam" "btns"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: auto auto
+        - row-gap: 6px
+        custom_fields:
+          cam:
+          - width: 100%
+          btns:
+          - width: 100%
+      style:
+        left: 13.2%
+        top: 50.5%
+        width: 24.2%
+    - type: custom:button-card
+      show_icon: false
+      show_name: false
+      show_state: false
+      show_label: true
+      label: '[[[ const ids=[''light.lumi_lumi_switch_l2aeu1_osveshchenie_3'',''light.lumi_lumi_switch_l2aeu1_osveshchenie_4'',''light.nochnik'',''light.lenta'',''switch.lumi_lumi_switch_l1aeu1_2'',''light.spalnia_podstvetka'',''light.kabinet_torsher'',''light.gostinaia_tv_backlight_3_lite'',''switch.lumi_lumi_switch_l2aeu1_vykliuchatel'',''switch.lumi_lumi_switch_l2aeu1_vykliuchatel_2'',''switch.bra_vykliuchatel'',''switch.bra_vykliuchatel_2'',''switch.aqara_lumi_switch_acn058_vykliuchatel'',''switch.aqara_lumi_switch_acn058_vykliuchatel_2'',''switch.aqara_lumi_switch_acn058_vykliuchatel_3'',''switch.lumi_lumi_switch_l1aeu1'',''switch.unknown'',''light.girlianda'',''light.lampa'',''light.ulitsa_umnoe_rele_terassa'',''light.ulitsa_umnoe_rele_terassa_2'',''light.svet_parkovka_1'',''light.svet_parkovka_2''];
+        const c=ids.filter(i=>states[i]?.state===''on'').length; return `<div style="display:flex;justify-content:space-between;align-items:center;"><span
+        style="font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;">Свет</span><span
+        style="font-size:11px;font-weight:700;color:${c>0?''#ffca28'':''#7dd8e8''};">${c>0?''Горит:
+        ''+c:''Всё выкл''}</span></div>`; ]]]'
+      triggers_update: all
+      tap_action:
+        action: none
+      custom_fields:
+        body:
+          card:
+            type: grid
+            columns: 2
+            square: false
+            cards:
+            - type: custom:button-card
+              entity: script.lights_all_home_off
+              triggers_update:
+              - script.lights_all_home_off
+              icon: mdi:home-lightbulb-outline
+              name: Выкл. дом
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: call-service
+                service: script.turn_on
+                service_data:
+                  entity_id: script.lights_all_home_off
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: rgba(255,170,0,0.24)!important
+                  - border: '1px solid #ffc400!important'
+                  icon:
+                  - color: '#ffca28'
+              styles:
+                card:
+                - border-radius: 10px!important
+                - padding: 6px 4px
+                - background: rgba(255,255,255,0.06)!important
+                - border: 1px solid rgba(0,229,255,0.20)!important
+                - transition: all 0.2s ease
+                icon:
+                - width: 18px
+                - color: '#7dd8e8'
+                name:
+                - font-size: 10.5px
+                - font-weight: '600'
+                - color: '#dff6ff'
+                - margin-top: 2px
+            - type: custom:button-card
+              entity: script.lights_outdoor_off
+              triggers_update:
+              - script.lights_outdoor_off
+              icon: mdi:pine-tree-variant-outline
+              name: Выкл. улицу
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: call-service
+                service: script.turn_on
+                service_data:
+                  entity_id: script.lights_outdoor_off
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: rgba(255,170,0,0.24)!important
+                  - border: '1px solid #ffc400!important'
+                  icon:
+                  - color: '#ffca28'
+              styles:
+                card:
+                - border-radius: 10px!important
+                - padding: 6px 4px
+                - background: rgba(255,255,255,0.06)!important
+                - border: 1px solid rgba(0,229,255,0.20)!important
+                - transition: all 0.2s ease
+                icon:
+                - width: 18px
+                - color: '#7dd8e8'
+                name:
+                - font-size: 10.5px
+                - font-weight: '600'
+                - color: '#dff6ff'
+                - margin-top: 2px
+            - type: custom:button-card
+              entity: script.lights_scene_cinema
+              triggers_update:
+              - script.lights_scene_cinema
+              icon: mdi:movie-open-outline
+              name: Кино
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: call-service
+                service: script.turn_on
+                service_data:
+                  entity_id: script.lights_scene_cinema
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: rgba(255,170,0,0.24)!important
+                  - border: '1px solid #ffc400!important'
+                  icon:
+                  - color: '#ffca28'
+              styles:
+                card:
+                - border-radius: 10px!important
+                - padding: 6px 4px
+                - background: rgba(255,255,255,0.06)!important
+                - border: 1px solid rgba(0,229,255,0.20)!important
+                - transition: all 0.2s ease
+                icon:
+                - width: 18px
+                - color: '#7dd8e8'
+                name:
+                - font-size: 10.5px
+                - font-weight: '600'
+                - color: '#dff6ff'
+                - margin-top: 2px
+            - type: custom:button-card
+              entity: script.lights_scene_evening
+              triggers_update:
+              - script.lights_scene_evening
+              icon: mdi:weather-sunset-down
+              name: Уют
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: call-service
+                service: script.turn_on
+                service_data:
+                  entity_id: script.lights_scene_evening
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: rgba(255,170,0,0.24)!important
+                  - border: '1px solid #ffc400!important'
+                  icon:
+                  - color: '#ffca28'
+              styles:
+                card:
+                - border-radius: 10px!important
+                - padding: 6px 4px
+                - background: rgba(255,255,255,0.06)!important
+                - border: 1px solid rgba(0,229,255,0.20)!important
+                - transition: all 0.2s ease
+                icon:
+                - width: 18px
+                - color: '#7dd8e8'
+                name:
+                - font-size: 10.5px
+                - font-weight: '600'
+                - color: '#dff6ff'
+                - margin-top: 2px
+      styles:
+        card:
+        - background: rgba(10,20,34,0.82)!important
+        - border: 1px solid rgba(0,229,255,0.28)!important
+        - border-radius: 14px!important
+        - padding: 9px 10px 8px
+        - box-shadow: 0 4px 16px rgba(0,0,0,0.45)
+        - cursor: default
+        - width: 100%
+        grid:
+        - grid-template-areas: '"l" "body"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: auto auto
+        - row-gap: 7px
+        label:
+        - width: 100%
+        - justify-self: stretch
+        - text-align: left
+        custom_fields:
+          body:
+          - width: 100%
+      style:
+        left: 13.2%
+        top: 83.5%
+        width: 24.2%
+    - type: custom:button-card
+      show_icon: false
+      show_name: false
+      show_state: false
+      show_label: true
+      label: '[[[ const t=parseFloat(states[''sensor.unk_manufacturer_lumi_sensor_ht_agl02_temperatura'']?.state);
+        const h=parseFloat(states[''sensor.unk_manufacturer_lumi_sensor_ht_agl02_vlazhnost'']?.state);
+        return `<div style="display:flex;justify-content:space-between;align-items:center;"><span
+        style="font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;">Пристройка</span><span
+        style="font-size:12px;font-weight:700;color:#fff;">${isNaN(t)?''—'':t.toFixed(1)+''°C''}
+        · ${isNaN(h)?''—'':Math.round(h)+''%''}</span></div>`; ]]]'
+      triggers_update: all
+      tap_action:
+        action: none
+      custom_fields:
+        body:
+          card:
+            type: grid
+            columns: 2
+            square: false
+            cards:
+            - type: custom:button-card
+              entity: light.lampa
+              triggers_update:
+              - light.lampa
+              icon: mdi:lightbulb-on
+              name: Лампа
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: toggle
+                haptic: light
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: rgba(255,170,0,0.24)!important
+                  - border: '1px solid #ffc400!important'
+                  icon:
+                  - color: '#ffca28'
+              styles:
+                card:
+                - border-radius: 10px!important
+                - padding: 6px 4px
+                - background: rgba(255,255,255,0.06)!important
+                - border: 1px solid rgba(0,229,255,0.20)!important
+                - transition: all 0.2s ease
+                icon:
+                - width: 18px
+                - color: '#7dd8e8'
+                name:
+                - font-size: 10.5px
+                - font-weight: '600'
+                - color: '#dff6ff'
+                - margin-top: 2px
+            - type: custom:button-card
+              entity: light.girlianda
+              triggers_update:
+              - light.girlianda
+              icon: mdi:string-lights
+              name: Гирлянда
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: toggle
+                haptic: light
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: rgba(255,170,0,0.24)!important
+                  - border: '1px solid #ffc400!important'
+                  icon:
+                  - color: '#ffca28'
+              styles:
+                card:
+                - border-radius: 10px!important
+                - padding: 6px 4px
+                - background: rgba(255,255,255,0.06)!important
+                - border: 1px solid rgba(0,229,255,0.20)!important
+                - transition: all 0.2s ease
+                icon:
+                - width: 18px
+                - color: '#7dd8e8'
+                name:
+                - font-size: 10.5px
+                - font-weight: '600'
+                - color: '#dff6ff'
+                - margin-top: 2px
+            - type: custom:button-card
+              entity: binary_sensor.datchik_dveri_pristroika
+              triggers_update:
+              - binary_sensor.datchik_dveri_pristroika
+              icon: mdi:door-closed
+              name: Дверь
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: more-info
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: '#d32f2f!important'
+                  - border: '1px solid #ff8a80!important'
+                  icon:
+                  - color: '#ffffff'
+              styles:
+                card:
+                - border-radius: 10px!important
+                - padding: 6px 4px
+                - background: '#1b8a3e!important'
+                - border: '1px solid #69f0ae!important'
+                - transition: all 0.2s ease
+                icon:
+                - width: 18px
+                - color: '#ffffff'
+                name:
+                - font-size: 10.5px
+                - font-weight: '600'
+                - color: '#ffffff'
+                - margin-top: 2px
+            - type: custom:button-card
+              entity: sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_machine_state
+              triggers_update:
+              - sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_machine_state
+              icon: mdi:tumble-dryer
+              name: Сушилка
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: navigate
+                navigation_path: /dashboard-lights
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: rgba(255,170,0,0.24)!important
+                  - border: '1px solid #ffc400!important'
+                  icon:
+                  - color: '#ffca28'
+              styles:
+                card:
+                - border-radius: 10px!important
+                - padding: 6px 4px
+                - background: rgba(255,255,255,0.06)!important
+                - border: 1px solid rgba(0,229,255,0.20)!important
+                - transition: all 0.2s ease
+                icon:
+                - width: 18px
+                - color: '#7dd8e8'
+                name:
+                - font-size: 10.5px
+                - font-weight: '600'
+                - color: '#dff6ff'
+                - margin-top: 2px
+        extra: '[[[ const ms=states[''sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_machine_state'']?.state;
+          const pct=Number(states[''sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_progress_percent'']?.state||0);
+          const rem=states[''sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_completion_time'']?.state;
+          const a=ms===''active''; const txt=a?`Сушка ${pct}% · ${rem??''?''} мин`:(ms===''pause''?''Пауза'':''Сушилка
+          выкл''); const w=a?Math.max(4,Math.min(100,pct)):0; return `<div style="width:100%;"><div
+          style="font-size:11px;font-weight:600;color:${a?''#00e5ff'':''#8aa5b0''};margin-bottom:4px;">🌀
+          ${txt}</div><div style="height:5px;width:100%;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden;"><div
+          style="height:100%;width:${w}%;background:linear-gradient(90deg,#00b8d4,#00e5ff);border-radius:99px;"></div></div></div>`;
+          ]]]'
+      styles:
+        card:
+        - background: rgba(10,20,34,0.82)!important
+        - border: 1px solid rgba(0,229,255,0.28)!important
+        - border-radius: 14px!important
+        - padding: 9px 10px 8px
+        - box-shadow: 0 4px 16px rgba(0,0,0,0.45)
+        - cursor: default
+        - width: 100%
+        grid:
+        - grid-template-areas: '"l" "extra" "body"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: auto auto auto
+        - row-gap: 7px
+        label:
+        - width: 100%
+        - justify-self: stretch
+        - text-align: left
+        custom_fields:
+          body:
+          - width: 100%
+          extra:
+          - width: 100%
+      style:
+        left: 86.8%
+        top: 19.5%
+        width: 24.2%
+    - type: custom:button-card
+      show_icon: false
+      show_name: false
+      show_state: false
+      show_label: true
+      label: '[[[ const t=parseFloat(states[''sensor.datchik_temperatury_boilernaia_temperatura'']?.state);
+        const h=parseFloat(states[''sensor.datchik_temperatury_boilernaia_vlazhnost'']?.state);
+        const g=states[''binary_sensor.boilernaia_datchik_gaza'']?.state===''on'';
+        return `<div style="display:flex;flex-direction:column;gap:2px;"><div style="display:flex;justify-content:space-between;align-items:center;"><span
+        style="font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;">Бойлерная</span><span
+        style="font-size:12px;font-weight:700;color:#fff;">${isNaN(t)?''—'':t.toFixed(1)+''°C''}
+        · ${isNaN(h)?''—'':Math.round(h)+''%''}</span></div><div style="font-size:11px;font-weight:600;color:${g?''#ff5252'':''#69f0ae''};">${g?''🚨
+        ТРЕВОГА ГАЗА!'':''✓ Газ в норме''}</div></div>`; ]]]'
+      triggers_update: all
+      tap_action:
+        action: none
+      custom_fields:
+        body:
+          card:
+            type: grid
+            columns: 2
+            square: false
+            cards:
+            - type: custom:button-card
+              entity: binary_sensor.boilernaia_datchik_gaza
+              triggers_update:
+              - binary_sensor.boilernaia_datchik_gaza
+              icon: mdi:gas-cylinder
+              name: Газ / CO
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: more-info
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: rgba(255,68,68,0.28)!important
+                  - border: '1px solid #ff5252!important'
+                  icon:
+                  - color: '#ff6b6b'
+              styles:
+                card:
+                - border-radius: 10px!important
+                - padding: 6px 4px
+                - background: rgba(255,255,255,0.06)!important
+                - border: 1px solid rgba(0,229,255,0.20)!important
+                - transition: all 0.2s ease
+                icon:
+                - width: 18px
+                - color: '#7dd8e8'
+                name:
+                - font-size: 10.5px
+                - font-weight: '600'
+                - color: '#dff6ff'
+                - margin-top: 2px
+            - type: custom:button-card
+              entity: binary_sensor.datchik_dveri_boilernaia
+              triggers_update:
+              - binary_sensor.datchik_dveri_boilernaia
+              icon: mdi:door-closed
+              name: Дверь
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: more-info
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: '#d32f2f!important'
+                  - border: '1px solid #ff8a80!important'
+                  icon:
+                  - color: '#ffffff'
+              styles:
+                card:
+                - border-radius: 10px!important
+                - padding: 6px 4px
+                - background: '#1b8a3e!important'
+                - border: '1px solid #69f0ae!important'
+                - transition: all 0.2s ease
+                icon:
+                - width: 18px
+                - color: '#ffffff'
+                name:
+                - font-size: 10.5px
+                - font-weight: '600'
+                - color: '#ffffff'
+                - margin-top: 2px
+            - type: custom:button-card
+              entity: input_boolean.kto_to_doma
+              triggers_update:
+              - input_boolean.kto_to_doma
+              icon: mdi:home-account
+              name: Дома
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: more-info
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: rgba(0,200,83,0.32)!important
+                  - border: '1.5px solid #00e676!important'
+                  icon:
+                  - color: '#69f0ae'
+              styles:
+                card:
+                - border-radius: 10px!important
+                - padding: 6px 4px
+                - background: rgba(255,255,255,0.06)!important
+                - border: 1px solid rgba(0,229,255,0.20)!important
+                - transition: all 0.2s ease
+                icon:
+                - width: 18px
+                - color: '#7dd8e8'
+                name:
+                - font-size: 10.5px
+                - font-weight: '600'
+                - color: '#dff6ff'
+                - margin-top: 2px
+            - type: custom:button-card
+              entity: binary_sensor.expertwifi_ebg15_internet
+              triggers_update:
+              - binary_sensor.expertwifi_ebg15_internet
+              icon: mdi:web
+              name: Интернет
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: more-info
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: rgba(0,200,83,0.32)!important
+                  - border: '1.5px solid #00e676!important'
+                  icon:
+                  - color: '#69f0ae'
+              styles:
+                card:
+                - border-radius: 10px!important
+                - padding: 6px 4px
+                - background: rgba(255,255,255,0.06)!important
+                - border: 1px solid rgba(0,229,255,0.20)!important
+                - transition: all 0.2s ease
+                icon:
+                - width: 18px
+                - color: '#7dd8e8'
+                name:
+                - font-size: 10.5px
+                - font-weight: '600'
+                - color: '#dff6ff'
+                - margin-top: 2px
+      styles:
+        card:
+        - background: rgba(10,20,34,0.82)!important
+        - border: 1px solid rgba(0,229,255,0.28)!important
+        - border-radius: 14px!important
+        - padding: 9px 10px 8px
+        - box-shadow: 0 4px 16px rgba(0,0,0,0.45)
+        - cursor: default
+        - width: 100%
+        grid:
+        - grid-template-areas: '"l" "body"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: auto auto
+        - row-gap: 7px
+        label:
+        - width: 100%
+        - justify-self: stretch
+        - text-align: left
+        custom_fields:
+          body:
+          - width: 100%
+      style:
+        left: 86.8%
+        top: 54.5%
+        width: 24.2%
+    - type: custom:button-card
+      show_icon: false
+      show_name: false
+      show_state: false
+      show_label: true
+      label: '[[[ const ev=states[''sensor.gate_ai_poslednee_sobytie_gate_ai'']?.state||''Нет
+        событий''; const car=states[''sensor.gate_ai_poslednee_avto_u_vorot'']?.state||''—'';
+        return `<div style="display:flex;flex-direction:column;gap:3px;"><div style="display:flex;justify-content:space-between;align-items:center;"><span
+        style="font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;">Gate
+        AI</span><span style="font-size:10.5px;color:#9ed4e0;">🚗 ${car}</span></div><div
+        style="font-size:10.5px;color:#dff6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ev}</div></div>`;
+        ]]]'
+      triggers_update: all
+      tap_action:
+        action: none
+      custom_fields:
+        body:
+          card:
+            type: grid
+            columns: 2
+            square: false
+            cards:
+            - type: custom:button-card
+              entity: switch.gate_ai_avtootkrytie_kalitki
+              triggers_update:
+              - switch.gate_ai_avtootkrytie_kalitki
+              icon: mdi:face-recognition
+              name: Автокалитка
+              show_name: true
+              show_state: false
+              show_label: true
+              tap_action:
+                action: toggle
+                haptic: light
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: rgba(0,200,83,0.32)!important
+                  - border: '1.5px solid #00e676!important'
+                  icon:
+                  - color: '#69f0ae'
+              styles:
+                card:
+                - border-radius: 10px!important
+                - padding: 6px 4px
+                - background: rgba(255,255,255,0.06)!important
+                - border: 1px solid rgba(0,229,255,0.20)!important
+                - transition: all 0.2s ease
+                icon:
+                - width: 18px
+                - color: '#7dd8e8'
+                name:
+                - font-size: 10.5px
+                - font-weight: '600'
+                - color: '#dff6ff'
+                - margin-top: 2px
+                label:
+                - font-size: 9px
+                - font-weight: '800'
+                - letter-spacing: 0.5px
+                - color: '[[[ return states[''switch.gate_ai_avtootkrytie_kalitki'']?.state
+                    === ''on'' ? ''#69f0ae'' : ''#90a4ae''; ]]]'
+                - margin-top: 1px
+              label: '[[[ return states[''switch.gate_ai_avtootkrytie_kalitki'']?.state
+                === ''on'' ? ''ВКЛ'' : ''ВЫКЛ''; ]]]'
+            - type: custom:button-card
+              entity: switch.gate_ai_okhrana_dvora_net_doma
+              triggers_update:
+              - switch.gate_ai_okhrana_dvora_net_doma
+              icon: mdi:shield-home
+              name: Охрана
+              show_name: true
+              show_state: false
+              show_label: true
+              tap_action:
+                action: toggle
+                haptic: light
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: rgba(0,184,212,0.32)!important
+                  - border: '1.5px solid #00e5ff!important'
+                  icon:
+                  - color: '#80f4ff'
+              styles:
+                card:
+                - border-radius: 10px!important
+                - padding: 6px 4px
+                - background: rgba(255,255,255,0.06)!important
+                - border: 1px solid rgba(0,229,255,0.20)!important
+                - transition: all 0.2s ease
+                icon:
+                - width: 18px
+                - color: '#7dd8e8'
+                name:
+                - font-size: 10.5px
+                - font-weight: '600'
+                - color: '#dff6ff'
+                - margin-top: 2px
+                label:
+                - font-size: 9px
+                - font-weight: '800'
+                - letter-spacing: 0.5px
+                - color: '[[[ return states[''switch.gate_ai_okhrana_dvora_net_doma'']?.state
+                    === ''on'' ? ''#69f0ae'' : ''#90a4ae''; ]]]'
+                - margin-top: 1px
+              label: '[[[ return states[''switch.gate_ai_okhrana_dvora_net_doma'']?.state
+                === ''on'' ? ''ВКЛ'' : ''ВЫКЛ''; ]]]'
+      styles:
+        card:
+        - background: rgba(10,20,34,0.82)!important
+        - border: 1px solid rgba(0,229,255,0.28)!important
+        - border-radius: 14px!important
+        - padding: 9px 10px 8px
+        - box-shadow: 0 4px 16px rgba(0,0,0,0.45)
+        - cursor: default
+        - width: 100%
+        grid:
+        - grid-template-areas: '"l" "body"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: auto auto
+        - row-gap: 7px
+        label:
+        - width: 100%
+        - justify-self: stretch
+        - text-align: left
+        custom_fields:
+          body:
+          - width: 100%
+      style:
+        left: 86.8%
+        top: 84.5%
+        width: 24.2%
