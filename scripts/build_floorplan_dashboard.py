@@ -700,7 +700,6 @@ elements = [
     kitchen_flood_overlay,
     terrace_door_overlay,
     entry_door_overlay,
-    new_year_snow_overlay,
     sconce_halo("switch.lumi_lumi_switch_l2aeu1_vykliuchatel", "41.5%", "34.5%", "left"),
     sconce_halo("switch.lumi_lumi_switch_l2aeu1_vykliuchatel_2", "41.5%", "42.0%", "left"),
     sconce_halo("switch.bra_vykliuchatel", "51.0%", "73.5%", "right"),
@@ -799,13 +798,13 @@ dashboard_config = {
             "path": "plan",
             "type": "panel",
             "theme": "ios-dark-mode-dark-blue",
-            "background": "#1e2430",
+            "background": 'center / cover no-repeat fixed url("/local/new-year-scene.svg")',
             "cards": [
                 {
                     "type": "picture-elements",
-                    "image": "/local/floorplan_v3.jpg?v=3",
+                    "image": "/local/floorplan_v3_transparent.png?v=4",
                     "card_mod": {
-                        "style": "ha-card{background:#1e2430!important;border:none!important;box-shadow:none!important;border-radius:0!important;max-height:calc(100vh - 56px)!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;} #root{width:100%!important;max-width:calc((100vh - 56px) * 1.7778)!important;margin:0 auto!important;}"
+                        "style": 'ha-card{background:center / cover no-repeat url("/local/new-year-scene.svg")!important;border:none!important;box-shadow:none!important;border-radius:0!important;max-height:calc(100vh - 56px)!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;} #root{width:100%!important;max-width:calc((100vh - 56px) * 1.7778)!important;margin:0 auto!important;background:transparent!important;}'
                     },
                     "elements": elements,
                 }

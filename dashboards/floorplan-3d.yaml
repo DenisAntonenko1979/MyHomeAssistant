@@ -236,15 +236,15 @@ views:
   path: plan
   type: panel
   theme: ios-dark-mode-dark-blue
-  background: '#1e2430'
+  background: center / cover no-repeat fixed url("/local/new-year-scene.svg")
   cards:
   - type: picture-elements
-    image: /local/floorplan_v3.jpg?v=3
+    image: /local/floorplan_v3_transparent.png?v=4
     card_mod:
-      style: 'ha-card{background:#1e2430!important;border:none!important;box-shadow:none!important;border-radius:0!important;max-height:calc(100vh
+      style: 'ha-card{background:center / cover no-repeat url("/local/new-year-scene.svg")!important;border:none!important;box-shadow:none!important;border-radius:0!important;max-height:calc(100vh
         - 56px)!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;}
         #root{width:100%!important;max-width:calc((100vh - 56px) * 1.7778)!important;margin:0
-        auto!important;}'
+        auto!important;background:transparent!important;}'
     elements:
     - type: custom:button-card
       entity: light.ulitsa_umnoe_rele_terassa
@@ -604,75 +604,6 @@ views:
         top: 66.0%
         width: 5.0%
         pointer-events: none
-    - type: custom:button-card
-      entity: sun.sun
-      show_icon: false
-      show_name: false
-      show_state: false
-      show_label: true
-      tap_action:
-        action: none
-      label: '[[[ return `<svg viewBox="0 0 1344 756" style="width:100%;height:auto;display:block;overflow:hidden;"><circle
-        class="sn1" cx="17%" cy="0" r="1.4" fill="#e8f6ff" opacity="0.45" style="animation-duration:9.0s;animation-delay:-0.0s;"/><circle
-        class="sn2" cx="54%" cy="0" r="2.0" fill="#e8f6ff" opacity="0.65" style="animation-duration:10.8s;animation-delay:-1.7s;"/><circle
-        class="sn1" cx="91%" cy="0" r="2.6" fill="#e8f6ff" opacity="0.8" style="animation-duration:12.6s;animation-delay:-3.4s;"/><circle
-        class="sn2" cx="28%" cy="0" r="1.7" fill="#e8f6ff" opacity="0.55" style="animation-duration:14.4s;animation-delay:-5.1s;"/><circle
-        class="sn1" cx="65%" cy="0" r="1.4" fill="#e8f6ff" opacity="0.45" style="animation-duration:16.2s;animation-delay:-6.8s;"/><circle
-        class="sn2" cx="2%" cy="0" r="2.0" fill="#e8f6ff" opacity="0.65" style="animation-duration:18.0s;animation-delay:-8.5s;"/><circle
-        class="sn1" cx="39%" cy="0" r="2.6" fill="#e8f6ff" opacity="0.8" style="animation-duration:19.8s;animation-delay:-10.2s;"/><circle
-        class="sn2" cx="76%" cy="0" r="1.7" fill="#e8f6ff" opacity="0.55" style="animation-duration:9.0s;animation-delay:-2.9s;"/><circle
-        class="sn1" cx="13%" cy="0" r="1.4" fill="#e8f6ff" opacity="0.45" style="animation-duration:10.8s;animation-delay:-2.8s;"/><circle
-        class="sn2" cx="50%" cy="0" r="2.0" fill="#e8f6ff" opacity="0.65" style="animation-duration:12.6s;animation-delay:-2.7s;"/><circle
-        class="sn1" cx="87%" cy="0" r="2.6" fill="#e8f6ff" opacity="0.8" style="animation-duration:14.4s;animation-delay:-2.6s;"/><circle
-        class="sn2" cx="24%" cy="0" r="1.7" fill="#e8f6ff" opacity="0.55" style="animation-duration:16.2s;animation-delay:-2.5s;"/><circle
-        class="sn1" cx="61%" cy="0" r="1.4" fill="#e8f6ff" opacity="0.45" style="animation-duration:18.0s;animation-delay:-2.4s;"/><circle
-        class="sn2" cx="98%" cy="0" r="2.0" fill="#e8f6ff" opacity="0.65" style="animation-duration:19.8s;animation-delay:-2.3s;"/><circle
-        class="sn1" cx="35%" cy="0" r="2.6" fill="#e8f6ff" opacity="0.8" style="animation-duration:9.0s;animation-delay:-5.8s;"/><circle
-        class="sn2" cx="72%" cy="0" r="1.7" fill="#e8f6ff" opacity="0.55" style="animation-duration:10.8s;animation-delay:-3.9s;"/><circle
-        class="sn1" cx="9%" cy="0" r="1.4" fill="#e8f6ff" opacity="0.45" style="animation-duration:12.6s;animation-delay:-2.0s;"/><circle
-        class="sn2" cx="46%" cy="0" r="2.0" fill="#e8f6ff" opacity="0.65" style="animation-duration:14.4s;animation-delay:-0.1s;"/><circle
-        class="sn1" cx="83%" cy="0" r="2.6" fill="#e8f6ff" opacity="0.8" style="animation-duration:16.2s;animation-delay:-14.4s;"/><circle
-        class="sn2" cx="20%" cy="0" r="1.7" fill="#e8f6ff" opacity="0.55" style="animation-duration:18.0s;animation-delay:-14.3s;"/><circle
-        class="sn1" cx="57%" cy="0" r="1.4" fill="#e8f6ff" opacity="0.45" style="animation-duration:19.8s;animation-delay:-14.2s;"/><circle
-        class="sn2" cx="94%" cy="0" r="2.0" fill="#e8f6ff" opacity="0.65" style="animation-duration:9.0s;animation-delay:-8.7s;"/><circle
-        class="sn1" cx="31%" cy="0" r="2.6" fill="#e8f6ff" opacity="0.8" style="animation-duration:10.8s;animation-delay:-5.0s;"/><circle
-        class="sn2" cx="68%" cy="0" r="1.7" fill="#e8f6ff" opacity="0.55" style="animation-duration:12.6s;animation-delay:-1.3s;"/><circle
-        class="sn1" cx="5%" cy="0" r="1.4" fill="#e8f6ff" opacity="0.45" style="animation-duration:14.4s;animation-delay:-12.0s;"/><circle
-        class="sn2" cx="42%" cy="0" r="2.0" fill="#e8f6ff" opacity="0.65" style="animation-duration:16.2s;animation-delay:-10.1s;"/><circle
-        class="sn1" cx="79%" cy="0" r="2.6" fill="#e8f6ff" opacity="0.8" style="animation-duration:18.0s;animation-delay:-8.2s;"/><circle
-        class="sn2" cx="16%" cy="0" r="1.7" fill="#e8f6ff" opacity="0.55" style="animation-duration:19.8s;animation-delay:-6.3s;"/></svg>`;
-        ]]]'
-      styles:
-        card:
-        - width: 100%
-        - background: transparent!important
-        - backdrop-filter: none!important
-        - -webkit-backdrop-filter: none!important
-        - border: none!important
-        - box-shadow: none!important
-        - padding: '0'
-        - pointer-events: none
-        - overflow: visible
-        grid:
-        - grid-template-areas: '"l"'
-        - grid-template-columns: 1fr
-        - grid-template-rows: 1fr
-        label:
-        - width: 100%
-        - display: block
-        - pointer-events: none
-      style:
-        left: 50%
-        top: 50%
-        width: 100%
-        pointer-events: none
-      extra_styles: "\n@keyframes snFall1 {\n  0% { transform: translate(0px, -20px);\
-        \ opacity: 0; }\n  10% { opacity: 0.75; }\n  90% { opacity: 0.65; }\n  100%\
-        \ { transform: translate(28px, 780px); opacity: 0; }\n}\n@keyframes snFall2\
-        \ {\n  0% { transform: translate(0px, -20px); opacity: 0; }\n  10% { opacity:\
-        \ 0.70; }\n  90% { opacity: 0.60; }\n  100% { transform: translate(-26px,\
-        \ 780px); opacity: 0; }\n}\n.sn1 { animation: snFall1 12s linear infinite;\
-        \ }\n.sn2 { animation: snFall2 14s linear infinite; }\n"
     - type: custom:button-card
       entity: switch.lumi_lumi_switch_l2aeu1_vykliuchatel
       show_icon: false
