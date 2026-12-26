@@ -276,13 +276,16 @@
             "height": "32px"
           },
           {
-            "background": "#1b8a3e!important"
+            "background": "[[[ return ['on','unlocked'].includes(entity?.state) ? '#d32f2f' : '#1b8a3e'; ]]]"
           },
           {
-            "border": "1.5px solid #69f0ae!important"
+            "border": "[[[ return ['on','unlocked'].includes(entity?.state) ? '1.5px solid #ff8a80' : '1.5px solid #69f0ae'; ]]]"
           },
           {
-            "box-shadow": "0 0 10px rgba(0,230,118,0.45)!important"
+            "box-shadow": "[[[ return ['on','unlocked'].includes(entity?.state) ? '0 0 18px rgba(255,82,82,0.95)' : '0 0 10px rgba(0,230,118,0.45)'; ]]]"
+          },
+          {
+            "animation": "[[[ return ['on','unlocked'].includes(entity?.state) ? 'fpAlertPulse 1.4s ease-in-out infinite' : 'none'; ]]]"
           }
         ],
         "icon": [
@@ -297,47 +300,11 @@
       "state": [
         {
           "value": "on",
-          "icon": "mdi:door-open",
-          "styles": {
-            "card": [
-              {
-                "background": "#d32f2f!important"
-              },
-              {
-                "border": "1.5px solid #ff8a80!important"
-              },
-              {
-                "animation": "fpAlertPulse 1.4s ease-in-out infinite"
-              }
-            ],
-            "icon": [
-              {
-                "color": "#ffffff"
-              }
-            ]
-          }
+          "icon": "mdi:door-open"
         },
         {
           "value": "unlocked",
-          "icon": "mdi:lock-open-variant",
-          "styles": {
-            "card": [
-              {
-                "background": "#d32f2f!important"
-              },
-              {
-                "border": "1.5px solid #ff8a80!important"
-              },
-              {
-                "animation": "fpAlertPulse 1.4s ease-in-out infinite"
-              }
-            ],
-            "icon": [
-              {
-                "color": "#ffffff"
-              }
-            ]
-          }
+          "icon": "mdi:lock-open-variant"
         }
       ]
     },
@@ -762,6 +729,136 @@
                 "pointer-events": "none"
               },
               "extra_styles": "@keyframes fwRip{0%{transform:scale(.35);opacity:.95;}100%{transform:scale(1.15);opacity:.08;}} .fw1,.fw2{transform-origin:80px 80px;animation:fwRip 2.0s ease-out infinite;} .fw2{animation-delay:1.0s;}"
+            },
+            {
+              "type": "custom:button-card",
+              "entity": "binary_sensor.unknown",
+              "show_icon": false,
+              "show_name": false,
+              "show_state": false,
+              "show_label": true,
+              "tap_action": {
+                "action": "none"
+              },
+              "label": "[[[ return entity?.state === 'on' ? `<svg viewBox=\"0 0 80 65\" style=\"width:100%;height:auto;display:block;overflow:visible;\"><rect x=\"12\" y=\"2\" width=\"56\" height=\"8\" rx=\"2\" fill=\"rgba(20,28,38,0.85)\"/><path d=\"M66,10 A52,52 0 0,1 28,55\" fill=\"rgba(255,82,82,0.22)\" stroke=\"#ff5252\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/><line x1=\"14\" y1=\"6\" x2=\"34\" y2=\"54\" stroke=\"#ffffff\" stroke-width=\"5.5\" stroke-linecap=\"round\" style=\"filter:drop-shadow(2px 4px 4px rgba(0,0,0,0.65));\"/><line x1=\"14\" y1=\"6\" x2=\"34\" y2=\"54\" stroke=\"#90caf9\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>` : ''; ]]]",
+              "styles": {
+                "card": [
+                  {
+                    "width": "100%"
+                  },
+                  {
+                    "background": "transparent!important"
+                  },
+                  {
+                    "border": "none!important"
+                  },
+                  {
+                    "box-shadow": "none!important"
+                  },
+                  {
+                    "padding": "0"
+                  },
+                  {
+                    "pointer-events": "none"
+                  },
+                  {
+                    "overflow": "visible"
+                  }
+                ],
+                "grid": [
+                  {
+                    "grid-template-areas": "\"l\""
+                  },
+                  {
+                    "grid-template-columns": "1fr"
+                  },
+                  {
+                    "grid-template-rows": "1fr"
+                  }
+                ],
+                "label": [
+                  {
+                    "width": "100%"
+                  },
+                  {
+                    "display": "block"
+                  },
+                  {
+                    "pointer-events": "none"
+                  }
+                ]
+              },
+              "style": {
+                "left": "46.0%",
+                "top": "24.2%",
+                "width": "5.2%",
+                "pointer-events": "none"
+              }
+            },
+            {
+              "type": "custom:button-card",
+              "entity": "binary_sensor.datchik_dveri_vkhod",
+              "show_icon": false,
+              "show_name": false,
+              "show_state": false,
+              "show_label": true,
+              "tap_action": {
+                "action": "none"
+              },
+              "label": "[[[ return entity?.state === 'on' ? `<svg viewBox=\"0 0 80 65\" style=\"width:100%;height:auto;display:block;overflow:visible;\"><rect x=\"12\" y=\"55\" width=\"56\" height=\"8\" rx=\"2\" fill=\"rgba(20,28,38,0.85)\"/><path d=\"M66,55 A52,52 0 0,0 28,10\" fill=\"rgba(255,82,82,0.24)\" stroke=\"#ff5252\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/><line x1=\"14\" y1=\"59\" x2=\"34\" y2=\"11\" stroke=\"#f5f5f5\" stroke-width=\"6\" stroke-linecap=\"round\" style=\"filter:drop-shadow(2px -3px 4px rgba(0,0,0,0.65));\"/><line x1=\"14\" y1=\"59\" x2=\"34\" y2=\"11\" stroke=\"#b0bec5\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>` : ''; ]]]",
+              "styles": {
+                "card": [
+                  {
+                    "width": "100%"
+                  },
+                  {
+                    "background": "transparent!important"
+                  },
+                  {
+                    "border": "none!important"
+                  },
+                  {
+                    "box-shadow": "none!important"
+                  },
+                  {
+                    "padding": "0"
+                  },
+                  {
+                    "pointer-events": "none"
+                  },
+                  {
+                    "overflow": "visible"
+                  }
+                ],
+                "grid": [
+                  {
+                    "grid-template-areas": "\"l\""
+                  },
+                  {
+                    "grid-template-columns": "1fr"
+                  },
+                  {
+                    "grid-template-rows": "1fr"
+                  }
+                ],
+                "label": [
+                  {
+                    "width": "100%"
+                  },
+                  {
+                    "display": "block"
+                  },
+                  {
+                    "pointer-events": "none"
+                  }
+                ]
+              },
+              "style": {
+                "left": "33.6%",
+                "top": "66.0%",
+                "width": "5.0%",
+                "pointer-events": "none"
+              }
             },
             {
               "type": "custom:button-card",
@@ -1656,36 +1753,22 @@
                         "state": [
                           {
                             "value": "on",
-                            "styles": {
-                              "card": [
-                                {
-                                  "background": "#d32f2f!important"
-                                },
-                                {
-                                  "border": "1px solid #ff8a80!important"
-                                }
-                              ],
-                              "icon": [
-                                {
-                                  "color": "#ffffff"
-                                }
-                              ]
-                            }
+                            "icon": "mdi:gate-open"
                           }
                         ],
                         "styles": {
                           "card": [
                             {
-                              "border-radius": "10px!important"
+                              "border-radius": "10px"
                             },
                             {
                               "padding": "6px 4px"
                             },
                             {
-                              "background": "#1b8a3e!important"
+                              "background": "[[[ return states['binary_sensor.datchik_dveri_kalitka_otkrytie']?.state === 'on' ? '#d32f2f' : '#1b8a3e'; ]]]"
                             },
                             {
-                              "border": "1px solid #69f0ae!important"
+                              "border": "[[[ return states['binary_sensor.datchik_dveri_kalitka_otkrytie']?.state === 'on' ? '1.5px solid #ff8a80' : '1px solid #69f0ae'; ]]]"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -1742,10 +1825,10 @@
                             "styles": {
                               "card": [
                                 {
-                                  "background": "rgba(255,170,0,0.24)!important"
+                                  "background": "rgba(255,170,0,0.24)"
                                 },
                                 {
-                                  "border": "1px solid #ffc400!important"
+                                  "border": "1px solid #ffc400"
                                 }
                               ],
                               "icon": [
@@ -1759,16 +1842,16 @@
                         "styles": {
                           "card": [
                             {
-                              "border-radius": "10px!important"
+                              "border-radius": "10px"
                             },
                             {
                               "padding": "6px 4px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)!important"
+                              "background": "rgba(255,255,255,0.06)"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)!important"
+                              "border": "1px solid rgba(0,229,255,0.20)"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -1822,10 +1905,10 @@
                             "styles": {
                               "card": [
                                 {
-                                  "background": "rgba(255,170,0,0.24)!important"
+                                  "background": "rgba(255,170,0,0.24)"
                                 },
                                 {
-                                  "border": "1px solid #ffc400!important"
+                                  "border": "1px solid #ffc400"
                                 }
                               ],
                               "icon": [
@@ -1839,16 +1922,16 @@
                         "styles": {
                           "card": [
                             {
-                              "border-radius": "10px!important"
+                              "border-radius": "10px"
                             },
                             {
                               "padding": "6px 4px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)!important"
+                              "background": "rgba(255,255,255,0.06)"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)!important"
+                              "border": "1px solid rgba(0,229,255,0.20)"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -1902,10 +1985,10 @@
                             "styles": {
                               "card": [
                                 {
-                                  "background": "rgba(255,170,0,0.24)!important"
+                                  "background": "rgba(255,170,0,0.24)"
                                 },
                                 {
-                                  "border": "1px solid #ffc400!important"
+                                  "border": "1px solid #ffc400"
                                 }
                               ],
                               "icon": [
@@ -1919,16 +2002,16 @@
                         "styles": {
                           "card": [
                             {
-                              "border-radius": "10px!important"
+                              "border-radius": "10px"
                             },
                             {
                               "padding": "6px 4px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)!important"
+                              "background": "rgba(255,255,255,0.06)"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)!important"
+                              "border": "1px solid rgba(0,229,255,0.20)"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -2081,10 +2164,10 @@
                             "styles": {
                               "card": [
                                 {
-                                  "background": "rgba(255,170,0,0.24)!important"
+                                  "background": "rgba(255,170,0,0.24)"
                                 },
                                 {
-                                  "border": "1px solid #ffc400!important"
+                                  "border": "1px solid #ffc400"
                                 }
                               ],
                               "icon": [
@@ -2098,16 +2181,16 @@
                         "styles": {
                           "card": [
                             {
-                              "border-radius": "10px!important"
+                              "border-radius": "10px"
                             },
                             {
                               "padding": "5px 2px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)!important"
+                              "background": "rgba(255,255,255,0.06)"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)!important"
+                              "border": "1px solid rgba(0,229,255,0.20)"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -2160,10 +2243,10 @@
                             "styles": {
                               "card": [
                                 {
-                                  "background": "rgba(255,170,0,0.24)!important"
+                                  "background": "rgba(255,170,0,0.24)"
                                 },
                                 {
-                                  "border": "1px solid #ffc400!important"
+                                  "border": "1px solid #ffc400"
                                 }
                               ],
                               "icon": [
@@ -2177,16 +2260,16 @@
                         "styles": {
                           "card": [
                             {
-                              "border-radius": "10px!important"
+                              "border-radius": "10px"
                             },
                             {
                               "padding": "5px 2px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)!important"
+                              "background": "rgba(255,255,255,0.06)"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)!important"
+                              "border": "1px solid rgba(0,229,255,0.20)"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -2239,10 +2322,10 @@
                             "styles": {
                               "card": [
                                 {
-                                  "background": "rgba(255,170,0,0.24)!important"
+                                  "background": "rgba(255,170,0,0.24)"
                                 },
                                 {
-                                  "border": "1px solid #ffc400!important"
+                                  "border": "1px solid #ffc400"
                                 }
                               ],
                               "icon": [
@@ -2256,16 +2339,16 @@
                         "styles": {
                           "card": [
                             {
-                              "border-radius": "10px!important"
+                              "border-radius": "10px"
                             },
                             {
                               "padding": "5px 2px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)!important"
+                              "background": "rgba(255,255,255,0.06)"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)!important"
+                              "border": "1px solid rgba(0,229,255,0.20)"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -2318,10 +2401,10 @@
                             "styles": {
                               "card": [
                                 {
-                                  "background": "rgba(255,170,0,0.24)!important"
+                                  "background": "rgba(255,170,0,0.24)"
                                 },
                                 {
-                                  "border": "1px solid #ffc400!important"
+                                  "border": "1px solid #ffc400"
                                 }
                               ],
                               "icon": [
@@ -2335,16 +2418,16 @@
                         "styles": {
                           "card": [
                             {
-                              "border-radius": "10px!important"
+                              "border-radius": "10px"
                             },
                             {
                               "padding": "5px 2px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)!important"
+                              "background": "rgba(255,255,255,0.06)"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)!important"
+                              "border": "1px solid rgba(0,229,255,0.20)"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -2480,10 +2563,10 @@
                             "styles": {
                               "card": [
                                 {
-                                  "background": "rgba(255,170,0,0.24)!important"
+                                  "background": "rgba(255,170,0,0.24)"
                                 },
                                 {
-                                  "border": "1px solid #ffc400!important"
+                                  "border": "1px solid #ffc400"
                                 }
                               ],
                               "icon": [
@@ -2497,16 +2580,16 @@
                         "styles": {
                           "card": [
                             {
-                              "border-radius": "10px!important"
+                              "border-radius": "10px"
                             },
                             {
                               "padding": "6px 4px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)!important"
+                              "background": "rgba(255,255,255,0.06)"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)!important"
+                              "border": "1px solid rgba(0,229,255,0.20)"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -2563,10 +2646,10 @@
                             "styles": {
                               "card": [
                                 {
-                                  "background": "rgba(255,170,0,0.24)!important"
+                                  "background": "rgba(255,170,0,0.24)"
                                 },
                                 {
-                                  "border": "1px solid #ffc400!important"
+                                  "border": "1px solid #ffc400"
                                 }
                               ],
                               "icon": [
@@ -2580,16 +2663,16 @@
                         "styles": {
                           "card": [
                             {
-                              "border-radius": "10px!important"
+                              "border-radius": "10px"
                             },
                             {
                               "padding": "6px 4px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)!important"
+                              "background": "rgba(255,255,255,0.06)"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)!important"
+                              "border": "1px solid rgba(0,229,255,0.20)"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -2646,10 +2729,10 @@
                             "styles": {
                               "card": [
                                 {
-                                  "background": "rgba(255,170,0,0.24)!important"
+                                  "background": "rgba(255,170,0,0.24)"
                                 },
                                 {
-                                  "border": "1px solid #ffc400!important"
+                                  "border": "1px solid #ffc400"
                                 }
                               ],
                               "icon": [
@@ -2663,16 +2746,16 @@
                         "styles": {
                           "card": [
                             {
-                              "border-radius": "10px!important"
+                              "border-radius": "10px"
                             },
                             {
                               "padding": "6px 4px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)!important"
+                              "background": "rgba(255,255,255,0.06)"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)!important"
+                              "border": "1px solid rgba(0,229,255,0.20)"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -2729,10 +2812,10 @@
                             "styles": {
                               "card": [
                                 {
-                                  "background": "rgba(255,170,0,0.24)!important"
+                                  "background": "rgba(255,170,0,0.24)"
                                 },
                                 {
-                                  "border": "1px solid #ffc400!important"
+                                  "border": "1px solid #ffc400"
                                 }
                               ],
                               "icon": [
@@ -2746,16 +2829,16 @@
                         "styles": {
                           "card": [
                             {
-                              "border-radius": "10px!important"
+                              "border-radius": "10px"
                             },
                             {
                               "padding": "6px 4px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)!important"
+                              "background": "rgba(255,255,255,0.06)"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)!important"
+                              "border": "1px solid rgba(0,229,255,0.20)"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -2894,10 +2977,10 @@
                             "styles": {
                               "card": [
                                 {
-                                  "background": "rgba(255,170,0,0.24)!important"
+                                  "background": "rgba(255,170,0,0.24)"
                                 },
                                 {
-                                  "border": "1px solid #ffc400!important"
+                                  "border": "1px solid #ffc400"
                                 }
                               ],
                               "icon": [
@@ -2911,16 +2994,16 @@
                         "styles": {
                           "card": [
                             {
-                              "border-radius": "10px!important"
+                              "border-radius": "10px"
                             },
                             {
                               "padding": "6px 4px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)!important"
+                              "background": "rgba(255,255,255,0.06)"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)!important"
+                              "border": "1px solid rgba(0,229,255,0.20)"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -2974,10 +3057,10 @@
                             "styles": {
                               "card": [
                                 {
-                                  "background": "rgba(255,170,0,0.24)!important"
+                                  "background": "rgba(255,170,0,0.24)"
                                 },
                                 {
-                                  "border": "1px solid #ffc400!important"
+                                  "border": "1px solid #ffc400"
                                 }
                               ],
                               "icon": [
@@ -2991,16 +3074,16 @@
                         "styles": {
                           "card": [
                             {
-                              "border-radius": "10px!important"
+                              "border-radius": "10px"
                             },
                             {
                               "padding": "6px 4px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)!important"
+                              "background": "rgba(255,255,255,0.06)"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)!important"
+                              "border": "1px solid rgba(0,229,255,0.20)"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -3050,36 +3133,22 @@
                         "state": [
                           {
                             "value": "on",
-                            "styles": {
-                              "card": [
-                                {
-                                  "background": "#d32f2f!important"
-                                },
-                                {
-                                  "border": "1px solid #ff8a80!important"
-                                }
-                              ],
-                              "icon": [
-                                {
-                                  "color": "#ffffff"
-                                }
-                              ]
-                            }
+                            "icon": "mdi:door-open"
                           }
                         ],
                         "styles": {
                           "card": [
                             {
-                              "border-radius": "10px!important"
+                              "border-radius": "10px"
                             },
                             {
                               "padding": "6px 4px"
                             },
                             {
-                              "background": "#1b8a3e!important"
+                              "background": "[[[ return states['binary_sensor.datchik_dveri_pristroika']?.state === 'on' ? '#d32f2f' : '#1b8a3e'; ]]]"
                             },
                             {
-                              "border": "1px solid #69f0ae!important"
+                              "border": "[[[ return states['binary_sensor.datchik_dveri_pristroika']?.state === 'on' ? '1.5px solid #ff8a80' : '1px solid #69f0ae'; ]]]"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -3133,10 +3202,10 @@
                             "styles": {
                               "card": [
                                 {
-                                  "background": "rgba(255,170,0,0.24)!important"
+                                  "background": "rgba(255,170,0,0.24)"
                                 },
                                 {
-                                  "border": "1px solid #ffc400!important"
+                                  "border": "1px solid #ffc400"
                                 }
                               ],
                               "icon": [
@@ -3150,16 +3219,16 @@
                         "styles": {
                           "card": [
                             {
-                              "border-radius": "10px!important"
+                              "border-radius": "10px"
                             },
                             {
                               "padding": "6px 4px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)!important"
+                              "background": "rgba(255,255,255,0.06)"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)!important"
+                              "border": "1px solid rgba(0,229,255,0.20)"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -3303,10 +3372,10 @@
                             "styles": {
                               "card": [
                                 {
-                                  "background": "rgba(255,68,68,0.28)!important"
+                                  "background": "rgba(255,68,68,0.32)"
                                 },
                                 {
-                                  "border": "1px solid #ff5252!important"
+                                  "border": "1.5px solid #ff5252"
                                 }
                               ],
                               "icon": [
@@ -3320,16 +3389,16 @@
                         "styles": {
                           "card": [
                             {
-                              "border-radius": "10px!important"
+                              "border-radius": "10px"
                             },
                             {
                               "padding": "6px 4px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)!important"
+                              "background": "rgba(255,255,255,0.06)"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)!important"
+                              "border": "1px solid rgba(0,229,255,0.20)"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -3379,36 +3448,22 @@
                         "state": [
                           {
                             "value": "on",
-                            "styles": {
-                              "card": [
-                                {
-                                  "background": "#d32f2f!important"
-                                },
-                                {
-                                  "border": "1px solid #ff8a80!important"
-                                }
-                              ],
-                              "icon": [
-                                {
-                                  "color": "#ffffff"
-                                }
-                              ]
-                            }
+                            "icon": "mdi:door-open"
                           }
                         ],
                         "styles": {
                           "card": [
                             {
-                              "border-radius": "10px!important"
+                              "border-radius": "10px"
                             },
                             {
                               "padding": "6px 4px"
                             },
                             {
-                              "background": "#1b8a3e!important"
+                              "background": "[[[ return states['binary_sensor.datchik_dveri_boilernaia']?.state === 'on' ? '#d32f2f' : '#1b8a3e'; ]]]"
                             },
                             {
-                              "border": "1px solid #69f0ae!important"
+                              "border": "[[[ return states['binary_sensor.datchik_dveri_boilernaia']?.state === 'on' ? '1.5px solid #ff8a80' : '1px solid #69f0ae'; ]]]"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -3461,10 +3516,10 @@
                             "styles": {
                               "card": [
                                 {
-                                  "background": "rgba(0,200,83,0.32)!important"
+                                  "background": "rgba(0,200,83,0.32)"
                                 },
                                 {
-                                  "border": "1.5px solid #00e676!important"
+                                  "border": "1.5px solid #00e676"
                                 }
                               ],
                               "icon": [
@@ -3478,16 +3533,16 @@
                         "styles": {
                           "card": [
                             {
-                              "border-radius": "10px!important"
+                              "border-radius": "10px"
                             },
                             {
                               "padding": "6px 4px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)!important"
+                              "background": "rgba(255,255,255,0.06)"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)!important"
+                              "border": "1px solid rgba(0,229,255,0.20)"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -3540,10 +3595,10 @@
                             "styles": {
                               "card": [
                                 {
-                                  "background": "rgba(0,200,83,0.32)!important"
+                                  "background": "rgba(0,200,83,0.32)"
                                 },
                                 {
-                                  "border": "1.5px solid #00e676!important"
+                                  "border": "1.5px solid #00e676"
                                 }
                               ],
                               "icon": [
@@ -3557,16 +3612,16 @@
                         "styles": {
                           "card": [
                             {
-                              "border-radius": "10px!important"
+                              "border-radius": "10px"
                             },
                             {
                               "padding": "6px 4px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)!important"
+                              "background": "rgba(255,255,255,0.06)"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)!important"
+                              "border": "1px solid rgba(0,229,255,0.20)"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -3705,10 +3760,10 @@
                             "styles": {
                               "card": [
                                 {
-                                  "background": "rgba(0,200,83,0.32)!important"
+                                  "background": "rgba(0,200,83,0.32)"
                                 },
                                 {
-                                  "border": "1.5px solid #00e676!important"
+                                  "border": "1.5px solid #00e676"
                                 }
                               ],
                               "icon": [
@@ -3722,16 +3777,16 @@
                         "styles": {
                           "card": [
                             {
-                              "border-radius": "10px!important"
+                              "border-radius": "10px"
                             },
                             {
                               "padding": "6px 4px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)!important"
+                              "background": "rgba(255,255,255,0.06)"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)!important"
+                              "border": "1px solid rgba(0,229,255,0.20)"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -3803,10 +3858,10 @@
                             "styles": {
                               "card": [
                                 {
-                                  "background": "rgba(0,184,212,0.32)!important"
+                                  "background": "rgba(0,184,212,0.32)"
                                 },
                                 {
-                                  "border": "1.5px solid #00e5ff!important"
+                                  "border": "1.5px solid #00e5ff"
                                 }
                               ],
                               "icon": [
@@ -3820,16 +3875,16 @@
                         "styles": {
                           "card": [
                             {
-                              "border-radius": "10px!important"
+                              "border-radius": "10px"
                             },
                             {
                               "padding": "6px 4px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)!important"
+                              "background": "rgba(255,255,255,0.06)"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)!important"
+                              "border": "1px solid rgba(0,229,255,0.20)"
                             },
                             {
                               "transition": "all 0.2s ease"

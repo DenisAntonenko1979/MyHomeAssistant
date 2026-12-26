@@ -148,37 +148,16 @@ button_card_templates = {
             "card": [
                 {"width": "32px"},
                 {"height": "32px"},
-                {"background": "#1b8a3e!important"},
-                {"border": "1.5px solid #69f0ae!important"},
-                {"box-shadow": "0 0 10px rgba(0,230,118,0.45)!important"},
+                {"background": "[[[ return ['on','unlocked'].includes(entity?.state) ? '#d32f2f' : '#1b8a3e'; ]]]"},
+                {"border": "[[[ return ['on','unlocked'].includes(entity?.state) ? '1.5px solid #ff8a80' : '1.5px solid #69f0ae'; ]]]"},
+                {"box-shadow": "[[[ return ['on','unlocked'].includes(entity?.state) ? '0 0 18px rgba(255,82,82,0.95)' : '0 0 10px rgba(0,230,118,0.45)'; ]]]"},
+                {"animation": "[[[ return ['on','unlocked'].includes(entity?.state) ? 'fpAlertPulse 1.4s ease-in-out infinite' : 'none'; ]]]"},
             ],
             "icon": [{"width": "18px"}, {"color": "#ffffff"}],
         },
         "state": [
-            {
-                "value": "on",
-                "icon": "mdi:door-open",
-                "styles": {
-                    "card": [
-                        {"background": "#d32f2f!important"},
-                        {"border": "1.5px solid #ff8a80!important"},
-                        {"animation": "fpAlertPulse 1.4s ease-in-out infinite"},
-                    ],
-                    "icon": [{"color": "#ffffff"}],
-                },
-            },
-            {
-                "value": "unlocked",
-                "icon": "mdi:lock-open-variant",
-                "styles": {
-                    "card": [
-                        {"background": "#d32f2f!important"},
-                        {"border": "1.5px solid #ff8a80!important"},
-                        {"animation": "fpAlertPulse 1.4s ease-in-out infinite"},
-                    ],
-                    "icon": [{"color": "#ffffff"}],
-                },
-            },
+            {"value": "on", "icon": "mdi:door-open"},
+            {"value": "unlocked", "icon": "mdi:lock-open-variant"},
         ],
     },
     "fp_pill": {
@@ -264,19 +243,20 @@ def sconce_halo(entity, left, top, side="left"):
 
 def s_tile(entity, icon, name, tap_action=None, alert=False, door=False, on_color="#ffca28", compact=False, show_toggle_label=False):
     if door:
-        off_bg, off_bd, off_ic = "#1b8a3e!important", "1px solid #69f0ae!important", "#ffffff"
-        on_bg, on_bd, on_ic = "#d32f2f!important", "1px solid #ff8a80!important", "#ffffff"
-        states = [{"value": "on", "styles": {"card": [{"background": on_bg}, {"border": on_bd}], "icon": [{"color": on_ic}]}}]
+        card_bg = f"[[[ return states['{entity}']?.state === 'on' ? '#d32f2f' : '#1b8a3e'; ]]]"
+        card_bd = f"[[[ return states['{entity}']?.state === 'on' ? '1.5px solid #ff8a80' : '1px solid #69f0ae'; ]]]"
+        off_ic = "#ffffff"
+        states = [{"value": "on", "icon": "mdi:gate-open" if "kalitka" in entity else "mdi:door-open"}]
     else:
-        off_bg, off_bd, off_ic = "rgba(255,255,255,0.06)!important", "1px solid rgba(0,229,255,0.20)!important", "#7dd8e8"
+        card_bg, card_bd, off_ic = "rgba(255,255,255,0.06)", "1px solid rgba(0,229,255,0.20)", "#7dd8e8"
         if alert:
-            bg, bd, ic = "rgba(255,68,68,0.28)!important", "1px solid #ff5252!important", "#ff6b6b"
+            bg, bd, ic = "rgba(255,68,68,0.32)", "1.5px solid #ff5252", "#ff6b6b"
         elif on_color == "#00e676":
-            bg, bd, ic = "rgba(0,200,83,0.32)!important", "1.5px solid #00e676!important", "#69f0ae"
+            bg, bd, ic = "rgba(0,200,83,0.32)", "1.5px solid #00e676", "#69f0ae"
         elif on_color == "#00e5ff":
-            bg, bd, ic = "rgba(0,184,212,0.32)!important", "1.5px solid #00e5ff!important", "#80f4ff"
+            bg, bd, ic = "rgba(0,184,212,0.32)", "1.5px solid #00e5ff", "#80f4ff"
         else:
-            bg, bd, ic = "rgba(255,170,0,0.24)!important", "1px solid #ffc400!important", "#ffca28"
+            bg, bd, ic = "rgba(255,170,0,0.24)", "1px solid #ffc400", "#ffca28"
         states = [{"value": "on", "styles": {"card": [{"background": bg}, {"border": bd}], "icon": [{"color": ic}]}}]
 
     d = {
@@ -293,10 +273,10 @@ def s_tile(entity, icon, name, tap_action=None, alert=False, door=False, on_colo
         "state": states,
         "styles": {
             "card": [
-                {"border-radius": "10px!important"},
+                {"border-radius": "10px"},
                 {"padding": "5px 2px" if compact else "6px 4px"},
-                {"background": off_bg},
-                {"border": off_bd},
+                {"background": card_bg},
+                {"border": card_bd},
                 {"transition": "all 0.2s ease"},
             ],
             "icon": [{"width": "16px" if compact else "18px"}, {"color": off_ic}],
@@ -457,6 +437,33 @@ kitchen_flood_overlay = svg_overlay(
     extra_styles="@keyframes fwRip{0%{transform:scale(.35);opacity:.95;}100%{transform:scale(1.15);opacity:.08;}} .fw1,.fw2{transform-origin:80px 80px;animation:fwRip 2.0s ease-out infinite;} .fw2{animation-delay:1.0s;}",
 )
 
+# 6. Графическое наложение открытых дверей (в закрытом состоянии скрыто, в открытом — створка распахнута)
+terrace_door_open_svg = (
+    '<svg viewBox="0 0 80 65" style="width:100%;height:auto;display:block;overflow:visible;">'
+    '<rect x="12" y="2" width="56" height="8" rx="2" fill="rgba(20,28,38,0.85)"/>'
+    '<path d="M66,10 A52,52 0 0,1 28,55" fill="rgba(255,82,82,0.22)" stroke="#ff5252" stroke-width="2" stroke-dasharray="4 3"/>'
+    '<line x1="14" y1="6" x2="34" y2="54" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" style="filter:drop-shadow(2px 4px 4px rgba(0,0,0,0.65));"/>'
+    '<line x1="14" y1="6" x2="34" y2="54" stroke="#90caf9" stroke-width="2" stroke-linecap="round"/>'
+    '</svg>'
+)
+terrace_door_overlay = svg_overlay(
+    "binary_sensor.unknown", "46.0%", "24.2%", "5.2%",
+    f"[[[ return entity?.state === 'on' ? `{terrace_door_open_svg}` : ''; ]]]",
+)
+
+entry_door_open_svg = (
+    '<svg viewBox="0 0 80 65" style="width:100%;height:auto;display:block;overflow:visible;">'
+    '<rect x="12" y="55" width="56" height="8" rx="2" fill="rgba(20,28,38,0.85)"/>'
+    '<path d="M66,55 A52,52 0 0,0 28,10" fill="rgba(255,82,82,0.24)" stroke="#ff5252" stroke-width="2" stroke-dasharray="4 3"/>'
+    '<line x1="14" y1="59" x2="34" y2="11" stroke="#f5f5f5" stroke-width="6" stroke-linecap="round" style="filter:drop-shadow(2px -3px 4px rgba(0,0,0,0.65));"/>'
+    '<line x1="14" y1="59" x2="34" y2="11" stroke="#b0bec5" stroke-width="2" stroke-linecap="round"/>'
+    '</svg>'
+)
+entry_door_overlay = svg_overlay(
+    "binary_sensor.datchik_dveri_vkhod", "33.6%", "66.0%", "5.0%",
+    f"[[[ return entity?.state === 'on' ? `{entry_door_open_svg}` : ''; ]]]",
+)
+
 
 left_panels = [
     s_panel(
@@ -609,6 +616,8 @@ elements = [
     bedroom_curtain_overlay,
     headboard_led_overlay,
     kitchen_flood_overlay,
+    terrace_door_overlay,
+    entry_door_overlay,
     sconce_halo("switch.lumi_lumi_switch_l2aeu1_vykliuchatel", "41.5%", "34.5%", "left"),
     sconce_halo("switch.lumi_lumi_switch_l2aeu1_vykliuchatel_2", "41.5%", "42.0%", "left"),
     sconce_halo("switch.bra_vykliuchatel", "51.0%", "73.5%", "right"),
