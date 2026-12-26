@@ -202,6 +202,8 @@ def svg_overlay(entity, left, top, width, label_js, *, extra_styles="", triggers
             "card": [
                 {"width": "100%"},
                 {"background": "transparent!important"},
+                {"backdrop-filter": "none!important"},
+                {"-webkit-backdrop-filter": "none!important"},
                 {"border": "none!important"},
                 {"box-shadow": "none!important"},
                 {"padding": "0"},
@@ -796,7 +798,7 @@ dashboard_config = {
             "title": "3D План",
             "path": "plan",
             "type": "panel",
-            "theme": "New Year Animated",
+            "theme": "ios-dark-mode-dark-blue",
             "background": "#1e2430",
             "cards": [
                 {
