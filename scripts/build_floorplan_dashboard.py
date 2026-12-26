@@ -465,6 +465,46 @@ entry_door_overlay = svg_overlay(
 )
 
 
+CAM_OPTIONS = [
+    ("Домофон", "camera.ulitsa_camera_doorphone", "mdi:doorbell-video"),
+    ("Ворота 1", "camera.gates1_substream", "mdi:cctv"),
+    ("Ворота 2", "camera.hikvision_ds_2cd1043g0_i_substream_2", "mdi:cctv"),
+    ("Вход", "camera.hikvision_ds_2cd1043g0_i_mainstream", "mdi:cctv"),
+]
+
+
+def cam_btn(opt, cam_entity, icon):
+    is_sel = f"states['input_select.floorplan_camera']?.state === '{opt}'"
+    return {
+        "type": "custom:button-card",
+        "entity": cam_entity,
+        "triggers_update": ["input_select.floorplan_camera"],
+        "icon": icon,
+        "name": opt,
+        "show_name": True,
+        "show_state": False,
+        "tap_action": {
+            "action": "call-service",
+            "service": "input_select.select_option",
+            "service_data": {"entity_id": "input_select.floorplan_camera", "option": opt},
+            "haptic": "light",
+        },
+        "double_tap_action": {"action": "more-info"},
+        "hold_action": {"action": "more-info"},
+        "styles": {
+            "card": [
+                {"border-radius": "10px"},
+                {"padding": "5px 2px"},
+                {"background": f"[[[ return {is_sel} ? 'rgba(0,229,255,0.26)' : 'rgba(255,255,255,0.06)'; ]]]"},
+                {"border": f"[[[ return {is_sel} ? '1.5px solid #00e5ff' : '1px solid rgba(0,229,255,0.20)'; ]]]"},
+                {"transition": "all 0.2s ease"},
+            ],
+            "icon": [{"width": "16px"}, {"color": f"[[[ return {is_sel} ? '#00e5ff' : '#7dd8e8'; ]]]"}],
+            "name": [{"font-size": "9.5px"}, {"font-weight": "600"}, {"color": f"[[[ return {is_sel} ? '#ffffff' : '#dff6ff'; ]]]"}, {"margin-top": "2px"}],
+        },
+    }
+
+
 left_panels = [
     s_panel(
         "[[[ const t=parseFloat(states['sensor.datchik_temperatury_ulitsa_temperatura']?.state); const h=parseFloat(states['sensor.datchik_temperatury_ulitsa_vlazhnost']?.state); return `<div style=\"display:flex;justify-content:space-between;align-items:center;\"><span style=\"font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;\">Улица</span><span style=\"font-size:12px;font-weight:700;color:#fff;\">${isNaN(t)?'—':t.toFixed(1)+'°C'} · ${isNaN(h)?'—':Math.round(h)+'%'}</span></div>`; ]]]",
@@ -486,15 +526,25 @@ left_panels = [
         "custom_fields": {
             "cam": {
                 "card": {
-                    "type": "picture-entity",
-                    "entity": "camera.ulitsa_camera_doorphone",
-                    "camera_image": "camera.ulitsa_camera_doorphone",
-                    "camera_view": "live",
-                    "show_name": False,
-                    "show_state": False,
-                    "aspect_ratio": "16:9",
-                    "tap_action": {"action": "more-info"},
-                    "card_mod": {"style": "ha-card{border-radius:10px!important;overflow:hidden!important;border:1px solid rgba(0,229,255,0.22)!important;}"},
+                    "type": "vertical-stack",
+                    "cards": [
+                        {
+                            "type": "conditional",
+                            "conditions": [{"condition": "state", "entity": "input_select.floorplan_camera", "state": opt}],
+                            "card": {
+                                "type": "picture-entity",
+                                "entity": cam_ent,
+                                "camera_image": cam_ent,
+                                "camera_view": "live",
+                                "show_name": False,
+                                "show_state": False,
+                                "aspect_ratio": "16:9",
+                                "tap_action": {"action": "more-info"},
+                                "card_mod": {"style": "ha-card{border-radius:10px!important;overflow:hidden!important;border:1px solid rgba(0,229,255,0.22)!important;}"},
+                            },
+                        }
+                        for opt, cam_ent, _ in CAM_OPTIONS
+                    ],
                 }
             },
             "btns": {
@@ -502,12 +552,7 @@ left_panels = [
                     "type": "grid",
                     "columns": 4,
                     "square": False,
-                    "cards": [
-                        s_tile("camera.ulitsa_camera_doorphone", "mdi:doorbell-video", "Домофон", tap_action={"action": "more-info"}, compact=True),
-                        s_tile("camera.gates1_substream", "mdi:cctv", "Ворота 1", tap_action={"action": "more-info"}, compact=True),
-                        s_tile("camera.hikvision_ds_2cd1043g0_i_substream_2", "mdi:cctv", "Ворота 2", tap_action={"action": "more-info"}, compact=True),
-                        s_tile("camera.hikvision_ds_2cd1043g0_i_mainstream", "mdi:cctv", "Вход", tap_action={"action": "more-info"}, compact=True),
-                    ],
+                    "cards": [cam_btn(opt, cam_ent, ico) for opt, cam_ent, ico in CAM_OPTIONS],
                 }
             },
         },

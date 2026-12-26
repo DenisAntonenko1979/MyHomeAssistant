@@ -2120,19 +2120,109 @@
               "custom_fields": {
                 "cam": {
                   "card": {
-                    "type": "picture-entity",
-                    "entity": "camera.ulitsa_camera_doorphone",
-                    "camera_image": "camera.ulitsa_camera_doorphone",
-                    "camera_view": "live",
-                    "show_name": false,
-                    "show_state": false,
-                    "aspect_ratio": "16:9",
-                    "tap_action": {
-                      "action": "more-info"
-                    },
-                    "card_mod": {
-                      "style": "ha-card{border-radius:10px!important;overflow:hidden!important;border:1px solid rgba(0,229,255,0.22)!important;}"
-                    }
+                    "type": "vertical-stack",
+                    "cards": [
+                      {
+                        "type": "conditional",
+                        "conditions": [
+                          {
+                            "condition": "state",
+                            "entity": "input_select.floorplan_camera",
+                            "state": "Домофон"
+                          }
+                        ],
+                        "card": {
+                          "type": "picture-entity",
+                          "entity": "camera.ulitsa_camera_doorphone",
+                          "camera_image": "camera.ulitsa_camera_doorphone",
+                          "camera_view": "live",
+                          "show_name": false,
+                          "show_state": false,
+                          "aspect_ratio": "16:9",
+                          "tap_action": {
+                            "action": "more-info"
+                          },
+                          "card_mod": {
+                            "style": "ha-card{border-radius:10px!important;overflow:hidden!important;border:1px solid rgba(0,229,255,0.22)!important;}"
+                          }
+                        }
+                      },
+                      {
+                        "type": "conditional",
+                        "conditions": [
+                          {
+                            "condition": "state",
+                            "entity": "input_select.floorplan_camera",
+                            "state": "Ворота 1"
+                          }
+                        ],
+                        "card": {
+                          "type": "picture-entity",
+                          "entity": "camera.gates1_substream",
+                          "camera_image": "camera.gates1_substream",
+                          "camera_view": "live",
+                          "show_name": false,
+                          "show_state": false,
+                          "aspect_ratio": "16:9",
+                          "tap_action": {
+                            "action": "more-info"
+                          },
+                          "card_mod": {
+                            "style": "ha-card{border-radius:10px!important;overflow:hidden!important;border:1px solid rgba(0,229,255,0.22)!important;}"
+                          }
+                        }
+                      },
+                      {
+                        "type": "conditional",
+                        "conditions": [
+                          {
+                            "condition": "state",
+                            "entity": "input_select.floorplan_camera",
+                            "state": "Ворота 2"
+                          }
+                        ],
+                        "card": {
+                          "type": "picture-entity",
+                          "entity": "camera.hikvision_ds_2cd1043g0_i_substream_2",
+                          "camera_image": "camera.hikvision_ds_2cd1043g0_i_substream_2",
+                          "camera_view": "live",
+                          "show_name": false,
+                          "show_state": false,
+                          "aspect_ratio": "16:9",
+                          "tap_action": {
+                            "action": "more-info"
+                          },
+                          "card_mod": {
+                            "style": "ha-card{border-radius:10px!important;overflow:hidden!important;border:1px solid rgba(0,229,255,0.22)!important;}"
+                          }
+                        }
+                      },
+                      {
+                        "type": "conditional",
+                        "conditions": [
+                          {
+                            "condition": "state",
+                            "entity": "input_select.floorplan_camera",
+                            "state": "Вход"
+                          }
+                        ],
+                        "card": {
+                          "type": "picture-entity",
+                          "entity": "camera.hikvision_ds_2cd1043g0_i_mainstream",
+                          "camera_image": "camera.hikvision_ds_2cd1043g0_i_mainstream",
+                          "camera_view": "live",
+                          "show_name": false,
+                          "show_state": false,
+                          "aspect_ratio": "16:9",
+                          "tap_action": {
+                            "action": "more-info"
+                          },
+                          "card_mod": {
+                            "style": "ha-card{border-radius:10px!important;overflow:hidden!important;border:1px solid rgba(0,229,255,0.22)!important;}"
+                          }
+                        }
+                      }
+                    ]
                   }
                 },
                 "btns": {
@@ -2145,39 +2235,27 @@
                         "type": "custom:button-card",
                         "entity": "camera.ulitsa_camera_doorphone",
                         "triggers_update": [
-                          "camera.ulitsa_camera_doorphone"
+                          "input_select.floorplan_camera"
                         ],
                         "icon": "mdi:doorbell-video",
                         "name": "Домофон",
                         "show_name": true,
                         "show_state": false,
-                        "show_label": false,
                         "tap_action": {
+                          "action": "call-service",
+                          "service": "input_select.select_option",
+                          "service_data": {
+                            "entity_id": "input_select.floorplan_camera",
+                            "option": "Домофон"
+                          },
+                          "haptic": "light"
+                        },
+                        "double_tap_action": {
                           "action": "more-info"
                         },
                         "hold_action": {
                           "action": "more-info"
                         },
-                        "state": [
-                          {
-                            "value": "on",
-                            "styles": {
-                              "card": [
-                                {
-                                  "background": "rgba(255,170,0,0.24)"
-                                },
-                                {
-                                  "border": "1px solid #ffc400"
-                                }
-                              ],
-                              "icon": [
-                                {
-                                  "color": "#ffca28"
-                                }
-                              ]
-                            }
-                          }
-                        ],
                         "styles": {
                           "card": [
                             {
@@ -2187,10 +2265,10 @@
                               "padding": "5px 2px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)"
+                              "background": "[[[ return states['input_select.floorplan_camera']?.state === 'Домофон' ? 'rgba(0,229,255,0.26)' : 'rgba(255,255,255,0.06)'; ]]]"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)"
+                              "border": "[[[ return states['input_select.floorplan_camera']?.state === 'Домофон' ? '1.5px solid #00e5ff' : '1px solid rgba(0,229,255,0.20)'; ]]]"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -2201,7 +2279,7 @@
                               "width": "16px"
                             },
                             {
-                              "color": "#7dd8e8"
+                              "color": "[[[ return states['input_select.floorplan_camera']?.state === 'Домофон' ? '#00e5ff' : '#7dd8e8'; ]]]"
                             }
                           ],
                           "name": [
@@ -2212,7 +2290,7 @@
                               "font-weight": "600"
                             },
                             {
-                              "color": "#dff6ff"
+                              "color": "[[[ return states['input_select.floorplan_camera']?.state === 'Домофон' ? '#ffffff' : '#dff6ff'; ]]]"
                             },
                             {
                               "margin-top": "2px"
@@ -2224,39 +2302,27 @@
                         "type": "custom:button-card",
                         "entity": "camera.gates1_substream",
                         "triggers_update": [
-                          "camera.gates1_substream"
+                          "input_select.floorplan_camera"
                         ],
                         "icon": "mdi:cctv",
                         "name": "Ворота 1",
                         "show_name": true,
                         "show_state": false,
-                        "show_label": false,
                         "tap_action": {
+                          "action": "call-service",
+                          "service": "input_select.select_option",
+                          "service_data": {
+                            "entity_id": "input_select.floorplan_camera",
+                            "option": "Ворота 1"
+                          },
+                          "haptic": "light"
+                        },
+                        "double_tap_action": {
                           "action": "more-info"
                         },
                         "hold_action": {
                           "action": "more-info"
                         },
-                        "state": [
-                          {
-                            "value": "on",
-                            "styles": {
-                              "card": [
-                                {
-                                  "background": "rgba(255,170,0,0.24)"
-                                },
-                                {
-                                  "border": "1px solid #ffc400"
-                                }
-                              ],
-                              "icon": [
-                                {
-                                  "color": "#ffca28"
-                                }
-                              ]
-                            }
-                          }
-                        ],
                         "styles": {
                           "card": [
                             {
@@ -2266,10 +2332,10 @@
                               "padding": "5px 2px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)"
+                              "background": "[[[ return states['input_select.floorplan_camera']?.state === 'Ворота 1' ? 'rgba(0,229,255,0.26)' : 'rgba(255,255,255,0.06)'; ]]]"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)"
+                              "border": "[[[ return states['input_select.floorplan_camera']?.state === 'Ворота 1' ? '1.5px solid #00e5ff' : '1px solid rgba(0,229,255,0.20)'; ]]]"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -2280,7 +2346,7 @@
                               "width": "16px"
                             },
                             {
-                              "color": "#7dd8e8"
+                              "color": "[[[ return states['input_select.floorplan_camera']?.state === 'Ворота 1' ? '#00e5ff' : '#7dd8e8'; ]]]"
                             }
                           ],
                           "name": [
@@ -2291,7 +2357,7 @@
                               "font-weight": "600"
                             },
                             {
-                              "color": "#dff6ff"
+                              "color": "[[[ return states['input_select.floorplan_camera']?.state === 'Ворота 1' ? '#ffffff' : '#dff6ff'; ]]]"
                             },
                             {
                               "margin-top": "2px"
@@ -2303,39 +2369,27 @@
                         "type": "custom:button-card",
                         "entity": "camera.hikvision_ds_2cd1043g0_i_substream_2",
                         "triggers_update": [
-                          "camera.hikvision_ds_2cd1043g0_i_substream_2"
+                          "input_select.floorplan_camera"
                         ],
                         "icon": "mdi:cctv",
                         "name": "Ворота 2",
                         "show_name": true,
                         "show_state": false,
-                        "show_label": false,
                         "tap_action": {
+                          "action": "call-service",
+                          "service": "input_select.select_option",
+                          "service_data": {
+                            "entity_id": "input_select.floorplan_camera",
+                            "option": "Ворота 2"
+                          },
+                          "haptic": "light"
+                        },
+                        "double_tap_action": {
                           "action": "more-info"
                         },
                         "hold_action": {
                           "action": "more-info"
                         },
-                        "state": [
-                          {
-                            "value": "on",
-                            "styles": {
-                              "card": [
-                                {
-                                  "background": "rgba(255,170,0,0.24)"
-                                },
-                                {
-                                  "border": "1px solid #ffc400"
-                                }
-                              ],
-                              "icon": [
-                                {
-                                  "color": "#ffca28"
-                                }
-                              ]
-                            }
-                          }
-                        ],
                         "styles": {
                           "card": [
                             {
@@ -2345,10 +2399,10 @@
                               "padding": "5px 2px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)"
+                              "background": "[[[ return states['input_select.floorplan_camera']?.state === 'Ворота 2' ? 'rgba(0,229,255,0.26)' : 'rgba(255,255,255,0.06)'; ]]]"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)"
+                              "border": "[[[ return states['input_select.floorplan_camera']?.state === 'Ворота 2' ? '1.5px solid #00e5ff' : '1px solid rgba(0,229,255,0.20)'; ]]]"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -2359,7 +2413,7 @@
                               "width": "16px"
                             },
                             {
-                              "color": "#7dd8e8"
+                              "color": "[[[ return states['input_select.floorplan_camera']?.state === 'Ворота 2' ? '#00e5ff' : '#7dd8e8'; ]]]"
                             }
                           ],
                           "name": [
@@ -2370,7 +2424,7 @@
                               "font-weight": "600"
                             },
                             {
-                              "color": "#dff6ff"
+                              "color": "[[[ return states['input_select.floorplan_camera']?.state === 'Ворота 2' ? '#ffffff' : '#dff6ff'; ]]]"
                             },
                             {
                               "margin-top": "2px"
@@ -2382,39 +2436,27 @@
                         "type": "custom:button-card",
                         "entity": "camera.hikvision_ds_2cd1043g0_i_mainstream",
                         "triggers_update": [
-                          "camera.hikvision_ds_2cd1043g0_i_mainstream"
+                          "input_select.floorplan_camera"
                         ],
                         "icon": "mdi:cctv",
                         "name": "Вход",
                         "show_name": true,
                         "show_state": false,
-                        "show_label": false,
                         "tap_action": {
+                          "action": "call-service",
+                          "service": "input_select.select_option",
+                          "service_data": {
+                            "entity_id": "input_select.floorplan_camera",
+                            "option": "Вход"
+                          },
+                          "haptic": "light"
+                        },
+                        "double_tap_action": {
                           "action": "more-info"
                         },
                         "hold_action": {
                           "action": "more-info"
                         },
-                        "state": [
-                          {
-                            "value": "on",
-                            "styles": {
-                              "card": [
-                                {
-                                  "background": "rgba(255,170,0,0.24)"
-                                },
-                                {
-                                  "border": "1px solid #ffc400"
-                                }
-                              ],
-                              "icon": [
-                                {
-                                  "color": "#ffca28"
-                                }
-                              ]
-                            }
-                          }
-                        ],
                         "styles": {
                           "card": [
                             {
@@ -2424,10 +2466,10 @@
                               "padding": "5px 2px"
                             },
                             {
-                              "background": "rgba(255,255,255,0.06)"
+                              "background": "[[[ return states['input_select.floorplan_camera']?.state === 'Вход' ? 'rgba(0,229,255,0.26)' : 'rgba(255,255,255,0.06)'; ]]]"
                             },
                             {
-                              "border": "1px solid rgba(0,229,255,0.20)"
+                              "border": "[[[ return states['input_select.floorplan_camera']?.state === 'Вход' ? '1.5px solid #00e5ff' : '1px solid rgba(0,229,255,0.20)'; ]]]"
                             },
                             {
                               "transition": "all 0.2s ease"
@@ -2438,7 +2480,7 @@
                               "width": "16px"
                             },
                             {
-                              "color": "#7dd8e8"
+                              "color": "[[[ return states['input_select.floorplan_camera']?.state === 'Вход' ? '#00e5ff' : '#7dd8e8'; ]]]"
                             }
                           ],
                           "name": [
@@ -2449,7 +2491,7 @@
                               "font-weight": "600"
                             },
                             {
-                              "color": "#dff6ff"
+                              "color": "[[[ return states['input_select.floorplan_camera']?.state === 'Вход' ? '#ffffff' : '#dff6ff'; ]]]"
                             },
                             {
                               "margin-top": "2px"
