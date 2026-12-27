@@ -3512,7 +3512,7 @@
               },
               "style": {
                 "left": "88.5%",
-                "top": "24.0%",
+                "top": "34.5%",
                 "width": "21.2%"
               }
             },
@@ -3899,7 +3899,7 @@
               },
               "style": {
                 "left": "88.5%",
-                "top": "56.5%",
+                "top": "60.0%",
                 "width": "21.2%"
               }
             },
@@ -3909,7 +3909,7 @@
               "show_name": false,
               "show_state": false,
               "show_label": true,
-              "label": "[[[ const ev=states['sensor.gate_ai_poslednee_sobytie_gate_ai']?.state||'Нет событий'; const car=states['sensor.gate_ai_poslednee_avto_u_vorot']?.state||'—'; return `<div style=\"display:flex;flex-direction:column;gap:3px;\"><div style=\"display:flex;justify-content:space-between;align-items:center;gap:6px;\"><span style=\"font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;\">Gate AI</span><span style=\"font-size:10.5px;color:#9ed4e0;\">🚗 ${car}</span></div><div style=\"font-size:10.5px;color:#dff6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">${ev}</div></div>`; ]]]",
+              "label": "[[[ const ev=states['sensor.gate_ai_poslednee_sobytie_gate_ai']?.state||'Нет событий'; const car=states['sensor.gate_ai_poslednee_avto_u_vorot']?.state||'—'; return `<div style=\"display:flex;flex-direction:column;gap:3px;min-width:0;\"><div style=\"display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0;\"><span style=\"font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;flex-shrink:0;\">Gate AI</span><span style=\"font-size:10.5px;color:#9ed4e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;\">🚗 ${car}</span></div><div style=\"font-size:10.5px;color:#dff6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">${ev}</div></div>`; ]]]",
               "triggers_update": "all",
               "tap_action": {
                 "action": "none"
@@ -4180,7 +4180,7 @@
               },
               "style": {
                 "left": "88.5%",
-                "top": "85.5%",
+                "top": "81.5%",
                 "width": "21.2%"
               }
             }

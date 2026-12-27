@@ -660,7 +660,7 @@ right_panels = [
             s_tile("binary_sensor.datchik_dveri_pristroika", "mdi:door-closed", "Дверь", tap_action={"action": "more-info"}, door=True),
             s_tile("sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_machine_state", "mdi:tumble-dryer", "Сушилка", tap_action={"action": "navigate", "navigation_path": "/dashboard-lights"}),
         ],
-        left="88.5%", top="24.0%",
+        left="88.5%", top="34.5%",
         extra_html="[[[ const ms=states['sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_machine_state']?.state; const pct=Number(states['sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_progress_percent']?.state||0); const rem=states['sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_completion_time']?.state; const a=ms==='active'; const txt=a?`Сушка ${pct}% · ${rem??'?'} мин`:(ms==='pause'?'Пауза':'Сушилка выкл'); const w=a?Math.max(4,Math.min(100,pct)):0; return `<div style=\"width:100%;\"><div style=\"font-size:11px;font-weight:600;color:${a?'#00e5ff':'#8aa5b0'};margin-bottom:4px;\">🌀 ${txt}</div><div style=\"height:5px;width:100%;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden;\"><div style=\"height:100%;width:${w}%;background:linear-gradient(90deg,#00b8d4,#00e5ff);border-radius:99px;\"></div></div></div>`; ]]]",
     ),
     s_panel(
@@ -671,15 +671,15 @@ right_panels = [
             s_tile("input_boolean.kto_to_doma", "mdi:home-account", "Дома", tap_action={"action": "more-info"}, on_color="#00e676"),
             s_tile("binary_sensor.expertwifi_ebg15_internet", "mdi:web", "Интернет", tap_action={"action": "more-info"}, on_color="#00e676"),
         ],
-        left="88.5%", top="56.5%",
+        left="88.5%", top="60.0%",
     ),
     s_panel(
-        "[[[ const ev=states['sensor.gate_ai_poslednee_sobytie_gate_ai']?.state||'Нет событий'; const car=states['sensor.gate_ai_poslednee_avto_u_vorot']?.state||'—'; return `<div style=\"display:flex;flex-direction:column;gap:3px;\"><div style=\"display:flex;justify-content:space-between;align-items:center;gap:6px;\"><span style=\"font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;\">Gate AI</span><span style=\"font-size:10.5px;color:#9ed4e0;\">🚗 ${car}</span></div><div style=\"font-size:10.5px;color:#dff6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">${ev}</div></div>`; ]]]",
+        "[[[ const ev=states['sensor.gate_ai_poslednee_sobytie_gate_ai']?.state||'Нет событий'; const car=states['sensor.gate_ai_poslednee_avto_u_vorot']?.state||'—'; return `<div style=\"display:flex;flex-direction:column;gap:3px;min-width:0;\"><div style=\"display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0;\"><span style=\"font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;flex-shrink:0;\">Gate AI</span><span style=\"font-size:10.5px;color:#9ed4e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;\">🚗 ${car}</span></div><div style=\"font-size:10.5px;color:#dff6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">${ev}</div></div>`; ]]]",
         [
             s_tile("switch.gate_ai_avtootkrytie_kalitki", "mdi:face-recognition", "Калитка AI", tap_action={"action": "toggle", "haptic": "light"}, on_color="#00e676", show_toggle_label=True),
             s_tile("switch.gate_ai_okhrana_dvora_net_doma", "mdi:shield-home", "Охрана", tap_action={"action": "toggle", "haptic": "light"}, on_color="#00e5ff", show_toggle_label=True),
         ],
-        left="88.5%", top="85.5%",
+        left="88.5%", top="81.5%",
     ),
 ]
 
