@@ -1217,199 +1217,6 @@ views:
       show_icon: false
       show_name: false
       show_state: false
-      show_label: true
-      label: '[[[ const t=parseFloat(states[''sensor.datchik_temperatury_ulitsa_temperatura'']?.state);
-        const h=parseFloat(states[''sensor.datchik_temperatury_ulitsa_vlazhnost'']?.state);
-        return `<div style="display:flex;justify-content:space-between;align-items:center;"><span
-        style="font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;">Улица</span><span
-        style="font-size:12px;font-weight:700;color:#fff;">${isNaN(t)?''—'':t.toFixed(1)+''°C''}
-        · ${isNaN(h)?''—'':Math.round(h)+''%''}</span></div>`; ]]]'
-      triggers_update: all
-      tap_action:
-        action: none
-      custom_fields:
-        body:
-          card:
-            type: grid
-            columns: 2
-            square: false
-            cards:
-            - type: custom:button-card
-              entity: binary_sensor.datchik_dveri_kalitka_otkrytie
-              triggers_update:
-              - binary_sensor.datchik_dveri_kalitka_otkrytie
-              icon: mdi:gate
-              name: Калитка
-              show_name: true
-              show_state: false
-              show_label: false
-              tap_action:
-                action: more-info
-              hold_action:
-                action: more-info
-              state:
-              - value: 'on'
-                icon: mdi:gate-open
-              styles:
-                card:
-                - border-radius: 10px
-                - padding: 6px 4px
-                - background: '[[[ return states[''binary_sensor.datchik_dveri_kalitka_otkrytie'']?.state
-                    === ''on'' ? ''#d32f2f'' : ''#1b8a3e''; ]]]'
-                - border: '[[[ return states[''binary_sensor.datchik_dveri_kalitka_otkrytie'']?.state
-                    === ''on'' ? ''1.5px solid #ff8a80'' : ''1px solid #69f0ae'';
-                    ]]]'
-                - transition: all 0.2s ease
-                icon:
-                - width: 18px
-                - color: '#ffffff'
-                name:
-                - font-size: 10.5px
-                - font-weight: '600'
-                - color: '#ffffff'
-                - margin-top: 2px
-            - type: custom:button-card
-              entity: script.open_hikvision_door_1
-              triggers_update:
-              - script.open_hikvision_door_1
-              icon: mdi:door-open
-              name: Открыть
-              show_name: true
-              show_state: false
-              show_label: false
-              tap_action:
-                action: call-service
-                service: script.turn_on
-                service_data:
-                  entity_id: script.open_hikvision_door_1
-              hold_action:
-                action: more-info
-              state:
-              - value: 'on'
-                styles:
-                  card:
-                  - background: rgba(255,170,0,0.24)
-                  - border: '1px solid #ffc400'
-                  icon:
-                  - color: '#ffca28'
-              styles:
-                card:
-                - border-radius: 10px
-                - padding: 6px 4px
-                - background: rgba(255,255,255,0.06)
-                - border: 1px solid rgba(0,229,255,0.20)
-                - transition: all 0.2s ease
-                icon:
-                - width: 18px
-                - color: '#7dd8e8'
-                name:
-                - font-size: 10.5px
-                - font-weight: '600'
-                - color: '#dff6ff'
-                - margin-top: 2px
-            - type: custom:button-card
-              entity: light.svet_parkovka_1
-              triggers_update:
-              - light.svet_parkovka_1
-              icon: mdi:car-parking-lights
-              name: Парковка 1
-              show_name: true
-              show_state: false
-              show_label: false
-              tap_action:
-                action: toggle
-                haptic: light
-              hold_action:
-                action: more-info
-              state:
-              - value: 'on'
-                styles:
-                  card:
-                  - background: rgba(255,170,0,0.24)
-                  - border: '1px solid #ffc400'
-                  icon:
-                  - color: '#ffca28'
-              styles:
-                card:
-                - border-radius: 10px
-                - padding: 6px 4px
-                - background: rgba(255,255,255,0.06)
-                - border: 1px solid rgba(0,229,255,0.20)
-                - transition: all 0.2s ease
-                icon:
-                - width: 18px
-                - color: '#7dd8e8'
-                name:
-                - font-size: 10.5px
-                - font-weight: '600'
-                - color: '#dff6ff'
-                - margin-top: 2px
-            - type: custom:button-card
-              entity: light.svet_parkovka_2
-              triggers_update:
-              - light.svet_parkovka_2
-              icon: mdi:car-light-high
-              name: Парковка 2
-              show_name: true
-              show_state: false
-              show_label: false
-              tap_action:
-                action: toggle
-                haptic: light
-              hold_action:
-                action: more-info
-              state:
-              - value: 'on'
-                styles:
-                  card:
-                  - background: rgba(255,170,0,0.24)
-                  - border: '1px solid #ffc400'
-                  icon:
-                  - color: '#ffca28'
-              styles:
-                card:
-                - border-radius: 10px
-                - padding: 6px 4px
-                - background: rgba(255,255,255,0.06)
-                - border: 1px solid rgba(0,229,255,0.20)
-                - transition: all 0.2s ease
-                icon:
-                - width: 18px
-                - color: '#7dd8e8'
-                name:
-                - font-size: 10.5px
-                - font-weight: '600'
-                - color: '#dff6ff'
-                - margin-top: 2px
-      styles:
-        card:
-        - background: rgba(10,20,34,0.82)!important
-        - border: 1px solid rgba(0,229,255,0.28)!important
-        - border-radius: 14px!important
-        - padding: 8px 9px 7px
-        - box-shadow: 0 4px 16px rgba(0,0,0,0.45)
-        - cursor: default
-        - width: 100%
-        grid:
-        - grid-template-areas: '"l" "body"'
-        - grid-template-columns: 1fr
-        - grid-template-rows: auto auto
-        - row-gap: 6px
-        label:
-        - width: 100%
-        - justify-self: stretch
-        - text-align: left
-        custom_fields:
-          body:
-          - width: 100%
-      style:
-        left: 11.5%
-        top: 16.5%
-        width: 21.2%
-    - type: custom:button-card
-      show_icon: false
-      show_name: false
-      show_state: false
       show_label: false
       tap_action:
         action: none
@@ -1676,19 +1483,211 @@ views:
           btns:
           - width: 100%
       style:
-        left: 11.5%
-        top: 50.5%
-        width: 21.2%
+        left: 19.5%
+        top: 23.0%
+        width: 22.0%
+    - type: custom:button-card
+      show_icon: false
+      show_name: false
+      show_state: false
+      show_label: true
+      label: '[[[ const t=parseFloat(states[''sensor.datchik_temperatury_ulitsa_temperatura'']?.state);
+        return `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><span
+        style="font-size:10.5px;font-weight:700;letter-spacing:.5px;color:#80e5ff;text-transform:uppercase;">Улица</span><span
+        style="font-size:11px;font-weight:700;color:#fff;">${isNaN(t)?''—'':t.toFixed(1)+''°''}</span></div>`;
+        ]]]'
+      triggers_update: all
+      tap_action:
+        action: none
+      custom_fields:
+        body:
+          card:
+            type: grid
+            columns: 2
+            square: false
+            cards:
+            - type: custom:button-card
+              entity: binary_sensor.datchik_dveri_kalitka_otkrytie
+              triggers_update:
+              - binary_sensor.datchik_dveri_kalitka_otkrytie
+              icon: mdi:gate
+              name: Калитка
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: more-info
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                icon: mdi:gate-open
+              styles:
+                card:
+                - border-radius: 10px
+                - padding: 5px 2px
+                - background: '[[[ return states[''binary_sensor.datchik_dveri_kalitka_otkrytie'']?.state
+                    === ''on'' ? ''#d32f2f'' : ''#1b8a3e''; ]]]'
+                - border: '[[[ return states[''binary_sensor.datchik_dveri_kalitka_otkrytie'']?.state
+                    === ''on'' ? ''1.5px solid #ff8a80'' : ''1px solid #69f0ae'';
+                    ]]]'
+                - transition: all 0.2s ease
+                icon:
+                - width: 16px
+                - color: '#ffffff'
+                name:
+                - font-size: 9.5px
+                - font-weight: '600'
+                - color: '#ffffff'
+                - margin-top: 2px
+            - type: custom:button-card
+              entity: script.open_hikvision_door_1
+              triggers_update:
+              - script.open_hikvision_door_1
+              icon: mdi:door-open
+              name: Открыть
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: call-service
+                service: script.turn_on
+                service_data:
+                  entity_id: script.open_hikvision_door_1
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: rgba(255,170,0,0.24)
+                  - border: '1px solid #ffc400'
+                  icon:
+                  - color: '#ffca28'
+              styles:
+                card:
+                - border-radius: 10px
+                - padding: 5px 2px
+                - background: rgba(255,255,255,0.06)
+                - border: 1px solid rgba(0,229,255,0.20)
+                - transition: all 0.2s ease
+                icon:
+                - width: 16px
+                - color: '#7dd8e8'
+                name:
+                - font-size: 9.5px
+                - font-weight: '600'
+                - color: '#dff6ff'
+                - margin-top: 2px
+            - type: custom:button-card
+              entity: light.svet_parkovka_1
+              triggers_update:
+              - light.svet_parkovka_1
+              icon: mdi:car-parking-lights
+              name: Парк. 1
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: toggle
+                haptic: light
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: rgba(255,170,0,0.24)
+                  - border: '1px solid #ffc400'
+                  icon:
+                  - color: '#ffca28'
+              styles:
+                card:
+                - border-radius: 10px
+                - padding: 5px 2px
+                - background: rgba(255,255,255,0.06)
+                - border: 1px solid rgba(0,229,255,0.20)
+                - transition: all 0.2s ease
+                icon:
+                - width: 16px
+                - color: '#7dd8e8'
+                name:
+                - font-size: 9.5px
+                - font-weight: '600'
+                - color: '#dff6ff'
+                - margin-top: 2px
+            - type: custom:button-card
+              entity: light.svet_parkovka_2
+              triggers_update:
+              - light.svet_parkovka_2
+              icon: mdi:car-light-high
+              name: Парк. 2
+              show_name: true
+              show_state: false
+              show_label: false
+              tap_action:
+                action: toggle
+                haptic: light
+              hold_action:
+                action: more-info
+              state:
+              - value: 'on'
+                styles:
+                  card:
+                  - background: rgba(255,170,0,0.24)
+                  - border: '1px solid #ffc400'
+                  icon:
+                  - color: '#ffca28'
+              styles:
+                card:
+                - border-radius: 10px
+                - padding: 5px 2px
+                - background: rgba(255,255,255,0.06)
+                - border: 1px solid rgba(0,229,255,0.20)
+                - transition: all 0.2s ease
+                icon:
+                - width: 16px
+                - color: '#7dd8e8'
+                name:
+                - font-size: 9.5px
+                - font-weight: '600'
+                - color: '#dff6ff'
+                - margin-top: 2px
+      styles:
+        card:
+        - background: rgba(10,20,34,0.82)!important
+        - border: 1px solid rgba(0,229,255,0.28)!important
+        - border-radius: 14px!important
+        - padding: 8px 9px 7px
+        - box-shadow: 0 4px 16px rgba(0,0,0,0.45)
+        - cursor: default
+        - width: 100%
+        grid:
+        - grid-template-areas: '"l" "body"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: auto auto
+        - row-gap: 6px
+        label:
+        - width: 100%
+        - justify-self: stretch
+        - text-align: left
+        custom_fields:
+          body:
+          - width: 100%
+      style:
+        left: 5.8%
+        top: 56.5%
+        width: 10.6%
     - type: custom:button-card
       show_icon: false
       show_name: false
       show_state: false
       show_label: true
       label: '[[[ const ids=[''light.lumi_lumi_switch_l2aeu1_osveshchenie_3'',''light.lumi_lumi_switch_l2aeu1_osveshchenie_4'',''light.nochnik'',''light.lenta'',''switch.lumi_lumi_switch_l1aeu1_2'',''light.spalnia_podstvetka'',''light.kabinet_torsher'',''light.gostinaia_tv_backlight_3_lite'',''switch.lumi_lumi_switch_l2aeu1_vykliuchatel'',''switch.lumi_lumi_switch_l2aeu1_vykliuchatel_2'',''switch.bra_vykliuchatel'',''switch.bra_vykliuchatel_2'',''switch.aqara_lumi_switch_acn058_vykliuchatel'',''switch.aqara_lumi_switch_acn058_vykliuchatel_2'',''switch.aqara_lumi_switch_acn058_vykliuchatel_3'',''switch.lumi_lumi_switch_l1aeu1'',''switch.unknown'',''light.girlianda'',''light.lampa'',''light.ulitsa_umnoe_rele_terassa'',''light.ulitsa_umnoe_rele_terassa_2'',''light.svet_parkovka_1'',''light.svet_parkovka_2''];
-        const c=ids.filter(i=>states[i]?.state===''on'').length; return `<div style="display:flex;justify-content:space-between;align-items:center;"><span
-        style="font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;">Свет</span><span
-        style="font-size:11px;font-weight:700;color:${c>0?''#ffca28'':''#7dd8e8''};">${c>0?''Горит:
-        ''+c:''Всё выкл''}</span></div>`; ]]]'
+        const c=ids.filter(i=>states[i]?.state===''on'').length; return `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><span
+        style="font-size:10.5px;font-weight:700;letter-spacing:.5px;color:#80e5ff;text-transform:uppercase;">Свет</span><span
+        style="font-size:11px;font-weight:700;color:${c>0?''#ffca28'':''#7dd8e8''};">${c>0?c:''Выкл''}</span></div>`;
+        ]]]'
       triggers_update: all
       tap_action:
         action: none
@@ -1704,7 +1703,7 @@ views:
               triggers_update:
               - script.lights_all_home_off
               icon: mdi:home-lightbulb-outline
-              name: Выкл. дом
+              name: Дом ✕
               show_name: true
               show_state: false
               show_label: false
@@ -1726,15 +1725,15 @@ views:
               styles:
                 card:
                 - border-radius: 10px
-                - padding: 6px 4px
+                - padding: 5px 2px
                 - background: rgba(255,255,255,0.06)
                 - border: 1px solid rgba(0,229,255,0.20)
                 - transition: all 0.2s ease
                 icon:
-                - width: 18px
+                - width: 16px
                 - color: '#7dd8e8'
                 name:
-                - font-size: 10.5px
+                - font-size: 9.5px
                 - font-weight: '600'
                 - color: '#dff6ff'
                 - margin-top: 2px
@@ -1743,7 +1742,7 @@ views:
               triggers_update:
               - script.lights_outdoor_off
               icon: mdi:pine-tree-variant-outline
-              name: Выкл. улицу
+              name: Улица ✕
               show_name: true
               show_state: false
               show_label: false
@@ -1765,15 +1764,15 @@ views:
               styles:
                 card:
                 - border-radius: 10px
-                - padding: 6px 4px
+                - padding: 5px 2px
                 - background: rgba(255,255,255,0.06)
                 - border: 1px solid rgba(0,229,255,0.20)
                 - transition: all 0.2s ease
                 icon:
-                - width: 18px
+                - width: 16px
                 - color: '#7dd8e8'
                 name:
-                - font-size: 10.5px
+                - font-size: 9.5px
                 - font-weight: '600'
                 - color: '#dff6ff'
                 - margin-top: 2px
@@ -1804,15 +1803,15 @@ views:
               styles:
                 card:
                 - border-radius: 10px
-                - padding: 6px 4px
+                - padding: 5px 2px
                 - background: rgba(255,255,255,0.06)
                 - border: 1px solid rgba(0,229,255,0.20)
                 - transition: all 0.2s ease
                 icon:
-                - width: 18px
+                - width: 16px
                 - color: '#7dd8e8'
                 name:
-                - font-size: 10.5px
+                - font-size: 9.5px
                 - font-weight: '600'
                 - color: '#dff6ff'
                 - margin-top: 2px
@@ -1843,15 +1842,15 @@ views:
               styles:
                 card:
                 - border-radius: 10px
-                - padding: 6px 4px
+                - padding: 5px 2px
                 - background: rgba(255,255,255,0.06)
                 - border: 1px solid rgba(0,229,255,0.20)
                 - transition: all 0.2s ease
                 icon:
-                - width: 18px
+                - width: 16px
                 - color: '#7dd8e8'
                 name:
-                - font-size: 10.5px
+                - font-size: 9.5px
                 - font-weight: '600'
                 - color: '#dff6ff'
                 - margin-top: 2px
@@ -1877,9 +1876,46 @@ views:
           body:
           - width: 100%
       style:
-        left: 11.5%
-        top: 83.5%
-        width: 21.2%
+        left: 16.8%
+        top: 56.5%
+        width: 10.6%
+    - type: custom:button-card
+      show_icon: false
+      show_name: false
+      show_state: false
+      show_label: false
+      tap_action:
+        action: none
+      custom_fields:
+        w:
+          card:
+            type: weather-forecast
+            entity: weather.yandex_weather
+            name: Погода
+            show_current: true
+            show_forecast: true
+            forecast_type: daily
+            secondary_info_attribute: wind_speed
+            card_mod:
+              style: ha-card{background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important;}
+      styles:
+        card:
+        - background: rgba(10,20,34,0.82)!important
+        - border: 1px solid rgba(0,229,255,0.28)!important
+        - border-radius: 14px!important
+        - padding: 6px 8px
+        - box-shadow: 0 4px 16px rgba(0,0,0,0.45)
+        - width: 100%
+        grid:
+        - grid-template-areas: '"w"'
+        - grid-template-columns: 1fr
+        custom_fields:
+          w:
+          - width: 100%
+      style:
+        left: 11.3%
+        top: 84.5%
+        width: 21.6%
     - type: custom:button-card
       show_icon: false
       show_name: false
@@ -1887,9 +1923,9 @@ views:
       show_label: true
       label: '[[[ const t=parseFloat(states[''sensor.unk_manufacturer_lumi_sensor_ht_agl02_temperatura'']?.state);
         const h=parseFloat(states[''sensor.unk_manufacturer_lumi_sensor_ht_agl02_vlazhnost'']?.state);
-        return `<div style="display:flex;justify-content:space-between;align-items:center;"><span
+        return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span
         style="font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;">Пристройка</span><span
-        style="font-size:12px;font-weight:700;color:#fff;">${isNaN(t)?''—'':t.toFixed(1)+''°C''}
+        style="font-size:12px;font-weight:700;color:#fff;white-space:nowrap;">${isNaN(t)?''—'':t.toFixed(1)+''°C''}
         · ${isNaN(h)?''—'':Math.round(h)+''%''}</span></div>`; ]]]'
       triggers_update: all
       tap_action:
@@ -2080,7 +2116,7 @@ views:
           - width: 100%
       style:
         left: 88.5%
-        top: 19.5%
+        top: 24.0%
         width: 21.2%
     - type: custom:button-card
       show_icon: false
@@ -2090,9 +2126,9 @@ views:
       label: '[[[ const t=parseFloat(states[''sensor.datchik_temperatury_boilernaia_temperatura'']?.state);
         const h=parseFloat(states[''sensor.datchik_temperatury_boilernaia_vlazhnost'']?.state);
         const g=states[''binary_sensor.boilernaia_datchik_gaza'']?.state===''on'';
-        return `<div style="display:flex;flex-direction:column;gap:2px;"><div style="display:flex;justify-content:space-between;align-items:center;"><span
+        return `<div style="display:flex;flex-direction:column;gap:2px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span
         style="font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;">Бойлерная</span><span
-        style="font-size:12px;font-weight:700;color:#fff;">${isNaN(t)?''—'':t.toFixed(1)+''°C''}
+        style="font-size:12px;font-weight:700;color:#fff;white-space:nowrap;">${isNaN(t)?''—'':t.toFixed(1)+''°C''}
         · ${isNaN(h)?''—'':Math.round(h)+''%''}</span></div><div style="font-size:11px;font-weight:600;color:${g?''#ff5252'':''#69f0ae''};">${g?''🚨
         ТРЕВОГА ГАЗА!'':''✓ Газ в норме''}</div></div>`; ]]]'
       triggers_update: all
@@ -2270,7 +2306,7 @@ views:
           - width: 100%
       style:
         left: 88.5%
-        top: 54.5%
+        top: 56.5%
         width: 21.2%
     - type: custom:button-card
       show_icon: false
@@ -2279,7 +2315,7 @@ views:
       show_label: true
       label: '[[[ const ev=states[''sensor.gate_ai_poslednee_sobytie_gate_ai'']?.state||''Нет
         событий''; const car=states[''sensor.gate_ai_poslednee_avto_u_vorot'']?.state||''—'';
-        return `<div style="display:flex;flex-direction:column;gap:3px;"><div style="display:flex;justify-content:space-between;align-items:center;"><span
+        return `<div style="display:flex;flex-direction:column;gap:3px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><span
         style="font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;">Gate
         AI</span><span style="font-size:10.5px;color:#9ed4e0;">🚗 ${car}</span></div><div
         style="font-size:10.5px;color:#dff6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ev}</div></div>`;
@@ -2299,7 +2335,7 @@ views:
               triggers_update:
               - switch.gate_ai_avtootkrytie_kalitki
               icon: mdi:face-recognition
-              name: Автокалитка
+              name: Калитка AI
               show_name: true
               show_state: false
               show_label: true
@@ -2409,5 +2445,5 @@ views:
           - width: 100%
       style:
         left: 88.5%
-        top: 84.5%
+        top: 85.5%
         width: 21.2%

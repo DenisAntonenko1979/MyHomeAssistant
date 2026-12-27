@@ -536,16 +536,7 @@ def cam_btn(opt, cam_entity, icon):
 
 
 left_panels = [
-    s_panel(
-        "[[[ const t=parseFloat(states['sensor.datchik_temperatury_ulitsa_temperatura']?.state); const h=parseFloat(states['sensor.datchik_temperatury_ulitsa_vlazhnost']?.state); return `<div style=\"display:flex;justify-content:space-between;align-items:center;\"><span style=\"font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;\">Улица</span><span style=\"font-size:12px;font-weight:700;color:#fff;\">${isNaN(t)?'—':t.toFixed(1)+'°C'} · ${isNaN(h)?'—':Math.round(h)+'%'}</span></div>`; ]]]",
-        [
-            s_tile("binary_sensor.datchik_dveri_kalitka_otkrytie", "mdi:gate", "Калитка", tap_action={"action": "more-info"}, door=True),
-            s_tile("script.open_hikvision_door_1", "mdi:door-open", "Открыть", tap_action={"action": "call-service", "service": "script.turn_on", "service_data": {"entity_id": "script.open_hikvision_door_1"}}),
-            s_tile("light.svet_parkovka_1", "mdi:car-parking-lights", "Парковка 1"),
-            s_tile("light.svet_parkovka_2", "mdi:car-light-high", "Парковка 2"),
-        ],
-        left="11.5%", top="16.5%",
-    ),
+    # 1. Камера — выше и правее, прямо в нише рядом со Спальней над Террасой
     {
         "type": "custom:button-card",
         "show_icon": False,
@@ -599,49 +590,96 @@ left_panels = [
             "grid": [{"grid-template-areas": '"cam" "btns"'}, {"grid-template-columns": "1fr"}, {"grid-template-rows": "auto auto"}, {"row-gap": "6px"}],
             "custom_fields": {"cam": [{"width": "100%"}], "btns": [{"width": "100%"}]},
         },
-        "style": {"left": "11.5%", "top": "50.5%", "width": "21.2%"},
+        "style": {"left": "19.5%", "top": "23.0%", "width": "22.0%"},
     },
+    # 2. Улица и Свет — бок о бок сразу под камерой в средней зоне слева от Террасы
     s_panel(
-        "[[[ const ids=['light.lumi_lumi_switch_l2aeu1_osveshchenie_3','light.lumi_lumi_switch_l2aeu1_osveshchenie_4','light.nochnik','light.lenta','switch.lumi_lumi_switch_l1aeu1_2','light.spalnia_podstvetka','light.kabinet_torsher','light.gostinaia_tv_backlight_3_lite','switch.lumi_lumi_switch_l2aeu1_vykliuchatel','switch.lumi_lumi_switch_l2aeu1_vykliuchatel_2','switch.bra_vykliuchatel','switch.bra_vykliuchatel_2','switch.aqara_lumi_switch_acn058_vykliuchatel','switch.aqara_lumi_switch_acn058_vykliuchatel_2','switch.aqara_lumi_switch_acn058_vykliuchatel_3','switch.lumi_lumi_switch_l1aeu1','switch.unknown','light.girlianda','light.lampa','light.ulitsa_umnoe_rele_terassa','light.ulitsa_umnoe_rele_terassa_2','light.svet_parkovka_1','light.svet_parkovka_2']; const c=ids.filter(i=>states[i]?.state==='on').length; return `<div style=\"display:flex;justify-content:space-between;align-items:center;\"><span style=\"font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;\">Свет</span><span style=\"font-size:11px;font-weight:700;color:${c>0?'#ffca28':'#7dd8e8'};\">${c>0?'Горит: '+c:'Всё выкл'}</span></div>`; ]]]",
+        "[[[ const t=parseFloat(states['sensor.datchik_temperatury_ulitsa_temperatura']?.state); return `<div style=\"display:flex;justify-content:space-between;align-items:center;gap:6px;\"><span style=\"font-size:10.5px;font-weight:700;letter-spacing:.5px;color:#80e5ff;text-transform:uppercase;\">Улица</span><span style=\"font-size:11px;font-weight:700;color:#fff;\">${isNaN(t)?'—':t.toFixed(1)+'°'}</span></div>`; ]]]",
         [
-            s_tile("script.lights_all_home_off", "mdi:home-lightbulb-outline", "Выкл. дом", tap_action={"action": "call-service", "service": "script.turn_on", "service_data": {"entity_id": "script.lights_all_home_off"}}),
-            s_tile("script.lights_outdoor_off", "mdi:pine-tree-variant-outline", "Выкл. улицу", tap_action={"action": "call-service", "service": "script.turn_on", "service_data": {"entity_id": "script.lights_outdoor_off"}}),
-            s_tile("script.lights_scene_cinema", "mdi:movie-open-outline", "Кино", tap_action={"action": "call-service", "service": "script.turn_on", "service_data": {"entity_id": "script.lights_scene_cinema"}}),
-            s_tile("script.lights_scene_evening", "mdi:weather-sunset-down", "Уют", tap_action={"action": "call-service", "service": "script.turn_on", "service_data": {"entity_id": "script.lights_scene_evening"}}),
+            s_tile("binary_sensor.datchik_dveri_kalitka_otkrytie", "mdi:gate", "Калитка", tap_action={"action": "more-info"}, door=True, compact=True),
+            s_tile("script.open_hikvision_door_1", "mdi:door-open", "Открыть", tap_action={"action": "call-service", "service": "script.turn_on", "service_data": {"entity_id": "script.open_hikvision_door_1"}}, compact=True),
+            s_tile("light.svet_parkovka_1", "mdi:car-parking-lights", "Парк. 1", compact=True),
+            s_tile("light.svet_parkovka_2", "mdi:car-light-high", "Парк. 2", compact=True),
         ],
-        left="11.5%", top="83.5%",
+        left="5.8%", top="56.5%", width="10.6%",
     ),
+    s_panel(
+        "[[[ const ids=['light.lumi_lumi_switch_l2aeu1_osveshchenie_3','light.lumi_lumi_switch_l2aeu1_osveshchenie_4','light.nochnik','light.lenta','switch.lumi_lumi_switch_l1aeu1_2','light.spalnia_podstvetka','light.kabinet_torsher','light.gostinaia_tv_backlight_3_lite','switch.lumi_lumi_switch_l2aeu1_vykliuchatel','switch.lumi_lumi_switch_l2aeu1_vykliuchatel_2','switch.bra_vykliuchatel','switch.bra_vykliuchatel_2','switch.aqara_lumi_switch_acn058_vykliuchatel','switch.aqara_lumi_switch_acn058_vykliuchatel_2','switch.aqara_lumi_switch_acn058_vykliuchatel_3','switch.lumi_lumi_switch_l1aeu1','switch.unknown','light.girlianda','light.lampa','light.ulitsa_umnoe_rele_terassa','light.ulitsa_umnoe_rele_terassa_2','light.svet_parkovka_1','light.svet_parkovka_2']; const c=ids.filter(i=>states[i]?.state==='on').length; return `<div style=\"display:flex;justify-content:space-between;align-items:center;gap:6px;\"><span style=\"font-size:10.5px;font-weight:700;letter-spacing:.5px;color:#80e5ff;text-transform:uppercase;\">Свет</span><span style=\"font-size:11px;font-weight:700;color:${c>0?'#ffca28':'#7dd8e8'};\">${c>0?c:'Выкл'}</span></div>`; ]]]",
+        [
+            s_tile("script.lights_all_home_off", "mdi:home-lightbulb-outline", "Дом ✕", tap_action={"action": "call-service", "service": "script.turn_on", "service_data": {"entity_id": "script.lights_all_home_off"}}, compact=True),
+            s_tile("script.lights_outdoor_off", "mdi:pine-tree-variant-outline", "Улица ✕", tap_action={"action": "call-service", "service": "script.turn_on", "service_data": {"entity_id": "script.lights_outdoor_off"}}, compact=True),
+            s_tile("script.lights_scene_cinema", "mdi:movie-open-outline", "Кино", tap_action={"action": "call-service", "service": "script.turn_on", "service_data": {"entity_id": "script.lights_scene_cinema"}}, compact=True),
+            s_tile("script.lights_scene_evening", "mdi:weather-sunset-down", "Уют", tap_action={"action": "call-service", "service": "script.turn_on", "service_data": {"entity_id": "script.lights_scene_evening"}}, compact=True),
+        ],
+        left="16.8%", top="56.5%", width="10.6%",
+    ),
+    # 3. Карточка погоды в самом низу слева
+    {
+        "type": "custom:button-card",
+        "show_icon": False,
+        "show_name": False,
+        "show_state": False,
+        "show_label": False,
+        "tap_action": {"action": "none"},
+        "custom_fields": {
+            "w": {
+                "card": {
+                    "type": "weather-forecast",
+                    "entity": "weather.yandex_weather",
+                    "name": "Погода",
+                    "show_current": True,
+                    "show_forecast": True,
+                    "forecast_type": "daily",
+                    "secondary_info_attribute": "wind_speed",
+                    "card_mod": {"style": "ha-card{background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important;}"},
+                }
+            }
+        },
+        "styles": {
+            "card": [
+                {"background": "rgba(10,20,34,0.82)!important"},
+                {"border": "1px solid rgba(0,229,255,0.28)!important"},
+                {"border-radius": "14px!important"},
+                {"padding": "6px 8px"},
+                {"box-shadow": "0 4px 16px rgba(0,0,0,0.45)"},
+                {"width": "100%"},
+            ],
+            "grid": [{"grid-template-areas": '"w"'}, {"grid-template-columns": "1fr"}],
+            "custom_fields": {"w": [{"width": "100%"}]},
+        },
+        "style": {"left": "11.3%", "top": "84.5%", "width": "21.6%"},
+    },
 ]
 
 right_panels = [
     s_panel(
-        "[[[ const t=parseFloat(states['sensor.unk_manufacturer_lumi_sensor_ht_agl02_temperatura']?.state); const h=parseFloat(states['sensor.unk_manufacturer_lumi_sensor_ht_agl02_vlazhnost']?.state); return `<div style=\"display:flex;justify-content:space-between;align-items:center;\"><span style=\"font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;\">Пристройка</span><span style=\"font-size:12px;font-weight:700;color:#fff;\">${isNaN(t)?'—':t.toFixed(1)+'°C'} · ${isNaN(h)?'—':Math.round(h)+'%'}</span></div>`; ]]]",
+        "[[[ const t=parseFloat(states['sensor.unk_manufacturer_lumi_sensor_ht_agl02_temperatura']?.state); const h=parseFloat(states['sensor.unk_manufacturer_lumi_sensor_ht_agl02_vlazhnost']?.state); return `<div style=\"display:flex;justify-content:space-between;align-items:center;gap:8px;\"><span style=\"font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;\">Пристройка</span><span style=\"font-size:12px;font-weight:700;color:#fff;white-space:nowrap;\">${isNaN(t)?'—':t.toFixed(1)+'°C'} · ${isNaN(h)?'—':Math.round(h)+'%'}</span></div>`; ]]]",
         [
             s_tile("light.lampa", "mdi:lightbulb-on", "Лампа"),
             s_tile("light.girlianda", "mdi:string-lights", "Гирлянда"),
             s_tile("binary_sensor.datchik_dveri_pristroika", "mdi:door-closed", "Дверь", tap_action={"action": "more-info"}, door=True),
             s_tile("sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_machine_state", "mdi:tumble-dryer", "Сушилка", tap_action={"action": "navigate", "navigation_path": "/dashboard-lights"}),
         ],
-        left="88.5%", top="19.5%",
+        left="88.5%", top="24.0%",
         extra_html="[[[ const ms=states['sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_machine_state']?.state; const pct=Number(states['sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_progress_percent']?.state||0); const rem=states['sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_completion_time']?.state; const a=ms==='active'; const txt=a?`Сушка ${pct}% · ${rem??'?'} мин`:(ms==='pause'?'Пауза':'Сушилка выкл'); const w=a?Math.max(4,Math.min(100,pct)):0; return `<div style=\"width:100%;\"><div style=\"font-size:11px;font-weight:600;color:${a?'#00e5ff':'#8aa5b0'};margin-bottom:4px;\">🌀 ${txt}</div><div style=\"height:5px;width:100%;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden;\"><div style=\"height:100%;width:${w}%;background:linear-gradient(90deg,#00b8d4,#00e5ff);border-radius:99px;\"></div></div></div>`; ]]]",
     ),
     s_panel(
-        "[[[ const t=parseFloat(states['sensor.datchik_temperatury_boilernaia_temperatura']?.state); const h=parseFloat(states['sensor.datchik_temperatury_boilernaia_vlazhnost']?.state); const g=states['binary_sensor.boilernaia_datchik_gaza']?.state==='on'; return `<div style=\"display:flex;flex-direction:column;gap:2px;\"><div style=\"display:flex;justify-content:space-between;align-items:center;\"><span style=\"font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;\">Бойлерная</span><span style=\"font-size:12px;font-weight:700;color:#fff;\">${isNaN(t)?'—':t.toFixed(1)+'°C'} · ${isNaN(h)?'—':Math.round(h)+'%'}</span></div><div style=\"font-size:11px;font-weight:600;color:${g?'#ff5252':'#69f0ae'};\">${g?'🚨 ТРЕВОГА ГАЗА!':'✓ Газ в норме'}</div></div>`; ]]]",
+        "[[[ const t=parseFloat(states['sensor.datchik_temperatury_boilernaia_temperatura']?.state); const h=parseFloat(states['sensor.datchik_temperatury_boilernaia_vlazhnost']?.state); const g=states['binary_sensor.boilernaia_datchik_gaza']?.state==='on'; return `<div style=\"display:flex;flex-direction:column;gap:2px;\"><div style=\"display:flex;justify-content:space-between;align-items:center;gap:8px;\"><span style=\"font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;\">Бойлерная</span><span style=\"font-size:12px;font-weight:700;color:#fff;white-space:nowrap;\">${isNaN(t)?'—':t.toFixed(1)+'°C'} · ${isNaN(h)?'—':Math.round(h)+'%'}</span></div><div style=\"font-size:11px;font-weight:600;color:${g?'#ff5252':'#69f0ae'};\">${g?'🚨 ТРЕВОГА ГАЗА!':'✓ Газ в норме'}</div></div>`; ]]]",
         [
             s_tile("binary_sensor.boilernaia_datchik_gaza", "mdi:gas-cylinder", "Газ / CO", tap_action={"action": "more-info"}, alert=True),
             s_tile("binary_sensor.datchik_dveri_boilernaia", "mdi:door-closed", "Дверь", tap_action={"action": "more-info"}, door=True),
             s_tile("input_boolean.kto_to_doma", "mdi:home-account", "Дома", tap_action={"action": "more-info"}, on_color="#00e676"),
             s_tile("binary_sensor.expertwifi_ebg15_internet", "mdi:web", "Интернет", tap_action={"action": "more-info"}, on_color="#00e676"),
         ],
-        left="88.5%", top="54.5%",
+        left="88.5%", top="56.5%",
     ),
     s_panel(
-        "[[[ const ev=states['sensor.gate_ai_poslednee_sobytie_gate_ai']?.state||'Нет событий'; const car=states['sensor.gate_ai_poslednee_avto_u_vorot']?.state||'—'; return `<div style=\"display:flex;flex-direction:column;gap:3px;\"><div style=\"display:flex;justify-content:space-between;align-items:center;\"><span style=\"font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;\">Gate AI</span><span style=\"font-size:10.5px;color:#9ed4e0;\">🚗 ${car}</span></div><div style=\"font-size:10.5px;color:#dff6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">${ev}</div></div>`; ]]]",
+        "[[[ const ev=states['sensor.gate_ai_poslednee_sobytie_gate_ai']?.state||'Нет событий'; const car=states['sensor.gate_ai_poslednee_avto_u_vorot']?.state||'—'; return `<div style=\"display:flex;flex-direction:column;gap:3px;\"><div style=\"display:flex;justify-content:space-between;align-items:center;gap:6px;\"><span style=\"font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;\">Gate AI</span><span style=\"font-size:10.5px;color:#9ed4e0;\">🚗 ${car}</span></div><div style=\"font-size:10.5px;color:#dff6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">${ev}</div></div>`; ]]]",
         [
-            s_tile("switch.gate_ai_avtootkrytie_kalitki", "mdi:face-recognition", "Автокалитка", tap_action={"action": "toggle", "haptic": "light"}, on_color="#00e676", show_toggle_label=True),
+            s_tile("switch.gate_ai_avtootkrytie_kalitki", "mdi:face-recognition", "Калитка AI", tap_action={"action": "toggle", "haptic": "light"}, on_color="#00e676", show_toggle_label=True),
             s_tile("switch.gate_ai_okhrana_dvora_net_doma", "mdi:shield-home", "Охрана", tap_action={"action": "toggle", "haptic": "light"}, on_color="#00e5ff", show_toggle_label=True),
         ],
-        left="88.5%", top="84.5%",
+        left="88.5%", top="85.5%",
     ),
 ]
 
