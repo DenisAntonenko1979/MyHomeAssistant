@@ -613,41 +613,107 @@ left_panels = [
         ],
         left="16.8%", top="56.5%", width="10.6%",
     ),
-    # 3. Карточка погоды в самом низу слева
+    # 3. Широкая кастомная метео-панель внизу слева, прижатая к стене Туалета
     {
         "type": "custom:button-card",
+        "entity": "weather.yandex_weather",
         "show_icon": False,
         "show_name": False,
         "show_state": False,
-        "show_label": False,
-        "tap_action": {"action": "none"},
-        "custom_fields": {
-            "w": {
-                "card": {
-                    "type": "weather-forecast",
-                    "entity": "weather.yandex_weather",
-                    "name": "Погода",
-                    "show_current": True,
-                    "show_forecast": True,
-                    "forecast_type": "daily",
-                    "secondary_info_attribute": "wind_speed",
-                    "card_mod": {"style": "ha-card{background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important;}"},
-                }
-            }
-        },
+        "show_label": True,
+        "triggers_update": [
+            "weather.yandex_weather",
+            "sensor.datchik_temperatury_ulitsa_temperatura",
+            "sensor.datchik_temperatury_ulitsa_vlazhnost",
+            "sensor.datchik_temperatury_ulitsa_davlenie",
+            "sun.sun",
+        ],
+        "tap_action": {"action": "more-info"},
+        "label": """[[[
+          const w = states['weather.yandex_weather'];
+          const attr = w?.attributes || {};
+          const condMap = {
+            sunny: 'Ясно', 'clear-night': 'Ясно', partlycloudy: 'Малооблачно',
+            cloudy: 'Пасмурно', fog: 'Туман', rainy: 'Дождь', pouring: 'Ливень',
+            snowy: 'Снег', 'snowy-rainy': 'Снег с дождём', lightning: 'Гроза',
+            'lightning-rainy': 'Гроза', windy: 'Ветрено', hail: 'Град'
+          };
+          const cond = condMap[w?.state] || (w?.state || '—');
+          const icon = attr.entity_picture || '';
+          const yT = attr.temperature;
+          const feels = attr.feels_like;
+          const ws = attr.wind_speed;
+          const wb = attr.wind_bearing;
+          const dirs = ['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ'];
+          const wDir = (wb !== undefined && wb !== null) ? dirs[Math.round(((wb % 360) + 360) % 360 / 45) % 8] : '';
+
+          const tOut = parseFloat(states['sensor.datchik_temperatury_ulitsa_temperatura']?.state);
+          const hOut = parseFloat(states['sensor.datchik_temperatury_ulitsa_vlazhnost']?.state);
+          const pHpa = parseFloat(states['sensor.datchik_temperatury_ulitsa_davlenie']?.state);
+          const pMm = isNaN(pHpa) ? '—' : Math.round(pHpa * 0.750062);
+
+          const sun = states['sun.sun']?.attributes || {};
+          const fmtHM = (iso) => iso ? new Date(iso).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}) : '—';
+          const rise = fmtHM(sun.next_rising);
+          const set = fmtHM(sun.next_setting);
+
+          const fh = Array.isArray(attr.forecastHourly) ? attr.forecastHourly : [];
+          const fIcons = Array.isArray(attr.forecast_icons) ? attr.forecast_icons : [];
+          const nowMs = Date.now();
+          let startIdx = fh.findIndex(x => new Date(x.datetime).getTime() >= nowMs - 1800000);
+          if (startIdx < 0) startIdx = 0;
+          const gust = fh[startIdx]?.native_wind_gust_speed;
+
+          const slots = [];
+          for (let i = startIdx + 1; i < fh.length && slots.length < 6; i += 3) {
+            const it = fh[i];
+            const hh = new Date(it.datetime).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+            const ic = fIcons[i] || '';
+            const tt = it.native_temperature;
+            slots.push(`<div style="display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 2px;background:rgba(255,255,255,0.05);border-radius:7px;min-width:0;">
+              <span style="font-size:9.5px;color:#8ecad8;font-weight:600;">${hh}</span>
+              ${ic ? `<img src="${ic}" style="width:20px;height:20px;object-fit:contain;"/>` : '<span style="font-size:13px;">☁️</span>'}
+              <span style="font-size:11px;font-weight:700;color:#eafcff;">${tt !== undefined && tt !== null ? (tt > 0 ? '+' + tt : tt) + '°' : '—'}</span>
+            </div>`);
+          }
+
+          return `<div style="display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                ${icon ? `<img src="${icon}" style="width:36px;height:36px;object-fit:contain;flex-shrink:0;"/>` : ''}
+                <div style="display:flex;flex-direction:column;line-height:1.15;">
+                  <div style="display:flex;align-items:baseline;gap:6px;">
+                    <span style="font-size:21px;font-weight:800;color:#ffffff;">${yT !== undefined ? (yT > 0 ? '+' + yT : yT) + '°' : '—'}</span>
+                    <span style="font-size:10.5px;color:#9ed4e0;font-weight:600;">ощущ. ${feels !== undefined ? (feels > 0 ? '+' + feels : feels) + '°' : '—'}</span>
+                  </div>
+                  <span style="font-size:11px;color:#cfeaf2;font-weight:600;">${cond}</span>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:4px 8px;background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.22);border-radius:9px;flex-shrink:0;">
+                <span style="font-size:9px;font-weight:700;letter-spacing:.5px;color:#80e5ff;text-transform:uppercase;">Во дворе</span>
+                <span style="font-size:12.5px;font-weight:800;color:#ffffff;">${isNaN(tOut)?'—':tOut.toFixed(1)+'°'} · ${isNaN(hOut)?'—':Math.round(hOut)+'%'}</span>
+                <span style="font-size:10px;color:#9ed4e0;font-weight:600;">${pMm} мм рт.ст.</span>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#b8e2ee;padding:3px 6px;background:rgba(255,255,255,0.04);border-radius:7px;">
+              <span>💨 ${wDir} ${ws !== undefined ? ws + ' м/с' : '—'}${gust ? ` · порывы ${gust}` : ''}</span>
+              <span>🌅 ${rise} · 🌇 ${set}</span>
+            </div>
+            ${slots.length ? `<div style="display:grid;grid-template-columns:repeat(${slots.length},1fr);gap:4px;width:100%;">${slots.join('')}</div>` : ''}
+          </div>`;
+        ]]]""",
         "styles": {
             "card": [
                 {"background": "rgba(10,20,34,0.82)!important"},
                 {"border": "1px solid rgba(0,229,255,0.28)!important"},
                 {"border-radius": "14px!important"},
-                {"padding": "6px 8px"},
+                {"padding": "8px 10px"},
                 {"box-shadow": "0 4px 16px rgba(0,0,0,0.45)"},
                 {"width": "100%"},
             ],
-            "grid": [{"grid-template-areas": '"w"'}, {"grid-template-columns": "1fr"}],
-            "custom_fields": {"w": [{"width": "100%"}]},
+            "label": [{"width": "100%"}],
         },
-        "style": {"left": "11.3%", "top": "84.5%", "width": "21.6%"},
+        "style": {"left": "18.8%", "top": "84.5%", "width": "32.5%"},
     },
 ]
 
