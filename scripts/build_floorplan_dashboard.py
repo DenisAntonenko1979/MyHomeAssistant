@@ -1,6 +1,23 @@
 import json
 from pathlib import Path
 
+# Exact 90° CCW rotation transform from v3 (1344x756) -> v4 (1344x756)
+_SW, _SH = 1344, 756
+_X0, _Y0, _X1, _Y1 = 369, 27, 976, 729
+_CROP_W = _X1 - _X0  # 607
+_OX, _OY = 309, 64
+_SCALE = 1.0327635327635327
+
+
+def rot90(left_pct: float, top_pct: float) -> tuple[str, str]:
+    """Transform (left%, top%) on v3 image to exact (left%, top%) on 90° CCW rotated v4 image."""
+    u = left_pct / 100.0 * _SW - _X0
+    v = top_pct / 100.0 * _SH - _Y0
+    x_new = _OX + v * _SCALE
+    y_new = _OY + (_CROP_W - u) * _SCALE
+    return f"{x_new / _SW * 100:.2f}%", f"{y_new / _SH * 100:.2f}%"
+
+
 KEYFRAMES_COMMON = """
 @keyframes fpAmberPulse {
   0%, 100% { box-shadow: 0 0 8px rgba(255,170,0,0.60), 0 0 0 0 rgba(255,196,0,0.55); transform: scale(1); }
@@ -20,7 +37,6 @@ KEYFRAMES_COMMON = """
 }
 """
 
-# Base template WITHOUT state array (prevents state-array collision in button-card!)
 button_card_templates = {
     "fp_base": {
         "show_name": False,
@@ -182,8 +198,9 @@ button_card_templates = {
 }
 
 
-def el(entity, left, top, icon, tooltip, template="fp_icon", **extra):
-    d = {"type": "custom:button-card", "template": template, "entity": entity, "icon": icon, "tooltip": tooltip, "style": {"left": left, "top": top}}
+def el_rot(entity, v3_left, v3_top, icon, tooltip, template="fp_icon", **extra):
+    lx, ty = rot90(v3_left, v3_top)
+    d = {"type": "custom:button-card", "template": template, "entity": entity, "icon": icon, "tooltip": tooltip, "style": {"left": lx, "top": ty}}
     d.update(extra)
     return d
 
@@ -222,13 +239,14 @@ def svg_overlay(entity, left, top, width, label_js, *, extra_styles="", triggers
     return d
 
 
-def sconce_halo(entity, left, top, side="left"):
-    # Warm golden radial wall-wash SVG halo behind wall sconces (Бра)
-    cx = "18%" if side == "left" else "82%"
+def sconce_halo_rot(entity, v3_left, v3_top, v4_wall="bottom"):
+    # After 90° CCW rotation: Зал sconces are on BOTTOM wall facing UP; Кухня sconces are on TOP wall facing DOWN
+    lx, ty = rot90(v3_left, v3_top)
+    cy = "82%" if v4_wall == "bottom" else "18%"
     gid = f"g_{entity.replace('.', '_')}"
     svg = (
         f'<svg viewBox="0 0 100 100" style="width:100%;height:auto;display:block;overflow:visible;">'
-        f'<defs><radialGradient id="{gid}" cx="{cx}" cy="50%" r="58%">'
+        f'<defs><radialGradient id="{gid}" cx="50%" cy="{cy}" r="58%">'
         '<stop offset="0%" stop-color="rgba(255,205,70,0.72)"/>'
         '<stop offset="48%" stop-color="rgba(255,175,30,0.32)"/>'
         '<stop offset="100%" stop-color="rgba(255,160,0,0)"/>'
@@ -237,7 +255,7 @@ def sconce_halo(entity, left, top, side="left"):
         '</svg>'
     )
     return svg_overlay(
-        entity, left, top, "7.2%",
+        entity, lx, ty, "7.0%",
         f"[[[ return entity?.state === 'on' ? `{svg}` : ''; ]]]",
         extra_styles="@keyframes shBreathe{0%,100%{opacity:.78;}50%{opacity:1;}} .sh{animation:shBreathe 2.6s ease-in-out infinite;}",
     )
@@ -297,7 +315,7 @@ def s_tile(entity, icon, name, tap_action=None, alert=False, door=False, on_colo
     return d
 
 
-def s_panel(label_js, cards, left, top, width="24.2%", columns=2, extra_html=None):
+def s_panel(label_js, cards, left, top, width="21.2%", columns=2, extra_html=None):
     areas = '"l" "extra" "body"' if extra_html else '"l" "body"'
     rows = "auto auto auto" if extra_html else "auto auto"
     cf = {"body": {"card": {"type": "grid", "columns": columns, "square": False, "cards": cards}}}
@@ -320,12 +338,12 @@ def s_panel(label_js, cards, left, top, width="24.2%", columns=2, extra_html=Non
                 {"background": "rgba(10,20,34,0.82)!important"},
                 {"border": "1px solid rgba(0,229,255,0.28)!important"},
                 {"border-radius": "14px!important"},
-                {"padding": "9px 10px 8px"},
+                {"padding": "8px 9px 7px"},
                 {"box-shadow": "0 4px 16px rgba(0,0,0,0.45)"},
                 {"cursor": "default"},
                 {"width": "100%"},
             ],
-            "grid": [{"grid-template-areas": areas}, {"grid-template-columns": "1fr"}, {"grid-template-rows": rows}, {"row-gap": "7px"}],
+            "grid": [{"grid-template-areas": areas}, {"grid-template-columns": "1fr"}, {"grid-template-rows": rows}, {"row-gap": "6px"}],
             "label": [{"width": "100%"}, {"justify-self": "stretch"}, {"text-align": "left"}],
             "custom_fields": cfs,
         },
@@ -333,98 +351,103 @@ def s_panel(label_js, cards, left, top, width="24.2%", columns=2, extra_html=Non
     }
 
 
-# ==================== SVG ANIMATED OVERLAYS ====================
+# ==================== ROTATED (90° CCW) SVG ANIMATED OVERLAYS ====================
 
-# 1. Гирлянда по периметру террасы (статичная выкл + золотая мерцающая вкл)
+# 1. Гирлянда по периметру террасы (теперь терраса СЛЕВА: внешние стороны top, left, bottom!)
 gb_on, gb_off = [], []
-for i, x in enumerate(range(10, 195, 18)):
+for i, y in enumerate(range(10, 195, 18)):
     c = ["#ffd54f", "#ffab00", "#fff59d"][i % 3]
-    gb_on.append(f'<circle class="gb" cx="{x}" cy="8" r="3.6" fill="{c}" style="animation-delay:{(i*0.27)%2:.2f}s"/>')
-    gb_off.append(f'<circle cx="{x}" cy="8" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/>')
-for i, y in enumerate(range(26, 98, 22)):
-    c1, c2 = ["#ffab00", "#ffd54f", "#fff59d"][i % 3], ["#fff59d", "#ffd54f", "#ffab00"][i % 3]
-    gb_on.append(f'<circle class="gb" cx="8" cy="{y}" r="3.6" fill="{c1}" style="animation-delay:{(i*0.35+0.4)%2:.2f}s"/>')
-    gb_on.append(f'<circle class="gb" cx="192" cy="{y}" r="3.6" fill="{c2}" style="animation-delay:{(i*0.31+0.8)%2:.2f}s"/>')
+    gb_on.append(f'<circle class="gb" cx="8" cy="{y}" r="3.6" fill="{c}" style="animation-delay:{(i*0.27)%2:.2f}s"/>')
     gb_off.append(f'<circle cx="8" cy="{y}" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/>')
-    gb_off.append(f'<circle cx="192" cy="{y}" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/>')
+for i, x in enumerate(range(26, 98, 22)):
+    c1, c2 = ["#ffab00", "#ffd54f", "#fff59d"][i % 3], ["#fff59d", "#ffd54f", "#ffab00"][i % 3]
+    gb_on.append(f'<circle class="gb" cx="{x}" cy="8" r="3.6" fill="{c1}" style="animation-delay:{(i*0.35+0.4)%2:.2f}s"/>')
+    gb_on.append(f'<circle class="gb" cx="{x}" cy="192" r="3.6" fill="{c2}" style="animation-delay:{(i*0.31+0.8)%2:.2f}s"/>')
+    gb_off.append(f'<circle cx="{x}" cy="8" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/>')
+    gb_off.append(f'<circle cx="{x}" cy="192" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/>')
 
-garland_svg_on = '<svg viewBox="0 0 200 105" style="width:100%;height:auto;display:block;overflow:visible;"><path d="M8,100 L8,8 L192,8 L192,100" fill="none" stroke="rgba(255,213,79,0.75)" stroke-width="1.8"/>' + "".join(gb_on) + "</svg>"
-garland_svg_off = '<svg viewBox="0 0 200 105" style="width:100%;height:auto;display:block;overflow:visible;"><path d="M8,100 L8,8 L192,8 L192,100" fill="none" stroke="rgba(55,65,78,0.85)" stroke-width="1.5"/>' + "".join(gb_off) + "</svg>"
+garland_svg_on = '<svg viewBox="0 0 105 200" style="width:100%;height:auto;display:block;overflow:visible;"><path d="M100,8 L8,8 L8,192 L100,192" fill="none" stroke="rgba(255,213,79,0.75)" stroke-width="1.8"/>' + "".join(gb_on) + "</svg>"
+garland_svg_off = '<svg viewBox="0 0 105 200" style="width:100%;height:auto;display:block;overflow:visible;"><path d="M100,8 L8,8 L8,192 L100,192" fill="none" stroke="rgba(55,65,78,0.85)" stroke-width="1.5"/>' + "".join(gb_off) + "</svg>"
 
+gx, gy = rot90(46.2, 11.2)
 terrace_garland_overlay = svg_overlay(
-    "light.ulitsa_umnoe_rele_terassa", "46.2%", "11.2%", "17.2%",
+    "light.ulitsa_umnoe_rele_terassa", gx, gy, "8.9%",
     f"[[[ return entity?.state === 'on' ? `{garland_svg_on}` : `{garland_svg_off}`; ]]]",
     extra_styles="@keyframes fpTwinkle{0%,100%{opacity:.35;filter:drop-shadow(0 0 2px #ffab00);}50%{opacity:1;filter:drop-shadow(0 0 10px #fff176);}} .gb{animation:fpTwinkle 1.6s ease-in-out infinite;}",
 )
 
-# 2. Свечение экрана ТВ в зале (SVG конус света на пол перед ТВ)
+# 2. Свечение экрана ТВ в зале (после поворота 90° CCW ТВ на ВЕРХНЕЙ стене Зала и светит ВНИЗ!)
 tv_cone_svg = (
-    '<svg viewBox="0 0 120 180" style="width:100%;height:auto;display:block;overflow:visible;">'
-    '<defs><radialGradient id="tvg" cx="100%" cy="50%" r="85%">'
+    '<svg viewBox="0 0 180 120" style="width:100%;height:auto;display:block;overflow:visible;">'
+    '<defs><radialGradient id="tvg" cx="50%" cy="0%" r="85%">'
     '<stop offset="0%" stop-color="rgba(0,229,255,0.82)"/>'
     '<stop offset="45%" stop-color="rgba(64,196,255,0.38)"/>'
     '<stop offset="100%" stop-color="rgba(0,229,255,0)"/>'
     '</radialGradient></defs>'
-    '<polygon class="tvs" points="120,28 120,152 0,180 0,0" fill="url(#tvg)"/>'
+    '<polygon class="tvs" points="28,0 152,0 180,120 0,120" fill="url(#tvg)"/>'
     '</svg>'
 )
+tvx, tvy = rot90(48.2, 41.5)
 tv_glow_overlay = svg_overlay(
-    "media_player.smart_tv_pro_2", "48.2%", "41.5%", "8.8%",
+    "media_player.smart_tv_pro_2", tvx, tvy, "11.5%",
     f"[[[ const on = ['on','playing','paused'].includes(states['media_player.smart_tv_pro_2']?.state) || states['remote.smart_tv_pro']?.state === 'on' || ['on','playing','paused'].includes(states['media_player.smart_tv_pro_3']?.state) || states['binary_sensor.55c765_screen']?.state === 'on'; return on ? `{tv_cone_svg}` : ''; ]]]",
     extra_styles="@keyframes fpTv{0%,100%{opacity:.62;filter:hue-rotate(0deg);}33%{opacity:1;filter:hue-rotate(22deg);}66%{opacity:.72;filter:hue-rotate(-18deg);}} .tvs{animation:fpTv 2.6s ease-in-out infinite;}",
     triggers=["media_player.smart_tv_pro_2", "remote.smart_tv_pro", "media_player.smart_tv_pro_3", "binary_sensor.55c765_screen"],
 )
 
-# 3. Анимированная штора в спальне (SVG полотно по левой части окна, плавная ширина)
+# 3. Анимированная штора в спальне (после поворота 90° CCW окно на ЛЕВОЙ стене Спальни, штора вертикальная!)
+cx, cy = rot90(61.0, 21.6)
 bedroom_curtain_overlay = svg_overlay(
-    "cover.spalnia_motor_dlia_shtor", "61.0%", "21.6%", "7.4%",
+    "cover.spalnia_motor_dlia_shtor", cx, cy, "2.1%",
     """[[[
       const st = entity?.state;
       const pos = st === 'opening' ? 100 : (st === 'closing' ? 0 : (entity?.attributes?.current_position ?? (st === 'open' ? 100 : 0)));
-      const w = Math.round(18 + (100 - pos) * 0.80);
+      const h = Math.round(18 + (100 - pos) * 0.80);
+      const y0 = 100 - h;
       const col = pos < 20 ? '#00e5ff' : '#ffca28';
-      return `<svg viewBox="0 0 100 28" style="width:100%;height:auto;display:block;overflow:visible;">
-        <defs><pattern id="pl" width="8" height="28" patternUnits="userSpaceOnUse">
-          <rect width="4" height="28" fill="rgba(165,195,208,0.95)"/>
-          <rect x="4" width="4" height="28" fill="rgba(115,148,164,0.95)"/>
+      return `<svg viewBox="0 0 28 100" style="width:100%;height:auto;display:block;overflow:visible;">
+        <defs><pattern id="pl" width="28" height="8" patternUnits="userSpaceOnUse">
+          <rect width="28" height="4" fill="rgba(165,195,208,0.95)"/>
+          <rect y="4" width="28" height="4" fill="rgba(115,148,164,0.95)"/>
         </pattern></defs>
-        <line x1="0" y1="3" x2="100" y2="3" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
-        <rect x="0" y="5" width="${w}" height="20" rx="3" fill="url(#pl)" stroke="${col}" stroke-width="1.8" style="transition:width 2.8s ease-in-out;"/>
+        <line x1="3" y1="0" x2="3" y2="100" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+        <rect x="5" y="${y0}" width="20" height="${h}" rx="3" fill="url(#pl)" stroke="${col}" stroke-width="1.8" style="transition:all 2.8s ease-in-out;"/>
       </svg>`;
     ]]]""",
 )
 
-# 4. Подсветка изголовья в спальне (статичная полоска выкл + переливающееся свечение вкл)
+# 4. Подсветка изголовья в спальне (после поворота 90° CCW изголовье на ВЕРХНЕЙ стене Спальни — горизонтальная!)
 hb_leds_on = "".join(
-    f'<circle class="hb" cx="24" cy="{y}" r="3.2" fill="{["#00e5ff","#80f4ff","#40c4ff"][i%3]}" style="animation-delay:{(i*0.25)%1.8:.2f}s"/>'
-    for i, y in enumerate(range(12, 114, 14))
+    f'<circle class="hb" cx="{x}" cy="12" r="3.2" fill="{["#00e5ff","#80f4ff","#40c4ff"][i%3]}" style="animation-delay:{(i*0.25)%1.8:.2f}s"/>'
+    for i, x in enumerate(range(12, 114, 14))
 )
 hb_leds_off = "".join(
-    f'<circle cx="24" cy="{y}" r="2.5" fill="rgba(140,160,175,0.45)" stroke="rgba(45,55,65,0.8)" stroke-width="0.8"/>'
-    for y in range(12, 114, 14)
+    f'<circle cx="{x}" cy="12" r="2.5" fill="rgba(140,160,175,0.45)" stroke="rgba(45,55,65,0.8)" stroke-width="0.8"/>'
+    for x in range(12, 114, 14)
 )
 hb_svg_on = (
-    '<svg viewBox="0 0 36 124" style="width:100%;height:auto;display:block;overflow:visible;">'
-    '<defs><linearGradient id="hbg" x1="100%" y1="0%" x2="0%" y2="0%">'
+    '<svg viewBox="0 0 124 36" style="width:100%;height:auto;display:block;overflow:visible;">'
+    '<defs><linearGradient id="hbg" x1="0%" y1="0%" x2="0%" y2="100%">'
     '<stop offset="0%" stop-color="rgba(0,229,255,0.72)"/>'
     '<stop offset="100%" stop-color="rgba(0,229,255,0)"/>'
     '</linearGradient></defs>'
-    '<rect class="hba" x="0" y="6" width="26" height="112" rx="4" fill="url(#hbg)"/>'
-    '<line x1="24" y1="8" x2="24" y2="116" stroke="rgba(0,229,255,0.85)" stroke-width="2"/>'
+    '<rect class="hba" x="6" y="10" width="112" height="26" rx="4" fill="url(#hbg)"/>'
+    '<line x1="8" y1="12" x2="116" y2="12" stroke="rgba(0,229,255,0.85)" stroke-width="2"/>'
     + hb_leds_on + "</svg>"
 )
 hb_svg_off = (
-    '<svg viewBox="0 0 36 124" style="width:100%;height:auto;display:block;overflow:visible;">'
-    '<line x1="24" y1="8" x2="24" y2="116" stroke="rgba(60,72,85,0.8)" stroke-width="1.6"/>'
+    '<svg viewBox="0 0 124 36" style="width:100%;height:auto;display:block;overflow:visible;">'
+    '<line x1="8" y1="12" x2="116" y2="12" stroke="rgba(60,72,85,0.8)" stroke-width="1.6"/>'
     + hb_leds_off + "</svg>"
 )
+hbx, hby = rot90(69.8, 34.5)
 headboard_led_overlay = svg_overlay(
-    "light.spalnia_podstvetka", "69.8%", "34.5%", "3.4%",
+    "light.spalnia_podstvetka", hbx, hby, "11.5%",
     f"[[[ return entity?.state === 'on' ? `{hb_svg_on}` : `{hb_svg_off}`; ]]]",
     extra_styles="@keyframes hbGlow{0%,100%{opacity:.45;filter:drop-shadow(0 0 3px #00e5ff);}50%{opacity:1;filter:drop-shadow(0 0 10px #80f4ff);}} .hb{animation:hbGlow 1.8s ease-in-out infinite;} .hba{animation:hbGlow 2.4s ease-in-out infinite;}",
 )
 
-# 5. Анимация протечки воды на кухне (SVG, видна только при тревоге)
+# 5. Анимация протечки воды на кухне (видна только при тревоге)
 flood_svg = (
     '<svg viewBox="0 0 160 160" style="width:100%;height:auto;display:block;overflow:visible;">'
     '<circle class="fw1" cx="80" cy="80" r="68" fill="rgba(0,176,255,0.34)" stroke="rgba(64,196,255,0.9)" stroke-width="3"/>'
@@ -433,72 +456,42 @@ flood_svg = (
     '<text x="80" y="85" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">💧 ПРОТЕЧКА!</text>'
     '</svg>'
 )
+flx, fly = rot90(44.0, 84.0)
 kitchen_flood_overlay = svg_overlay(
-    "binary_sensor.datchik_protechki", "44.0%", "84.0%", "12.5%",
+    "binary_sensor.datchik_protechki", flx, fly, "10.5%",
     f"[[[ return entity?.state === 'on' ? `{flood_svg}` : ''; ]]]",
     extra_styles="@keyframes fwRip{0%{transform:scale(.35);opacity:.95;}100%{transform:scale(1.15);opacity:.08;}} .fw1,.fw2{transform-origin:80px 80px;animation:fwRip 2.0s ease-out infinite;} .fw2{animation-delay:1.0s;}",
 )
 
-# 6. Графическое наложение открытых дверей (в закрытом состоянии скрыто, в открытом — створка распахнута)
+# 6. Графическое наложение открытых дверей (повёрнуто на 90° CCW)
+# Дверь на террасу (слева, открывается вправо в Зал)
 terrace_door_open_svg = (
-    '<svg viewBox="0 0 80 65" style="width:100%;height:auto;display:block;overflow:visible;">'
-    '<rect x="12" y="2" width="56" height="8" rx="2" fill="rgba(20,28,38,0.85)"/>'
-    '<path d="M66,10 A52,52 0 0,1 28,55" fill="rgba(255,82,82,0.22)" stroke="#ff5252" stroke-width="2" stroke-dasharray="4 3"/>'
-    '<line x1="14" y1="6" x2="34" y2="54" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" style="filter:drop-shadow(2px 4px 4px rgba(0,0,0,0.65));"/>'
-    '<line x1="14" y1="6" x2="34" y2="54" stroke="#90caf9" stroke-width="2" stroke-linecap="round"/>'
+    '<svg viewBox="0 0 65 80" style="width:100%;height:auto;display:block;overflow:visible;">'
+    '<rect x="2" y="12" width="8" height="56" rx="2" fill="rgba(20,28,38,0.85)"/>'
+    '<path d="M10,14 A52,52 0 0,1 55,52" fill="rgba(255,82,82,0.22)" stroke="#ff5252" stroke-width="2" stroke-dasharray="4 3"/>'
+    '<line x1="6" y1="66" x2="54" y2="46" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" style="filter:drop-shadow(3px 2px 4px rgba(0,0,0,0.65));"/>'
+    '<line x1="6" y1="66" x2="54" y2="46" stroke="#90caf9" stroke-width="2" stroke-linecap="round"/>'
     '</svg>'
 )
+tdx, tdy = rot90(46.0, 24.2)
 terrace_door_overlay = svg_overlay(
-    "binary_sensor.unknown", "46.0%", "24.2%", "5.2%",
+    "binary_sensor.unknown", tdx, tdy, "4.2%",
     f"[[[ return entity?.state === 'on' ? `{terrace_door_open_svg}` : ''; ]]]",
 )
 
+# Входная дверь (справа от Прихожей внизу, открывается влево в Прихожую)
 entry_door_open_svg = (
-    '<svg viewBox="0 0 80 65" style="width:100%;height:auto;display:block;overflow:visible;">'
-    '<rect x="12" y="55" width="56" height="8" rx="2" fill="rgba(20,28,38,0.85)"/>'
-    '<path d="M66,55 A52,52 0 0,0 28,10" fill="rgba(255,82,82,0.24)" stroke="#ff5252" stroke-width="2" stroke-dasharray="4 3"/>'
-    '<line x1="14" y1="59" x2="34" y2="11" stroke="#f5f5f5" stroke-width="6" stroke-linecap="round" style="filter:drop-shadow(2px -3px 4px rgba(0,0,0,0.65));"/>'
-    '<line x1="14" y1="59" x2="34" y2="11" stroke="#b0bec5" stroke-width="2" stroke-linecap="round"/>'
+    '<svg viewBox="0 0 65 80" style="width:100%;height:auto;display:block;overflow:visible;">'
+    '<rect x="55" y="12" width="8" height="56" rx="2" fill="rgba(20,28,38,0.85)"/>'
+    '<path d="M55,14 A52,52 0 0,0 10,52" fill="rgba(255,82,82,0.24)" stroke="#ff5252" stroke-width="2" stroke-dasharray="4 3"/>'
+    '<line x1="59" y1="66" x2="11" y2="46" stroke="#f5f5f5" stroke-width="6" stroke-linecap="round" style="filter:drop-shadow(-3px 2px 4px rgba(0,0,0,0.65));"/>'
+    '<line x1="59" y1="66" x2="11" y2="46" stroke="#b0bec5" stroke-width="2" stroke-linecap="round"/>'
     '</svg>'
 )
+edx, edy = rot90(33.6, 66.0)
 entry_door_overlay = svg_overlay(
-    "binary_sensor.datchik_dveri_vkhod", "33.6%", "66.0%", "5.0%",
+    "binary_sensor.datchik_dveri_vkhod", edx, edy, "4.0%",
     f"[[[ return entity?.state === 'on' ? `{entry_door_open_svg}` : ''; ]]]",
-)
-
-# 7. Новогодний падающий снег поверх тёмного фона (лёгкий SVG, pointer-events: none)
-snow_flakes = []
-for i in range(28):
-    x = int((i * 37 + 17) % 100)
-    r = [1.4, 2.0, 2.6, 1.7][i % 4]
-    dur = 9 + (i % 7) * 1.8
-    delay = -((i * 1.7) % dur)
-    op = [0.45, 0.65, 0.80, 0.55][i % 4]
-    cls = "sn1" if i % 2 == 0 else "sn2"
-    snow_flakes.append(
-        f'<circle class="{cls}" cx="{x}%" cy="0" r="{r}" fill="#e8f6ff" opacity="{op}" '
-        f'style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s;"/>'
-    )
-snow_svg = '<svg viewBox="0 0 1344 756" style="width:100%;height:auto;display:block;overflow:hidden;">' + "".join(snow_flakes) + "</svg>"
-new_year_snow_overlay = svg_overlay(
-    "sun.sun", "50%", "50%", "100%",
-    f"[[[ return `{snow_svg}`; ]]]",
-    extra_styles="""
-@keyframes snFall1 {
-  0% { transform: translate(0px, -20px); opacity: 0; }
-  10% { opacity: 0.75; }
-  90% { opacity: 0.65; }
-  100% { transform: translate(28px, 780px); opacity: 0; }
-}
-@keyframes snFall2 {
-  0% { transform: translate(0px, -20px); opacity: 0; }
-  10% { opacity: 0.70; }
-  90% { opacity: 0.60; }
-  100% { transform: translate(-26px, 780px); opacity: 0; }
-}
-.sn1 { animation: snFall1 12s linear infinite; }
-.sn2 { animation: snFall2 14s linear infinite; }
-""",
 )
 
 
@@ -537,7 +530,7 @@ def cam_btn(opt, cam_entity, icon):
                 {"transition": "all 0.2s ease"},
             ],
             "icon": [{"width": "16px"}, {"color": f"[[[ return {is_sel} ? '#00e5ff' : '#7dd8e8'; ]]]"}],
-            "name": [{"font-size": "9.5px"}, {"font-weight": "600"}, {"color": f"[[[ return {is_sel} ? '#ffffff' : '#dff6ff'; ]]]"}, {"margin-top": "2px"}],
+            "name": [{"font-size": "9px"}, {"font-weight": "600"}, {"color": f"[[[ return {is_sel} ? '#ffffff' : '#dff6ff'; ]]]"}, {"margin-top": "2px"}],
         },
     }
 
@@ -551,7 +544,7 @@ left_panels = [
             s_tile("light.svet_parkovka_1", "mdi:car-parking-lights", "Парковка 1"),
             s_tile("light.svet_parkovka_2", "mdi:car-light-high", "Парковка 2"),
         ],
-        left="13.2%", top="16.5%",
+        left="11.5%", top="16.5%",
     ),
     {
         "type": "custom:button-card",
@@ -598,7 +591,7 @@ left_panels = [
                 {"background": "rgba(10,20,34,0.82)!important"},
                 {"border": "1px solid rgba(0,229,255,0.28)!important"},
                 {"border-radius": "14px!important"},
-                {"padding": "7px"},
+                {"padding": "6px"},
                 {"box-shadow": "0 4px 16px rgba(0,0,0,0.45)"},
                 {"cursor": "default"},
                 {"width": "100%"},
@@ -606,7 +599,7 @@ left_panels = [
             "grid": [{"grid-template-areas": '"cam" "btns"'}, {"grid-template-columns": "1fr"}, {"grid-template-rows": "auto auto"}, {"row-gap": "6px"}],
             "custom_fields": {"cam": [{"width": "100%"}], "btns": [{"width": "100%"}]},
         },
-        "style": {"left": "13.2%", "top": "50.5%", "width": "24.2%"},
+        "style": {"left": "11.5%", "top": "50.5%", "width": "21.2%"},
     },
     s_panel(
         "[[[ const ids=['light.lumi_lumi_switch_l2aeu1_osveshchenie_3','light.lumi_lumi_switch_l2aeu1_osveshchenie_4','light.nochnik','light.lenta','switch.lumi_lumi_switch_l1aeu1_2','light.spalnia_podstvetka','light.kabinet_torsher','light.gostinaia_tv_backlight_3_lite','switch.lumi_lumi_switch_l2aeu1_vykliuchatel','switch.lumi_lumi_switch_l2aeu1_vykliuchatel_2','switch.bra_vykliuchatel','switch.bra_vykliuchatel_2','switch.aqara_lumi_switch_acn058_vykliuchatel','switch.aqara_lumi_switch_acn058_vykliuchatel_2','switch.aqara_lumi_switch_acn058_vykliuchatel_3','switch.lumi_lumi_switch_l1aeu1','switch.unknown','light.girlianda','light.lampa','light.ulitsa_umnoe_rele_terassa','light.ulitsa_umnoe_rele_terassa_2','light.svet_parkovka_1','light.svet_parkovka_2']; const c=ids.filter(i=>states[i]?.state==='on').length; return `<div style=\"display:flex;justify-content:space-between;align-items:center;\"><span style=\"font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;\">Свет</span><span style=\"font-size:11px;font-weight:700;color:${c>0?'#ffca28':'#7dd8e8'};\">${c>0?'Горит: '+c:'Всё выкл'}</span></div>`; ]]]",
@@ -616,7 +609,7 @@ left_panels = [
             s_tile("script.lights_scene_cinema", "mdi:movie-open-outline", "Кино", tap_action={"action": "call-service", "service": "script.turn_on", "service_data": {"entity_id": "script.lights_scene_cinema"}}),
             s_tile("script.lights_scene_evening", "mdi:weather-sunset-down", "Уют", tap_action={"action": "call-service", "service": "script.turn_on", "service_data": {"entity_id": "script.lights_scene_evening"}}),
         ],
-        left="13.2%", top="83.5%",
+        left="11.5%", top="83.5%",
     ),
 ]
 
@@ -629,7 +622,7 @@ right_panels = [
             s_tile("binary_sensor.datchik_dveri_pristroika", "mdi:door-closed", "Дверь", tap_action={"action": "more-info"}, door=True),
             s_tile("sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_machine_state", "mdi:tumble-dryer", "Сушилка", tap_action={"action": "navigate", "navigation_path": "/dashboard-lights"}),
         ],
-        left="86.8%", top="19.5%",
+        left="88.5%", top="19.5%",
         extra_html="[[[ const ms=states['sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_machine_state']?.state; const pct=Number(states['sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_progress_percent']?.state||0); const rem=states['sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_completion_time']?.state; const a=ms==='active'; const txt=a?`Сушка ${pct}% · ${rem??'?'} мин`:(ms==='pause'?'Пауза':'Сушилка выкл'); const w=a?Math.max(4,Math.min(100,pct)):0; return `<div style=\"width:100%;\"><div style=\"font-size:11px;font-weight:600;color:${a?'#00e5ff':'#8aa5b0'};margin-bottom:4px;\">🌀 ${txt}</div><div style=\"height:5px;width:100%;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden;\"><div style=\"height:100%;width:${w}%;background:linear-gradient(90deg,#00b8d4,#00e5ff);border-radius:99px;\"></div></div></div>`; ]]]",
     ),
     s_panel(
@@ -640,7 +633,7 @@ right_panels = [
             s_tile("input_boolean.kto_to_doma", "mdi:home-account", "Дома", tap_action={"action": "more-info"}, on_color="#00e676"),
             s_tile("binary_sensor.expertwifi_ebg15_internet", "mdi:web", "Интернет", tap_action={"action": "more-info"}, on_color="#00e676"),
         ],
-        left="86.8%", top="54.5%",
+        left="88.5%", top="54.5%",
     ),
     s_panel(
         "[[[ const ev=states['sensor.gate_ai_poslednee_sobytie_gate_ai']?.state||'Нет событий'; const car=states['sensor.gate_ai_poslednee_avto_u_vorot']?.state||'—'; return `<div style=\"display:flex;flex-direction:column;gap:3px;\"><div style=\"display:flex;justify-content:space-between;align-items:center;\"><span style=\"font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;\">Gate AI</span><span style=\"font-size:10.5px;color:#9ed4e0;\">🚗 ${car}</span></div><div style=\"font-size:10.5px;color:#dff6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">${ev}</div></div>`; ]]]",
@@ -648,46 +641,74 @@ right_panels = [
             s_tile("switch.gate_ai_avtootkrytie_kalitki", "mdi:face-recognition", "Автокалитка", tap_action={"action": "toggle", "haptic": "light"}, on_color="#00e676", show_toggle_label=True),
             s_tile("switch.gate_ai_okhrana_dvora_net_doma", "mdi:shield-home", "Охрана", tap_action={"action": "toggle", "haptic": "light"}, on_color="#00e5ff", show_toggle_label=True),
         ],
-        left="86.8%", top="84.5%",
+        left="88.5%", top="84.5%",
     ),
 ]
 
+# Ниша сверху-слева (над Террасой, слева от Спальни): Часы + Дата + Погода + Переключатель День/Ночь/Авто
 top_niche_clock = {
     "type": "custom:button-card",
+    "entity": "input_select.floorplan_theme_mode",
     "show_icon": False,
     "show_name": False,
     "show_state": False,
     "show_label": True,
     "triggers_update": "all",
-    "tap_action": {"action": "navigate", "navigation_path": "/my-home/main"},
-    "label": "[[[ const now=new Date(); const hhmm=now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}); const d=now.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'}); const home=states['input_boolean.kto_to_doma']?.state==='on'; const wm={sunny:'☀️','clear-night':'🌙',cloudy:'☁️',partlycloudy:'⛅',rainy:'🌧️',pouring:'🌧️',snowy:'❄️',fog:'🌫️',windy:'💨'}; const w=wm[states['weather.yandex_weather']?.state]||'☁️'; return `<div style=\"display:flex;flex-direction:column;align-items:center;gap:2px;\"><div style=\"font-size:24px;font-weight:800;color:#eafcff;line-height:1.05;\">${hhmm}</div><div style=\"font-size:11px;color:#9ed4e0;text-transform:capitalize;\">${w} ${d} · <span style=\"color:${home?'#69f0ae':'#ffab40'}\">${home?'Дома':'Нет дома'}</span></div></div>`; ]]]",
+    "tap_action": {
+        "action": "call-service",
+        "service": "input_select.select_next",
+        "service_data": {"entity_id": "input_select.floorplan_theme_mode"},
+        "haptic": "light",
+    },
+    "hold_action": {"action": "navigate", "navigation_path": "/my-home/main"},
+    "label": """[[[
+      const now=new Date();
+      const hhmm=now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+      const d=now.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'});
+      const home=states['input_boolean.kto_to_doma']?.state==='on';
+      const mode=states['input_select.floorplan_theme_mode']?.state||'Авто';
+      const isDay=mode==='День'||(mode==='Авто'&&states['sun.sun']?.state==='above_horizon');
+      const mIcon=mode==='Авто'?(isDay?'🌗 Авто·День':'🌗 Авто·Ночь'):(mode==='День'?'☀️ День':'🌙 Ночь');
+      return `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+        <div style="font-size:21px;font-weight:800;color:#eafcff;line-height:1.05;">${hhmm}</div>
+        <div style="font-size:10px;color:#9ed4e0;text-transform:capitalize;">${d} · <span style="color:${home?'#69f0ae':'#ffab40'}">${home?'Дома':'Нет'}</span></div>
+        <div style="font-size:9.5px;font-weight:700;color:#ffd54f;margin-top:1px;">${mIcon}</div>
+      </div>`;
+    ]]]""",
     "styles": {
         "card": [
-            {"background": "rgba(10,20,34,0.80)!important"},
-            {"border": "1px solid rgba(0,229,255,0.28)!important"},
+            {"background": "rgba(10,20,34,0.82)!important"},
+            {"border": "1px solid rgba(0,229,255,0.32)!important"},
             {"border-radius": "14px!important"},
-            {"padding": "8px 10px"},
+            {"padding": "6px 8px"},
         ],
         "label": [{"width": "100%"}],
     },
-    "style": {"left": "63.8%", "top": "10.5%", "width": "16.5%"},
+    "style": {"left": "69.8%", "top": "84.5%", "width": "13.0%"},
 }
 
+# Пылесос: авто-перемещение по комнатам (координаты уже повёрнуты на 90° CCW!)
+vac_base = rot90(61.2, 51.5)
+vac_zal = rot90(46.0, 38.0)
+vac_kuh = rot90(46.0, 72.0)
+vac_spa = rot90(63.0, 33.0)
+vac_kab = rot90(63.0, 80.0)
+vac_kor = rot90(57.0, 55.0)
 vacuum_card_mod = {
-    "style": """
-{% set r = states('sensor.pylik_current_room') | lower %}
-{% set pos = {'left': '61.2%', 'top': '51.5%'} %}
-{% if 'гостин' in r or 'зал' in r %}{% set pos = {'left': '46%', 'top': '38%'} %}
-{% elif 'кухн' in r %}{% set pos = {'left': '46%', 'top': '72%'} %}
-{% elif 'спальн' in r %}{% set pos = {'left': '63%', 'top': '33%'} %}
-{% elif 'кабинет' in r %}{% set pos = {'left': '63%', 'top': '80%'} %}
-{% elif 'коридор' in r %}{% set pos = {'left': '57%', 'top': '55%'} %}
-{% endif %}
-:host {
-  left: {{ pos.left }} !important;
-  top: {{ pos.top }} !important;
+    "style": f"""
+{{% set r = states('sensor.pylik_current_room') | lower %}}
+{{% set pos = {{'left': '{vac_base[0]}', 'top': '{vac_base[1]}'}} %}}
+{{% if 'гостин' in r or 'зал' in r %}}{{% set pos = {{'left': '{vac_zal[0]}', 'top': '{vac_zal[1]}'}} %}}
+{{% elif 'кухн' in r %}}{{% set pos = {{'left': '{vac_kuh[0]}', 'top': '{vac_kuh[1]}'}} %}}
+{{% elif 'спальн' in r %}}{{% set pos = {{'left': '{vac_spa[0]}', 'top': '{vac_spa[1]}'}} %}}
+{{% elif 'кабинет' in r %}}{{% set pos = {{'left': '{vac_kab[0]}', 'top': '{vac_kab[1]}'}} %}}
+{{% elif 'коридор' in r %}}{{% set pos = {{'left': '{vac_kor[0]}', 'top': '{vac_kor[1]}'}} %}}
+{{% endif %}}
+:host {{
+  left: {{{{ pos.left }}}} !important;
+  top: {{{{ pos.top }}}} !important;
   transition: left 1.5s ease, top 1.5s ease !important;
-}
+}}
 """
 }
 
@@ -700,35 +721,35 @@ elements = [
     kitchen_flood_overlay,
     terrace_door_overlay,
     entry_door_overlay,
-    sconce_halo("switch.lumi_lumi_switch_l2aeu1_vykliuchatel", "41.5%", "34.5%", "left"),
-    sconce_halo("switch.lumi_lumi_switch_l2aeu1_vykliuchatel_2", "41.5%", "42.0%", "left"),
-    sconce_halo("switch.bra_vykliuchatel", "51.0%", "73.5%", "right"),
-    sconce_halo("switch.bra_vykliuchatel_2", "51.0%", "80.5%", "right"),
+    sconce_halo_rot("switch.lumi_lumi_switch_l2aeu1_vykliuchatel", 41.5, 34.5, "bottom"),
+    sconce_halo_rot("switch.lumi_lumi_switch_l2aeu1_vykliuchatel_2", 41.5, 42.0, "bottom"),
+    sconce_halo_rot("switch.bra_vykliuchatel", 51.0, 73.5, "top"),
+    sconce_halo_rot("switch.bra_vykliuchatel_2", 51.0, 80.5, "top"),
 
-    # 0. Терраса
-    el("light.ulitsa_umnoe_rele_terassa", "41%", "12%", "mdi:outdoor-lamp", "Терраса 1 (Гирлянда)"),
-    el("light.ulitsa_umnoe_rele_terassa_2", "50.5%", "12%", "mdi:outdoor-lamp", "Терраса 2"),
-    el("binary_sensor.ulitsa_datchik_prisutstviia_ulitsa_zaniatost", "46%", "14%", "mdi:motion-sensor", "Присутствие терраса", "fp_motion"),
-    el("binary_sensor.unknown", "46%", "21.5%", "mdi:door-closed", "Дверь на террасу", "fp_door"),
+    # 0. Терраса (теперь СЛЕВА)
+    el_rot("light.ulitsa_umnoe_rele_terassa", 41.0, 12.0, "mdi:outdoor-lamp", "Терраса 1 (Гирлянда)"),
+    el_rot("light.ulitsa_umnoe_rele_terassa_2", 50.5, 12.0, "mdi:outdoor-lamp", "Терраса 2"),
+    el_rot("binary_sensor.ulitsa_datchik_prisutstviia_ulitsa_zaniatost", 46.0, 14.0, "mdi:motion-sensor", "Присутствие терраса", "fp_motion"),
+    el_rot("binary_sensor.unknown", 46.0, 21.5, "mdi:door-closed", "Дверь на террасу", "fp_door"),
 
-    # 1. Туалет / Ванная
-    el("binary_sensor.lumi_lumi_motion_agl02_zaniatost", "30.2%", "30.5%", "mdi:motion-sensor", "Движение и освещённость (Ванная)", "fp_motion"),
-    el("switch.rozetka_ventiliator", "35.4%", "30.5%", "mdi:fan", "Вытяжной вентилятор", "fp_fan"),
-    el("sensor.lumi_lumi_weather_temperatura_2", "31.8%", "39.5%", "mdi:thermometer", "Климат (Ванная)", "fp_pill", label="[[[ const t=parseFloat(states['sensor.lumi_lumi_weather_temperatura_2']?.state); const h=parseFloat(states['sensor.lumi_lumi_weather_vlazhnost_2']?.state); return `${isNaN(t)?'—':t.toFixed(1)}° ${isNaN(h)?'—':Math.round(h)}%`; ]]]", triggers_update=["sensor.lumi_lumi_weather_temperatura_2", "sensor.lumi_lumi_weather_vlazhnost_2"]),
-    el("switch.unknown", "32.5%", "47.2%", "mdi:vanity-light", "Свет над зеркалом"),
+    # 1. Туалет / Ванная (теперь СНИЗУ-СЛЕВА)
+    el_rot("binary_sensor.lumi_lumi_motion_agl02_zaniatost", 30.2, 30.5, "mdi:motion-sensor", "Движение и освещённость (Ванная)", "fp_motion"),
+    el_rot("switch.rozetka_ventiliator", 35.4, 30.5, "mdi:fan", "Вытяжной вентилятор", "fp_fan"),
+    el_rot("sensor.lumi_lumi_weather_temperatura_2", 31.8, 39.5, "mdi:thermometer", "Климат (Ванная)", "fp_pill", label="[[[ const t=parseFloat(states['sensor.lumi_lumi_weather_temperatura_2']?.state); const h=parseFloat(states['sensor.lumi_lumi_weather_vlazhnost_2']?.state); return `${isNaN(t)?'—':t.toFixed(1)}° ${isNaN(h)?'—':Math.round(h)}%`; ]]]", triggers_update=["sensor.lumi_lumi_weather_temperatura_2", "sensor.lumi_lumi_weather_vlazhnost_2"]),
+    el_rot("switch.unknown", 32.5, 47.2, "mdi:vanity-light", "Свет над зеркалом"),
 
-    # 2. Вход / Прихожая
-    el("lock.gostinaia_zamok_vkhodnoi_dveri", "31.5%", "68%", "mdi:lock", "Замок входной двери", "fp_door"),
-    el("binary_sensor.datchik_dveri_vkhod", "35.4%", "68%", "mdi:door-closed", "Входная дверь", "fp_door"),
+    # 2. Вход / Прихожая (теперь СНИЗУ ПО ЦЕНТРУ)
+    el_rot("lock.gostinaia_zamok_vkhodnoi_dveri", 31.5, 68.0, "mdi:lock", "Замок входной двери", "fp_door"),
+    el_rot("binary_sensor.datchik_dveri_vkhod", 35.4, 68.0, "mdi:door-closed", "Входная дверь", "fp_door"),
 
-    # 3. Зал
-    el("light.kabinet_torsher", "40.2%", "26.5%", "mdi:floor-lamp", "Торшер"),
-    el("switch.lumi_lumi_switch_l2aeu1_vykliuchatel", "39.2%", "34.5%", "mdi:wall-sconce", "Бра 1 (Зал)"),
-    el("switch.lumi_lumi_switch_l2aeu1_vykliuchatel_2", "39.2%", "42%", "mdi:wall-sconce", "Бра 2 (Зал)"),
-    el("climate.ochistitel_vozdukha", "42%", "49.5%", "mdi:air-purifier", "Очиститель воздуха", "fp_pill", label="[[[ const pm=states['sensor.ochistitel_vozdukha_uroven_chastits_pm2_5']?.state; return `PM ${pm??'—'}`; ]]]", triggers_update=["climate.ochistitel_vozdukha", "sensor.ochistitel_vozdukha_uroven_chastits_pm2_5"]),
-    el("light.gostinaia_tv_backlight_3_lite", "52.6%", "35.5%", "mdi:television-ambient-light", "Govee подсветка ТВ", "fp_cyan"),
-    el(
-        "media_player.smart_tv_pro_3", "52.6%", "41.5%", "mdi:television", "ТВ 55C765", "fp_base",
+    # 3. Зал (теперь ПО ЦЕНТРУ СЛЕВА)
+    el_rot("light.kabinet_torsher", 40.2, 26.5, "mdi:floor-lamp", "Торшер"),
+    el_rot("switch.lumi_lumi_switch_l2aeu1_vykliuchatel", 39.2, 34.5, "mdi:wall-sconce", "Бра 1 (Зал)"),
+    el_rot("switch.lumi_lumi_switch_l2aeu1_vykliuchatel_2", 39.2, 42.0, "mdi:wall-sconce", "Бра 2 (Зал)"),
+    el_rot("climate.ochistitel_vozdukha", 42.0, 49.5, "mdi:air-purifier", "Очиститель воздуха", "fp_pill", label="[[[ const pm=states['sensor.ochistitel_vozdukha_uroven_chastits_pm2_5']?.state; return `PM ${pm??'—'}`; ]]]", triggers_update=["climate.ochistitel_vozdukha", "sensor.ochistitel_vozdukha_uroven_chastits_pm2_5"]),
+    el_rot("light.gostinaia_tv_backlight_3_lite", 52.6, 35.5, "mdi:television-ambient-light", "Govee подсветка ТВ", "fp_cyan"),
+    el_rot(
+        "media_player.smart_tv_pro_3", 52.6, 41.5, "mdi:television", "ТВ 55C765", "fp_base",
         tap_action={"action": "more-info"},
         triggers_update=["media_player.smart_tv_pro_3", "media_player.smart_tv_pro_2", "remote.smart_tv_pro"],
         styles={
@@ -740,47 +761,72 @@ elements = [
             "icon": [{"color": "[[[ return (states['media_player.smart_tv_pro_2']?.state === 'on' || states['remote.smart_tv_pro']?.state === 'on') ? '#00e5ff' : '#7dd8e8'; ]]]"}],
         },
     ),
-    el("media_player.yandex_station_xb000000000000027121000295b158f4", "52.6%", "47.8%", "mdi:speaker", "Яндекс Станция Макс", "fp_base", tap_action={"action": "more-info"}, state=[{"value": "playing", "styles": {"card": [{"background": "rgba(156,39,176,0.36)!important"}, {"border": "1.5px solid #ce93d8!important"}, {"animation": "fpPurplePulse 1.8s ease-in-out infinite"}], "icon": [{"color": "#ce93d8"}]}}]),
-    el("sensor.lumi_lumi_sensor_ht_agl02_temperatura", "51.8%", "53.5%", "mdi:thermometer", "Климат (Зал)", "fp_pill", label="[[[ const t=parseFloat(states['sensor.lumi_lumi_sensor_ht_agl02_temperatura']?.state); const h=parseFloat(states['sensor.lumi_lumi_sensor_ht_agl02_vlazhnost']?.state); return `${isNaN(t)?'—':t.toFixed(1)}° ${isNaN(h)?'—':Math.round(h)}%`; ]]]", triggers_update=["sensor.lumi_lumi_sensor_ht_agl02_temperatura", "sensor.lumi_lumi_sensor_ht_agl02_vlazhnost"]),
-    el("camera.kladovka_videoregistrator_gostinaia", "52.8%", "24%", "mdi:cctv", "Камера Зал", "fp_cyan", tap_action={"action": "more-info"}),
+    el_rot("media_player.yandex_station_xb000000000000027121000295b158f4", 52.6, 47.8, "mdi:speaker", "Яндекс Станция Макс", "fp_base", tap_action={"action": "more-info"}, state=[{"value": "playing", "styles": {"card": [{"background": "rgba(156,39,176,0.36)!important"}, {"border": "1.5px solid #ce93d8!important"}, {"animation": "fpPurplePulse 1.8s ease-in-out infinite"}], "icon": [{"color": "#ce93d8"}]}}]),
+    el_rot("sensor.lumi_lumi_sensor_ht_agl02_temperatura", 51.8, 53.5, "mdi:thermometer", "Климат (Зал)", "fp_pill", label="[[[ const t=parseFloat(states['sensor.lumi_lumi_sensor_ht_agl02_temperatura']?.state); const h=parseFloat(states['sensor.lumi_lumi_sensor_ht_agl02_vlazhnost']?.state); return `${isNaN(t)?'—':t.toFixed(1)}° ${isNaN(h)?'—':Math.round(h)}%`; ]]]", triggers_update=["sensor.lumi_lumi_sensor_ht_agl02_temperatura", "sensor.lumi_lumi_sensor_ht_agl02_vlazhnost"]),
+    el_rot("camera.kladovka_videoregistrator_gostinaia", 52.8, 24.0, "mdi:cctv", "Камера Зал", "fp_cyan", tap_action={"action": "more-info"}),
 
-    # 4. Кухня
-    el("switch.aqara_lumi_switch_acn058_vykliuchatel_3", "46.5%", "89%", "mdi:light-recessed", "Рабочая поверхность (Кухня)"),
-    el("switch.aqara_lumi_switch_acn058_vykliuchatel", "47.2%", "76%", "mdi:ceiling-light", "Свет над столом"),
-    el("switch.aqara_lumi_switch_acn058_vykliuchatel_2", "40.2%", "80%", "mdi:lightbulb-on", "Свет над мойкой"),
-    el("binary_sensor.datchik_protechki", "40.2%", "86.5%", "mdi:water-check", "Датчик протечки", "fp_alert", state=[{"value": "on", "icon": "mdi:water-alert"}]),
-    el("switch.bra_vykliuchatel", "53.2%", "73.5%", "mdi:wall-sconce", "Бра 1 (Кухня)"),
-    el("switch.bra_vykliuchatel_2", "53.2%", "80.5%", "mdi:wall-sconce", "Бра 2 (Кухня)"),
+    # 4. Кухня (теперь ПО ЦЕНТРУ СПРАВА)
+    el_rot("switch.aqara_lumi_switch_acn058_vykliuchatel_3", 46.5, 89.0, "mdi:light-recessed", "Рабочая поверхность (Кухня)"),
+    el_rot("switch.aqara_lumi_switch_acn058_vykliuchatel", 47.2, 76.0, "mdi:ceiling-light", "Свет над столом"),
+    el_rot("switch.aqara_lumi_switch_acn058_vykliuchatel_2", 40.2, 80.0, "mdi:lightbulb-on", "Свет над мойкой"),
+    el_rot("binary_sensor.datchik_protechki", 40.2, 86.5, "mdi:water-check", "Датчик протечки", "fp_alert", state=[{"value": "on", "icon": "mdi:water-alert"}]),
+    el_rot("switch.bra_vykliuchatel", 53.2, 73.5, "mdi:wall-sconce", "Бра 1 (Кухня)"),
+    el_rot("switch.bra_vykliuchatel_2", 53.2, 80.5, "mdi:wall-sconce", "Бра 2 (Кухня)"),
 
-    # 5. Спальня
-    el("switch.spalnia_rozetka_konditsioner", "56.6%", "23%", "mdi:air-conditioner", "Кондиционер (розетка)", "fp_cyan"),
-    el("binary_sensor.aqara_motion_and_light_sensor_p2_zaniatost", "56.6%", "28.5%", "mdi:motion-sensor", "Датчик движения P2 (Спальня)", "fp_motion"),
-    el("cover.spalnia_motor_dlia_shtor", "60.8%", "26.5%", "mdi:curtains-closed", "Шторы (Спальня)", "fp_base", state=[{"value": "open", "icon": "mdi:curtains", "styles": {"card": [{"background": "rgba(255,170,0,0.34)!important"}, {"border": "1.5px solid #ffc400!important"}], "icon": [{"color": "#ffca28"}]}}]),
-    el("input_boolean.uvlazhnitel_spalnia_rabotaet", "56.5%", "34.8%", "mdi:air-humidifier", "Увлажнитель воздуха", "fp_cyan", tap_action={"action": "call-service", "service": "script.turn_on", "service_data": {"entity_id": "[[[ return entity?.state === 'on' ? 'script.uvlazhnitel_spalnia_vykliuchit' : 'script.uvlazhnitel_spalnia_vkliuchit'; ]]]"}}),
-    el("switch.lumi_lumi_switch_l1aeu1_2", "61.2%", "41%", "mdi:ceiling-light", "Свет спальня"),
-    el("light.spalnia_podstvetka", "68.5%", "34.5%", "mdi:led-strip-variant", "Подсветка изголовья", "fp_cyan"),
+    # 5. Спальня (теперь СВЕРХУ СЛЕВА)
+    el_rot("switch.spalnia_rozetka_konditsioner", 56.6, 23.0, "mdi:air-conditioner", "Кондиционер (розетка)", "fp_cyan"),
+    el_rot("binary_sensor.aqara_motion_and_light_sensor_p2_zaniatost", 56.6, 28.5, "mdi:motion-sensor", "Датчик движения P2 (Спальня)", "fp_motion"),
+    el_rot("cover.spalnia_motor_dlia_shtor", 60.8, 26.5, "mdi:curtains-closed", "Шторы (Спальня)", "fp_base", state=[{"value": "open", "icon": "mdi:curtains", "styles": {"card": [{"background": "rgba(255,170,0,0.34)!important"}, {"border": "1.5px solid #ffc400!important"}], "icon": [{"color": "#ffca28"}]}}]),
+    el_rot("input_boolean.uvlazhnitel_spalnia_rabotaet", 56.5, 34.8, "mdi:air-humidifier", "Увлажнитель воздуха", "fp_cyan", tap_action={"action": "call-service", "service": "script.turn_on", "service_data": {"entity_id": "[[[ return entity?.state === 'on' ? 'script.uvlazhnitel_spalnia_vykliuchit' : 'script.uvlazhnitel_spalnia_vkliuchit'; ]]]"}}),
+    el_rot("switch.lumi_lumi_switch_l1aeu1_2", 61.2, 41.0, "mdi:ceiling-light", "Свет спальня"),
+    el_rot("light.spalnia_podstvetka", 68.5, 34.5, "mdi:led-strip-variant", "Подсветка изголовья", "fp_cyan"),
 
-    # 6. Кладовка
-    el(
-        "vacuum.pylik", "61.2%", "51.5%", "mdi:robot-vacuum", "Робот-пылесос", "fp_base",
+    # 6. Кладовка (теперь СВЕРХУ ПО ЦЕНТРУ)
+    el_rot(
+        "vacuum.pylik", 61.2, 51.5, "mdi:robot-vacuum", "Робот-пылесос", "fp_base",
         tap_action={"action": "more-info"},
         card_mod=vacuum_card_mod,
         state=[{"value": "cleaning", "spin": True, "styles": {"card": [{"background": "rgba(0,229,255,0.34)!important"}, {"border": "1.5px solid #00e5ff!important"}, {"animation": "fpCyanPulse 1.8s ease-in-out infinite"}], "icon": [{"color": "#00e5ff"}]}}],
     ),
-    el("switch.lumi_lumi_switch_l1aeu1", "61.2%", "58.8%", "mdi:ceiling-light", "Свет кладовка"),
-    el("binary_sensor.expertwifi_ebg15_internet", "67.4%", "65.8%", "mdi:router-network-wireless", "Сетевое оборудование (ротанг)", "fp_motion"),
+    el_rot("switch.lumi_lumi_switch_l1aeu1", 61.2, 58.8, "mdi:ceiling-light", "Свет кладовка"),
+    el_rot("binary_sensor.expertwifi_ebg15_internet", 67.4, 65.8, "mdi:router-network-wireless", "Сетевое оборудование (ротанг)", "fp_motion"),
 
-    # 7. Кабинет
-    el("light.lumi_lumi_switch_l2aeu1_osveshchenie_3", "60.5%", "78.5%", "mdi:ceiling-light", "Люстра 1 (Кабинет)"),
-    el("light.lumi_lumi_switch_l2aeu1_osveshchenie_4", "65.5%", "78.5%", "mdi:ceiling-light", "Люстра 2 (Кабинет)"),
-    el("light.lenta", "59.5%", "88.5%", "mdi:led-strip-variant", "Лента (Кабинет)", "fp_cyan"),
-    el("light.nochnik", "67.8%", "83.5%", "mdi:lamp", "Ночник (Кабинет)", "fp_cyan"),
+    # 7. Кабинет (теперь СВЕРХУ СПРАВА)
+    el_rot("light.lumi_lumi_switch_l2aeu1_osveshchenie_3", 60.5, 78.5, "mdi:ceiling-light", "Люстра 1 (Кабинет)"),
+    el_rot("light.lumi_lumi_switch_l2aeu1_osveshchenie_4", 65.5, 78.5, "mdi:ceiling-light", "Люстра 2 (Кабинет)"),
+    el_rot("light.lenta", 59.5, 88.5, "mdi:led-strip-variant", "Лента (Кабинет)", "fp_cyan"),
+    el_rot("light.nochnik", 67.8, 83.5, "mdi:lamp", "Ночник (Кабинет)", "fp_cyan"),
 
-    # Ниша над спальней + боковые панели
+    # Ниша сверху-слева + боковые панели
     top_niche_clock,
     *left_panels,
     *right_panels,
 ]
+
+day_night_card_mod = """{% set m = states('input_select.floorplan_theme_mode') %}
+{% set is_day = (m == 'День') or (m == 'Авто' and is_state('sun.sun', 'above_horizon')) %}
+ha-card {
+  background: center / cover no-repeat url("{{ '/local/new-year-day-scene.svg' if is_day else '/local/new-year-scene.svg' }}") !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  max-height: calc(100vh - 56px) !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: background 1.2s ease !important;
+}
+#root {
+  width: 100% !important;
+  max-width: calc((100vh - 56px) * 1.7778) !important;
+  margin: 0 auto !important;
+  background: transparent !important;
+}
+#root > img {
+  filter: {{ 'drop-shadow(0 10px 26px rgba(10,35,65,0.45))' if is_day else 'brightness(0.66) contrast(1.12) saturate(0.92) drop-shadow(0 12px 32px rgba(0,0,0,0.75))' }} !important;
+  transition: filter 1.2s ease !important;
+}"""
 
 dashboard_config = {
     "button_card_templates": button_card_templates,
@@ -798,14 +844,12 @@ dashboard_config = {
             "path": "plan",
             "type": "panel",
             "theme": "ios-dark-mode-dark-blue",
-            "background": 'center / cover no-repeat fixed url("/local/new-year-scene.svg")',
+            "background": "#0b1e3b",
             "cards": [
                 {
                     "type": "picture-elements",
-                    "image": "/local/floorplan_v3_transparent.png?v=4",
-                    "card_mod": {
-                        "style": 'ha-card{background:center / cover no-repeat url("/local/new-year-scene.svg")!important;border:none!important;box-shadow:none!important;border-radius:0!important;max-height:calc(100vh - 56px)!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;} #root{width:100%!important;max-width:calc((100vh - 56px) * 1.7778)!important;margin:0 auto!important;background:transparent!important;}'
-                    },
+                    "image": "/local/floorplan_v4_day.png?v=4",
+                    "card_mod": {"style": day_night_card_mod},
                     "elements": elements,
                 }
             ],
@@ -824,4 +868,4 @@ try:
     out_yaml.write_text(yaml.safe_dump(dashboard_config, allow_unicode=True, sort_keys=False), encoding="utf-8")
     print(f"Wrote {len(elements)} elements to {out_json} and {out_yaml}")
 except ImportError:
-    print(f"Wrote {len(elements)} elements to {out_json} (install pyyaml to also export YAML)")
+    print(f"Wrote {len(elements)} elements to {out_json}")

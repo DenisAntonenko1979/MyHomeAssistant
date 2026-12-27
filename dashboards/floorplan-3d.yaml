@@ -236,15 +236,25 @@ views:
   path: plan
   type: panel
   theme: ios-dark-mode-dark-blue
-  background: center / cover no-repeat fixed url("/local/new-year-scene.svg")
+  background: '#0b1e3b'
   cards:
   - type: picture-elements
-    image: /local/floorplan_v3_transparent.png?v=4
+    image: /local/floorplan_v4_day.png?v=4
     card_mod:
-      style: 'ha-card{background:center / cover no-repeat url("/local/new-year-scene.svg")!important;border:none!important;box-shadow:none!important;border-radius:0!important;max-height:calc(100vh
-        - 56px)!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;}
-        #root{width:100%!important;max-width:calc((100vh - 56px) * 1.7778)!important;margin:0
-        auto!important;background:transparent!important;}'
+      style: "{% set m = states('input_select.floorplan_theme_mode') %}\n{% set is_day\
+        \ = (m == 'День') or (m == 'Авто' and is_state('sun.sun', 'above_horizon'))\
+        \ %}\nha-card {\n  background: center / cover no-repeat url(\"{{ '/local/new-year-day-scene.svg'\
+        \ if is_day else '/local/new-year-scene.svg' }}\") !important;\n  border:\
+        \ none !important;\n  box-shadow: none !important;\n  border-radius: 0 !important;\n\
+        \  max-height: calc(100vh - 56px) !important;\n  overflow: hidden !important;\n\
+        \  display: flex !important;\n  align-items: center !important;\n  justify-content:\
+        \ center !important;\n  transition: background 1.2s ease !important;\n}\n\
+        #root {\n  width: 100% !important;\n  max-width: calc((100vh - 56px) * 1.7778)\
+        \ !important;\n  margin: 0 auto !important;\n  background: transparent !important;\n\
+        }\n#root > img {\n  filter: {{ 'drop-shadow(0 10px 26px rgba(10,35,65,0.45))'\
+        \ if is_day else 'brightness(0.66) contrast(1.12) saturate(0.92) drop-shadow(0\
+        \ 12px 32px rgba(0,0,0,0.75))' }} !important;\n  transition: filter 1.2s ease\
+        \ !important;\n}"
     elements:
     - type: custom:button-card
       entity: light.ulitsa_umnoe_rele_terassa
@@ -254,55 +264,55 @@ views:
       show_label: true
       tap_action:
         action: none
-      label: '[[[ return entity?.state === ''on'' ? `<svg viewBox="0 0 200 105" style="width:100%;height:auto;display:block;overflow:visible;"><path
-        d="M8,100 L8,8 L192,8 L192,100" fill="none" stroke="rgba(255,213,79,0.75)"
-        stroke-width="1.8"/><circle class="gb" cx="10" cy="8" r="3.6" fill="#ffd54f"
-        style="animation-delay:0.00s"/><circle class="gb" cx="28" cy="8" r="3.6" fill="#ffab00"
-        style="animation-delay:0.27s"/><circle class="gb" cx="46" cy="8" r="3.6" fill="#fff59d"
-        style="animation-delay:0.54s"/><circle class="gb" cx="64" cy="8" r="3.6" fill="#ffd54f"
-        style="animation-delay:0.81s"/><circle class="gb" cx="82" cy="8" r="3.6" fill="#ffab00"
-        style="animation-delay:1.08s"/><circle class="gb" cx="100" cy="8" r="3.6"
-        fill="#fff59d" style="animation-delay:1.35s"/><circle class="gb" cx="118"
-        cy="8" r="3.6" fill="#ffd54f" style="animation-delay:1.62s"/><circle class="gb"
-        cx="136" cy="8" r="3.6" fill="#ffab00" style="animation-delay:1.89s"/><circle
-        class="gb" cx="154" cy="8" r="3.6" fill="#fff59d" style="animation-delay:0.16s"/><circle
-        class="gb" cx="172" cy="8" r="3.6" fill="#ffd54f" style="animation-delay:0.43s"/><circle
-        class="gb" cx="190" cy="8" r="3.6" fill="#ffab00" style="animation-delay:0.70s"/><circle
-        class="gb" cx="8" cy="26" r="3.6" fill="#ffab00" style="animation-delay:0.40s"/><circle
-        class="gb" cx="192" cy="26" r="3.6" fill="#fff59d" style="animation-delay:0.80s"/><circle
-        class="gb" cx="8" cy="48" r="3.6" fill="#ffd54f" style="animation-delay:0.75s"/><circle
-        class="gb" cx="192" cy="48" r="3.6" fill="#ffd54f" style="animation-delay:1.11s"/><circle
-        class="gb" cx="8" cy="70" r="3.6" fill="#fff59d" style="animation-delay:1.10s"/><circle
-        class="gb" cx="192" cy="70" r="3.6" fill="#ffab00" style="animation-delay:1.42s"/><circle
-        class="gb" cx="8" cy="92" r="3.6" fill="#ffab00" style="animation-delay:1.45s"/><circle
-        class="gb" cx="192" cy="92" r="3.6" fill="#fff59d" style="animation-delay:1.73s"/></svg>`
-        : `<svg viewBox="0 0 200 105" style="width:100%;height:auto;display:block;overflow:visible;"><path
-        d="M8,100 L8,8 L192,8 L192,100" fill="none" stroke="rgba(55,65,78,0.85)" stroke-width="1.5"/><circle
-        cx="10" cy="8" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)"
-        stroke-width="0.9"/><circle cx="28" cy="8" r="3.0" fill="rgba(165,180,195,0.45)"
-        stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle cx="46" cy="8" r="3.0"
+      label: '[[[ return entity?.state === ''on'' ? `<svg viewBox="0 0 105 200" style="width:100%;height:auto;display:block;overflow:visible;"><path
+        d="M100,8 L8,8 L8,192 L100,192" fill="none" stroke="rgba(255,213,79,0.75)"
+        stroke-width="1.8"/><circle class="gb" cx="8" cy="10" r="3.6" fill="#ffd54f"
+        style="animation-delay:0.00s"/><circle class="gb" cx="8" cy="28" r="3.6" fill="#ffab00"
+        style="animation-delay:0.27s"/><circle class="gb" cx="8" cy="46" r="3.6" fill="#fff59d"
+        style="animation-delay:0.54s"/><circle class="gb" cx="8" cy="64" r="3.6" fill="#ffd54f"
+        style="animation-delay:0.81s"/><circle class="gb" cx="8" cy="82" r="3.6" fill="#ffab00"
+        style="animation-delay:1.08s"/><circle class="gb" cx="8" cy="100" r="3.6"
+        fill="#fff59d" style="animation-delay:1.35s"/><circle class="gb" cx="8" cy="118"
+        r="3.6" fill="#ffd54f" style="animation-delay:1.62s"/><circle class="gb" cx="8"
+        cy="136" r="3.6" fill="#ffab00" style="animation-delay:1.89s"/><circle class="gb"
+        cx="8" cy="154" r="3.6" fill="#fff59d" style="animation-delay:0.16s"/><circle
+        class="gb" cx="8" cy="172" r="3.6" fill="#ffd54f" style="animation-delay:0.43s"/><circle
+        class="gb" cx="8" cy="190" r="3.6" fill="#ffab00" style="animation-delay:0.70s"/><circle
+        class="gb" cx="26" cy="8" r="3.6" fill="#ffab00" style="animation-delay:0.40s"/><circle
+        class="gb" cx="26" cy="192" r="3.6" fill="#fff59d" style="animation-delay:0.80s"/><circle
+        class="gb" cx="48" cy="8" r="3.6" fill="#ffd54f" style="animation-delay:0.75s"/><circle
+        class="gb" cx="48" cy="192" r="3.6" fill="#ffd54f" style="animation-delay:1.11s"/><circle
+        class="gb" cx="70" cy="8" r="3.6" fill="#fff59d" style="animation-delay:1.10s"/><circle
+        class="gb" cx="70" cy="192" r="3.6" fill="#ffab00" style="animation-delay:1.42s"/><circle
+        class="gb" cx="92" cy="8" r="3.6" fill="#ffab00" style="animation-delay:1.45s"/><circle
+        class="gb" cx="92" cy="192" r="3.6" fill="#fff59d" style="animation-delay:1.73s"/></svg>`
+        : `<svg viewBox="0 0 105 200" style="width:100%;height:auto;display:block;overflow:visible;"><path
+        d="M100,8 L8,8 L8,192 L100,192" fill="none" stroke="rgba(55,65,78,0.85)" stroke-width="1.5"/><circle
+        cx="8" cy="10" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)"
+        stroke-width="0.9"/><circle cx="8" cy="28" r="3.0" fill="rgba(165,180,195,0.45)"
+        stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle cx="8" cy="46" r="3.0"
         fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle
-        cx="64" cy="8" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)"
-        stroke-width="0.9"/><circle cx="82" cy="8" r="3.0" fill="rgba(165,180,195,0.45)"
-        stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle cx="100" cy="8" r="3.0"
+        cx="8" cy="64" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)"
+        stroke-width="0.9"/><circle cx="8" cy="82" r="3.0" fill="rgba(165,180,195,0.45)"
+        stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle cx="8" cy="100" r="3.0"
         fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle
-        cx="118" cy="8" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)"
-        stroke-width="0.9"/><circle cx="136" cy="8" r="3.0" fill="rgba(165,180,195,0.45)"
-        stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle cx="154" cy="8" r="3.0"
+        cx="8" cy="118" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)"
+        stroke-width="0.9"/><circle cx="8" cy="136" r="3.0" fill="rgba(165,180,195,0.45)"
+        stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle cx="8" cy="154" r="3.0"
         fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle
-        cx="172" cy="8" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)"
-        stroke-width="0.9"/><circle cx="190" cy="8" r="3.0" fill="rgba(165,180,195,0.45)"
-        stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle cx="8" cy="26" r="3.0"
+        cx="8" cy="172" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)"
+        stroke-width="0.9"/><circle cx="8" cy="190" r="3.0" fill="rgba(165,180,195,0.45)"
+        stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle cx="26" cy="8" r="3.0"
         fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle
-        cx="192" cy="26" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)"
-        stroke-width="0.9"/><circle cx="8" cy="48" r="3.0" fill="rgba(165,180,195,0.45)"
-        stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle cx="192" cy="48"
+        cx="26" cy="192" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)"
+        stroke-width="0.9"/><circle cx="48" cy="8" r="3.0" fill="rgba(165,180,195,0.45)"
+        stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle cx="48" cy="192"
         r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle
-        cx="8" cy="70" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)"
-        stroke-width="0.9"/><circle cx="192" cy="70" r="3.0" fill="rgba(165,180,195,0.45)"
-        stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle cx="8" cy="92" r="3.0"
+        cx="70" cy="8" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)"
+        stroke-width="0.9"/><circle cx="70" cy="192" r="3.0" fill="rgba(165,180,195,0.45)"
+        stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle cx="92" cy="8" r="3.0"
         fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)" stroke-width="0.9"/><circle
-        cx="192" cy="92" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)"
+        cx="92" cy="192" r="3.0" fill="rgba(165,180,195,0.45)" stroke="rgba(45,55,65,0.85)"
         stroke-width="0.9"/></svg>`; ]]]'
       styles:
         card:
@@ -324,9 +334,9 @@ views:
         - display: block
         - pointer-events: none
       style:
-        left: 46.2%
-        top: 11.2%
-        width: 17.2%
+        left: 27.42%
+        top: 56.97%
+        width: 8.9%
         pointer-events: none
       extra_styles: '@keyframes fpTwinkle{0%,100%{opacity:.35;filter:drop-shadow(0
         0 2px #ffab00);}50%{opacity:1;filter:drop-shadow(0 0 10px #fff176);}} .gb{animation:fpTwinkle
@@ -342,10 +352,10 @@ views:
       label: '[[[ const on = [''on'',''playing'',''paused''].includes(states[''media_player.smart_tv_pro_2'']?.state)
         || states[''remote.smart_tv_pro'']?.state === ''on'' || [''on'',''playing'',''paused''].includes(states[''media_player.smart_tv_pro_3'']?.state)
         || states[''binary_sensor.55c765_screen'']?.state === ''on''; return on ?
-        `<svg viewBox="0 0 120 180" style="width:100%;height:auto;display:block;overflow:visible;"><defs><radialGradient
-        id="tvg" cx="100%" cy="50%" r="85%"><stop offset="0%" stop-color="rgba(0,229,255,0.82)"/><stop
+        `<svg viewBox="0 0 180 120" style="width:100%;height:auto;display:block;overflow:visible;"><defs><radialGradient
+        id="tvg" cx="50%" cy="0%" r="85%"><stop offset="0%" stop-color="rgba(0,229,255,0.82)"/><stop
         offset="45%" stop-color="rgba(64,196,255,0.38)"/><stop offset="100%" stop-color="rgba(0,229,255,0)"/></radialGradient></defs><polygon
-        class="tvs" points="120,28 120,152 0,180 0,0" fill="url(#tvg)"/></svg>` :
+        class="tvs" points="28,0 152,0 180,120 0,120" fill="url(#tvg)"/></svg>` :
         ''''; ]]]'
       styles:
         card:
@@ -367,9 +377,9 @@ views:
         - display: block
         - pointer-events: none
       style:
-        left: 48.2%
-        top: 41.5%
-        width: 8.8%
+        left: 45.02%
+        top: 53.30%
+        width: 11.5%
         pointer-events: none
       extra_styles: '@keyframes fpTv{0%,100%{opacity:.62;filter:hue-rotate(0deg);}33%{opacity:1;filter:hue-rotate(22deg);}66%{opacity:.72;filter:hue-rotate(-18deg);}}
         .tvs{animation:fpTv 2.6s ease-in-out infinite;}'
@@ -388,16 +398,16 @@ views:
         action: none
       label: "[[[\n      const st = entity?.state;\n      const pos = st === 'opening'\
         \ ? 100 : (st === 'closing' ? 0 : (entity?.attributes?.current_position ??\
-        \ (st === 'open' ? 100 : 0)));\n      const w = Math.round(18 + (100 - pos)\
-        \ * 0.80);\n      const col = pos < 20 ? '#00e5ff' : '#ffca28';\n      return\
-        \ `<svg viewBox=\"0 0 100 28\" style=\"width:100%;height:auto;display:block;overflow:visible;\"\
-        >\n        <defs><pattern id=\"pl\" width=\"8\" height=\"28\" patternUnits=\"\
-        userSpaceOnUse\">\n          <rect width=\"4\" height=\"28\" fill=\"rgba(165,195,208,0.95)\"\
-        />\n          <rect x=\"4\" width=\"4\" height=\"28\" fill=\"rgba(115,148,164,0.95)\"\
-        />\n        </pattern></defs>\n        <line x1=\"0\" y1=\"3\" x2=\"100\"\
-        \ y2=\"3\" stroke=\"rgba(255,255,255,0.45)\" stroke-width=\"2\"/>\n      \
-        \  <rect x=\"0\" y=\"5\" width=\"${w}\" height=\"20\" rx=\"3\" fill=\"url(#pl)\"\
-        \ stroke=\"${col}\" stroke-width=\"1.8\" style=\"transition:width 2.8s ease-in-out;\"\
+        \ (st === 'open' ? 100 : 0)));\n      const h = Math.round(18 + (100 - pos)\
+        \ * 0.80);\n      const y0 = 100 - h;\n      const col = pos < 20 ? '#00e5ff'\
+        \ : '#ffca28';\n      return `<svg viewBox=\"0 0 28 100\" style=\"width:100%;height:auto;display:block;overflow:visible;\"\
+        >\n        <defs><pattern id=\"pl\" width=\"28\" height=\"8\" patternUnits=\"\
+        userSpaceOnUse\">\n          <rect width=\"28\" height=\"4\" fill=\"rgba(165,195,208,0.95)\"\
+        />\n          <rect y=\"4\" width=\"28\" height=\"4\" fill=\"rgba(115,148,164,0.95)\"\
+        />\n        </pattern></defs>\n        <line x1=\"3\" y1=\"0\" x2=\"3\" y2=\"\
+        100\" stroke=\"rgba(255,255,255,0.45)\" stroke-width=\"2\"/>\n        <rect\
+        \ x=\"5\" y=\"${y0}\" width=\"20\" height=\"${h}\" rx=\"3\" fill=\"url(#pl)\"\
+        \ stroke=\"${col}\" stroke-width=\"1.8\" style=\"transition:all 2.8s ease-in-out;\"\
         />\n      </svg>`;\n    ]]]"
       styles:
         card:
@@ -419,9 +429,9 @@ views:
         - display: block
         - pointer-events: none
       style:
-        left: 61.0%
-        top: 21.6%
-        width: 7.4%
+        left: 33.46%
+        top: 29.80%
+        width: 2.1%
         pointer-events: none
     - type: custom:button-card
       entity: light.spalnia_podstvetka
@@ -431,31 +441,31 @@ views:
       show_label: true
       tap_action:
         action: none
-      label: '[[[ return entity?.state === ''on'' ? `<svg viewBox="0 0 36 124" style="width:100%;height:auto;display:block;overflow:visible;"><defs><linearGradient
-        id="hbg" x1="100%" y1="0%" x2="0%" y2="0%"><stop offset="0%" stop-color="rgba(0,229,255,0.72)"/><stop
+      label: '[[[ return entity?.state === ''on'' ? `<svg viewBox="0 0 124 36" style="width:100%;height:auto;display:block;overflow:visible;"><defs><linearGradient
+        id="hbg" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="rgba(0,229,255,0.72)"/><stop
         offset="100%" stop-color="rgba(0,229,255,0)"/></linearGradient></defs><rect
-        class="hba" x="0" y="6" width="26" height="112" rx="4" fill="url(#hbg)"/><line
-        x1="24" y1="8" x2="24" y2="116" stroke="rgba(0,229,255,0.85)" stroke-width="2"/><circle
-        class="hb" cx="24" cy="12" r="3.2" fill="#00e5ff" style="animation-delay:0.00s"/><circle
-        class="hb" cx="24" cy="26" r="3.2" fill="#80f4ff" style="animation-delay:0.25s"/><circle
-        class="hb" cx="24" cy="40" r="3.2" fill="#40c4ff" style="animation-delay:0.50s"/><circle
-        class="hb" cx="24" cy="54" r="3.2" fill="#00e5ff" style="animation-delay:0.75s"/><circle
-        class="hb" cx="24" cy="68" r="3.2" fill="#80f4ff" style="animation-delay:1.00s"/><circle
-        class="hb" cx="24" cy="82" r="3.2" fill="#40c4ff" style="animation-delay:1.25s"/><circle
-        class="hb" cx="24" cy="96" r="3.2" fill="#00e5ff" style="animation-delay:1.50s"/><circle
-        class="hb" cx="24" cy="110" r="3.2" fill="#80f4ff" style="animation-delay:1.75s"/></svg>`
-        : `<svg viewBox="0 0 36 124" style="width:100%;height:auto;display:block;overflow:visible;"><line
-        x1="24" y1="8" x2="24" y2="116" stroke="rgba(60,72,85,0.8)" stroke-width="1.6"/><circle
-        cx="24" cy="12" r="2.5" fill="rgba(140,160,175,0.45)" stroke="rgba(45,55,65,0.8)"
-        stroke-width="0.8"/><circle cx="24" cy="26" r="2.5" fill="rgba(140,160,175,0.45)"
-        stroke="rgba(45,55,65,0.8)" stroke-width="0.8"/><circle cx="24" cy="40" r="2.5"
+        class="hba" x="6" y="10" width="112" height="26" rx="4" fill="url(#hbg)"/><line
+        x1="8" y1="12" x2="116" y2="12" stroke="rgba(0,229,255,0.85)" stroke-width="2"/><circle
+        class="hb" cx="12" cy="12" r="3.2" fill="#00e5ff" style="animation-delay:0.00s"/><circle
+        class="hb" cx="26" cy="12" r="3.2" fill="#80f4ff" style="animation-delay:0.25s"/><circle
+        class="hb" cx="40" cy="12" r="3.2" fill="#40c4ff" style="animation-delay:0.50s"/><circle
+        class="hb" cx="54" cy="12" r="3.2" fill="#00e5ff" style="animation-delay:0.75s"/><circle
+        class="hb" cx="68" cy="12" r="3.2" fill="#80f4ff" style="animation-delay:1.00s"/><circle
+        class="hb" cx="82" cy="12" r="3.2" fill="#40c4ff" style="animation-delay:1.25s"/><circle
+        class="hb" cx="96" cy="12" r="3.2" fill="#00e5ff" style="animation-delay:1.50s"/><circle
+        class="hb" cx="110" cy="12" r="3.2" fill="#80f4ff" style="animation-delay:1.75s"/></svg>`
+        : `<svg viewBox="0 0 124 36" style="width:100%;height:auto;display:block;overflow:visible;"><line
+        x1="8" y1="12" x2="116" y2="12" stroke="rgba(60,72,85,0.8)" stroke-width="1.6"/><circle
+        cx="12" cy="12" r="2.5" fill="rgba(140,160,175,0.45)" stroke="rgba(45,55,65,0.8)"
+        stroke-width="0.8"/><circle cx="26" cy="12" r="2.5" fill="rgba(140,160,175,0.45)"
+        stroke="rgba(45,55,65,0.8)" stroke-width="0.8"/><circle cx="40" cy="12" r="2.5"
         fill="rgba(140,160,175,0.45)" stroke="rgba(45,55,65,0.8)" stroke-width="0.8"/><circle
-        cx="24" cy="54" r="2.5" fill="rgba(140,160,175,0.45)" stroke="rgba(45,55,65,0.8)"
-        stroke-width="0.8"/><circle cx="24" cy="68" r="2.5" fill="rgba(140,160,175,0.45)"
-        stroke="rgba(45,55,65,0.8)" stroke-width="0.8"/><circle cx="24" cy="82" r="2.5"
+        cx="54" cy="12" r="2.5" fill="rgba(140,160,175,0.45)" stroke="rgba(45,55,65,0.8)"
+        stroke-width="0.8"/><circle cx="68" cy="12" r="2.5" fill="rgba(140,160,175,0.45)"
+        stroke="rgba(45,55,65,0.8)" stroke-width="0.8"/><circle cx="82" cy="12" r="2.5"
         fill="rgba(140,160,175,0.45)" stroke="rgba(45,55,65,0.8)" stroke-width="0.8"/><circle
-        cx="24" cy="96" r="2.5" fill="rgba(140,160,175,0.45)" stroke="rgba(45,55,65,0.8)"
-        stroke-width="0.8"/><circle cx="24" cy="110" r="2.5" fill="rgba(140,160,175,0.45)"
+        cx="96" cy="12" r="2.5" fill="rgba(140,160,175,0.45)" stroke="rgba(45,55,65,0.8)"
+        stroke-width="0.8"/><circle cx="110" cy="12" r="2.5" fill="rgba(140,160,175,0.45)"
         stroke="rgba(45,55,65,0.8)" stroke-width="0.8"/></svg>`; ]]]'
       styles:
         card:
@@ -477,9 +487,9 @@ views:
         - display: block
         - pointer-events: none
       style:
-        left: 69.8%
-        top: 34.5%
-        width: 3.4%
+        left: 40.96%
+        top: 13.64%
+        width: 11.5%
         pointer-events: none
       extra_styles: '@keyframes hbGlow{0%,100%{opacity:.45;filter:drop-shadow(0 0
         3px #00e5ff);}50%{opacity:1;filter:drop-shadow(0 0 10px #80f4ff);}} .hb{animation:hbGlow
@@ -519,9 +529,9 @@ views:
         - display: block
         - pointer-events: none
       style:
-        left: 44.0%
-        top: 84.0%
-        width: 12.5%
+        left: 69.71%
+        top: 61.01%
+        width: 10.5%
         pointer-events: none
       extra_styles: '@keyframes fwRip{0%{transform:scale(.35);opacity:.95;}100%{transform:scale(1.15);opacity:.08;}}
         .fw1,.fw2{transform-origin:80px 80px;animation:fwRip 2.0s ease-out infinite;}
@@ -534,12 +544,12 @@ views:
       show_label: true
       tap_action:
         action: none
-      label: '[[[ return entity?.state === ''on'' ? `<svg viewBox="0 0 80 65" style="width:100%;height:auto;display:block;overflow:visible;"><rect
-        x="12" y="2" width="56" height="8" rx="2" fill="rgba(20,28,38,0.85)"/><path
-        d="M66,10 A52,52 0 0,1 28,55" fill="rgba(255,82,82,0.22)" stroke="#ff5252"
-        stroke-width="2" stroke-dasharray="4 3"/><line x1="14" y1="6" x2="34" y2="54"
-        stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" style="filter:drop-shadow(2px
-        4px 4px rgba(0,0,0,0.65));"/><line x1="14" y1="6" x2="34" y2="54" stroke="#90caf9"
+      label: '[[[ return entity?.state === ''on'' ? `<svg viewBox="0 0 65 80" style="width:100%;height:auto;display:block;overflow:visible;"><rect
+        x="2" y="12" width="8" height="56" rx="2" fill="rgba(20,28,38,0.85)"/><path
+        d="M10,14 A52,52 0 0,1 55,52" fill="rgba(255,82,82,0.22)" stroke="#ff5252"
+        stroke-width="2" stroke-dasharray="4 3"/><line x1="6" y1="66" x2="54" y2="46"
+        stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" style="filter:drop-shadow(3px
+        2px 4px rgba(0,0,0,0.65));"/><line x1="6" y1="66" x2="54" y2="46" stroke="#90caf9"
         stroke-width="2" stroke-linecap="round"/></svg>` : ''''; ]]]'
       styles:
         card:
@@ -561,9 +571,9 @@ views:
         - display: block
         - pointer-events: none
       style:
-        left: 46.0%
-        top: 24.2%
-        width: 5.2%
+        left: 34.97%
+        top: 57.34%
+        width: 4.2%
         pointer-events: none
     - type: custom:button-card
       entity: binary_sensor.datchik_dveri_vkhod
@@ -573,12 +583,12 @@ views:
       show_label: true
       tap_action:
         action: none
-      label: '[[[ return entity?.state === ''on'' ? `<svg viewBox="0 0 80 65" style="width:100%;height:auto;display:block;overflow:visible;"><rect
-        x="12" y="55" width="56" height="8" rx="2" fill="rgba(20,28,38,0.85)"/><path
-        d="M66,55 A52,52 0 0,0 28,10" fill="rgba(255,82,82,0.24)" stroke="#ff5252"
-        stroke-width="2" stroke-dasharray="4 3"/><line x1="14" y1="59" x2="34" y2="11"
-        stroke="#f5f5f5" stroke-width="6" stroke-linecap="round" style="filter:drop-shadow(2px
-        -3px 4px rgba(0,0,0,0.65));"/><line x1="14" y1="59" x2="34" y2="11" stroke="#b0bec5"
+      label: '[[[ return entity?.state === ''on'' ? `<svg viewBox="0 0 65 80" style="width:100%;height:auto;display:block;overflow:visible;"><rect
+        x="55" y="12" width="8" height="56" rx="2" fill="rgba(20,28,38,0.85)"/><path
+        d="M55,14 A52,52 0 0,0 10,52" fill="rgba(255,82,82,0.24)" stroke="#ff5252"
+        stroke-width="2" stroke-dasharray="4 3"/><line x1="59" y1="66" x2="11" y2="46"
+        stroke="#f5f5f5" stroke-width="6" stroke-linecap="round" style="filter:drop-shadow(-3px
+        2px 4px rgba(0,0,0,0.65));"/><line x1="59" y1="66" x2="11" y2="46" stroke="#b0bec5"
         stroke-width="2" stroke-linecap="round"/></svg>` : ''''; ]]]'
       styles:
         card:
@@ -600,9 +610,9 @@ views:
         - display: block
         - pointer-events: none
       style:
-        left: 33.6%
-        top: 66.0%
-        width: 5.0%
+        left: 59.26%
+        top: 80.11%
+        width: 4.0%
         pointer-events: none
     - type: custom:button-card
       entity: switch.lumi_lumi_switch_l2aeu1_vykliuchatel
@@ -613,7 +623,7 @@ views:
       tap_action:
         action: none
       label: '[[[ return entity?.state === ''on'' ? `<svg viewBox="0 0 100 100" style="width:100%;height:auto;display:block;overflow:visible;"><defs><radialGradient
-        id="g_switch_lumi_lumi_switch_l2aeu1_vykliuchatel" cx="18%" cy="50%" r="58%"><stop
+        id="g_switch_lumi_lumi_switch_l2aeu1_vykliuchatel" cx="50%" cy="82%" r="58%"><stop
         offset="0%" stop-color="rgba(255,205,70,0.72)"/><stop offset="48%" stop-color="rgba(255,175,30,0.32)"/><stop
         offset="100%" stop-color="rgba(255,160,0,0)"/></radialGradient></defs><circle
         class="sh" cx="50" cy="50" r="50" fill="url(#g_switch_lumi_lumi_switch_l2aeu1_vykliuchatel)"/></svg>`
@@ -638,9 +648,9 @@ views:
         - display: block
         - pointer-events: none
       style:
-        left: 41.5%
-        top: 34.5%
-        width: 7.2%
+        left: 40.96%
+        top: 65.60%
+        width: 7.0%
         pointer-events: none
       extra_styles: '@keyframes shBreathe{0%,100%{opacity:.78;}50%{opacity:1;}} .sh{animation:shBreathe
         2.6s ease-in-out infinite;}'
@@ -653,7 +663,7 @@ views:
       tap_action:
         action: none
       label: '[[[ return entity?.state === ''on'' ? `<svg viewBox="0 0 100 100" style="width:100%;height:auto;display:block;overflow:visible;"><defs><radialGradient
-        id="g_switch_lumi_lumi_switch_l2aeu1_vykliuchatel_2" cx="18%" cy="50%" r="58%"><stop
+        id="g_switch_lumi_lumi_switch_l2aeu1_vykliuchatel_2" cx="50%" cy="82%" r="58%"><stop
         offset="0%" stop-color="rgba(255,205,70,0.72)"/><stop offset="48%" stop-color="rgba(255,175,30,0.32)"/><stop
         offset="100%" stop-color="rgba(255,160,0,0)"/></radialGradient></defs><circle
         class="sh" cx="50" cy="50" r="50" fill="url(#g_switch_lumi_lumi_switch_l2aeu1_vykliuchatel_2)"/></svg>`
@@ -678,9 +688,9 @@ views:
         - display: block
         - pointer-events: none
       style:
-        left: 41.5%
-        top: 42.0%
-        width: 7.2%
+        left: 45.32%
+        top: 65.60%
+        width: 7.0%
         pointer-events: none
       extra_styles: '@keyframes shBreathe{0%,100%{opacity:.78;}50%{opacity:1;}} .sh{animation:shBreathe
         2.6s ease-in-out infinite;}'
@@ -693,7 +703,7 @@ views:
       tap_action:
         action: none
       label: '[[[ return entity?.state === ''on'' ? `<svg viewBox="0 0 100 100" style="width:100%;height:auto;display:block;overflow:visible;"><defs><radialGradient
-        id="g_switch_bra_vykliuchatel" cx="82%" cy="50%" r="58%"><stop offset="0%"
+        id="g_switch_bra_vykliuchatel" cx="50%" cy="18%" r="58%"><stop offset="0%"
         stop-color="rgba(255,205,70,0.72)"/><stop offset="48%" stop-color="rgba(255,175,30,0.32)"/><stop
         offset="100%" stop-color="rgba(255,160,0,0)"/></radialGradient></defs><circle
         class="sh" cx="50" cy="50" r="50" fill="url(#g_switch_bra_vykliuchatel)"/></svg>`
@@ -718,9 +728,9 @@ views:
         - display: block
         - pointer-events: none
       style:
-        left: 51.0%
-        top: 73.5%
-        width: 7.2%
+        left: 63.61%
+        top: 48.16%
+        width: 7.0%
         pointer-events: none
       extra_styles: '@keyframes shBreathe{0%,100%{opacity:.78;}50%{opacity:1;}} .sh{animation:shBreathe
         2.6s ease-in-out infinite;}'
@@ -733,7 +743,7 @@ views:
       tap_action:
         action: none
       label: '[[[ return entity?.state === ''on'' ? `<svg viewBox="0 0 100 100" style="width:100%;height:auto;display:block;overflow:visible;"><defs><radialGradient
-        id="g_switch_bra_vykliuchatel_2" cx="82%" cy="50%" r="58%"><stop offset="0%"
+        id="g_switch_bra_vykliuchatel_2" cx="50%" cy="18%" r="58%"><stop offset="0%"
         stop-color="rgba(255,205,70,0.72)"/><stop offset="48%" stop-color="rgba(255,175,30,0.32)"/><stop
         offset="100%" stop-color="rgba(255,160,0,0)"/></radialGradient></defs><circle
         class="sh" cx="50" cy="50" r="50" fill="url(#g_switch_bra_vykliuchatel_2)"/></svg>`
@@ -758,9 +768,9 @@ views:
         - display: block
         - pointer-events: none
       style:
-        left: 51.0%
-        top: 80.5%
-        width: 7.2%
+        left: 67.68%
+        top: 48.16%
+        width: 7.0%
         pointer-events: none
       extra_styles: '@keyframes shBreathe{0%,100%{opacity:.78;}50%{opacity:1;}} .sh{animation:shBreathe
         2.6s ease-in-out infinite;}'
@@ -770,56 +780,56 @@ views:
       icon: mdi:outdoor-lamp
       tooltip: Терраса 1 (Гирлянда)
       style:
-        left: 41%
-        top: 12%
+        left: 27.89%
+        top: 66.52%
     - type: custom:button-card
       template: fp_icon
       entity: light.ulitsa_umnoe_rele_terassa_2
       icon: mdi:outdoor-lamp
       tooltip: Терраса 2
       style:
-        left: 50.5%
-        top: 12%
+        left: 27.89%
+        top: 49.08%
     - type: custom:button-card
       template: fp_motion
       entity: binary_sensor.ulitsa_datchik_prisutstviia_ulitsa_zaniatost
       icon: mdi:motion-sensor
       tooltip: Присутствие терраса
       style:
-        left: 46%
-        top: 14%
+        left: 29.05%
+        top: 57.34%
     - type: custom:button-card
       template: fp_door
       entity: binary_sensor.unknown
       icon: mdi:door-closed
       tooltip: Дверь на террасу
       style:
-        left: 46%
-        top: 21.5%
+        left: 33.41%
+        top: 57.34%
     - type: custom:button-card
       template: fp_motion
       entity: binary_sensor.lumi_lumi_motion_agl02_zaniatost
       icon: mdi:motion-sensor
       tooltip: Движение и освещённость (Ванная)
       style:
-        left: 30.2%
-        top: 30.5%
+        left: 38.63%
+        top: 86.35%
     - type: custom:button-card
       template: fp_fan
       entity: switch.rozetka_ventiliator
       icon: mdi:fan
       tooltip: Вытяжной вентилятор
       style:
-        left: 35.4%
-        top: 30.5%
+        left: 38.63%
+        top: 76.80%
     - type: custom:button-card
       template: fp_pill
       entity: sensor.lumi_lumi_weather_temperatura_2
       icon: mdi:thermometer
       tooltip: Климат (Ванная)
       style:
-        left: 31.8%
-        top: 39.5%
+        left: 43.86%
+        top: 83.41%
       label: '[[[ const t=parseFloat(states[''sensor.lumi_lumi_weather_temperatura_2'']?.state);
         const h=parseFloat(states[''sensor.lumi_lumi_weather_vlazhnost_2'']?.state);
         return `${isNaN(t)?''—'':t.toFixed(1)}° ${isNaN(h)?''—'':Math.round(h)}%`;
@@ -833,56 +843,56 @@ views:
       icon: mdi:vanity-light
       tooltip: Свет над зеркалом
       style:
-        left: 32.5%
-        top: 47.2%
+        left: 48.34%
+        top: 82.13%
     - type: custom:button-card
       template: fp_door
       entity: lock.gostinaia_zamok_vkhodnoi_dveri
       icon: mdi:lock
       tooltip: Замок входной двери
       style:
-        left: 31.5%
-        top: 68%
+        left: 60.42%
+        top: 83.96%
     - type: custom:button-card
       template: fp_door
       entity: binary_sensor.datchik_dveri_vkhod
       icon: mdi:door-closed
       tooltip: Входная дверь
       style:
-        left: 35.4%
-        top: 68%
+        left: 60.42%
+        top: 76.80%
     - type: custom:button-card
       template: fp_icon
       entity: light.kabinet_torsher
       icon: mdi:floor-lamp
       tooltip: Торшер
       style:
-        left: 40.2%
-        top: 26.5%
+        left: 36.31%
+        top: 67.99%
     - type: custom:button-card
       template: fp_icon
       entity: switch.lumi_lumi_switch_l2aeu1_vykliuchatel
       icon: mdi:wall-sconce
       tooltip: Бра 1 (Зал)
       style:
-        left: 39.2%
-        top: 34.5%
+        left: 40.96%
+        top: 69.82%
     - type: custom:button-card
       template: fp_icon
       entity: switch.lumi_lumi_switch_l2aeu1_vykliuchatel_2
       icon: mdi:wall-sconce
       tooltip: Бра 2 (Зал)
       style:
-        left: 39.2%
-        top: 42%
+        left: 45.32%
+        top: 69.82%
     - type: custom:button-card
       template: fp_pill
       entity: climate.ochistitel_vozdukha
       icon: mdi:air-purifier
       tooltip: Очиститель воздуха
       style:
-        left: 42%
-        top: 49.5%
+        left: 49.67%
+        top: 64.68%
       label: '[[[ const pm=states[''sensor.ochistitel_vozdukha_uroven_chastits_pm2_5'']?.state;
         return `PM ${pm??''—''}`; ]]]'
       triggers_update:
@@ -894,16 +904,16 @@ views:
       icon: mdi:television-ambient-light
       tooltip: Govee подсветка ТВ
       style:
-        left: 52.6%
-        top: 35.5%
+        left: 41.54%
+        top: 45.22%
     - type: custom:button-card
       template: fp_base
       entity: media_player.smart_tv_pro_3
       icon: mdi:television
       tooltip: ТВ 55C765
       style:
-        left: 52.6%
-        top: 41.5%
+        left: 45.02%
+        top: 45.22%
       tap_action:
         action: more-info
       triggers_update:
@@ -932,8 +942,8 @@ views:
       icon: mdi:speaker
       tooltip: Яндекс Станция Макс
       style:
-        left: 52.6%
-        top: 47.8%
+        left: 48.68%
+        top: 45.22%
       tap_action:
         action: more-info
       state:
@@ -951,8 +961,8 @@ views:
       icon: mdi:thermometer
       tooltip: Климат (Зал)
       style:
-        left: 51.8%
-        top: 53.5%
+        left: 52.00%
+        top: 46.69%
       label: '[[[ const t=parseFloat(states[''sensor.lumi_lumi_sensor_ht_agl02_temperatura'']?.state);
         const h=parseFloat(states[''sensor.lumi_lumi_sensor_ht_agl02_vlazhnost'']?.state);
         return `${isNaN(t)?''—'':t.toFixed(1)}° ${isNaN(h)?''—'':Math.round(h)}%`;
@@ -966,8 +976,8 @@ views:
       icon: mdi:cctv
       tooltip: Камера Зал
       style:
-        left: 52.8%
-        top: 24%
+        left: 34.86%
+        top: 44.85%
       tap_action:
         action: more-info
     - type: custom:button-card
@@ -976,32 +986,32 @@ views:
       icon: mdi:light-recessed
       tooltip: Рабочая поверхность (Кухня)
       style:
-        left: 46.5%
-        top: 89%
+        left: 72.62%
+        top: 56.42%
     - type: custom:button-card
       template: fp_icon
       entity: switch.aqara_lumi_switch_acn058_vykliuchatel
       icon: mdi:ceiling-light
       tooltip: Свет над столом
       style:
-        left: 47.2%
-        top: 76%
+        left: 65.07%
+        top: 55.14%
     - type: custom:button-card
       template: fp_icon
       entity: switch.aqara_lumi_switch_acn058_vykliuchatel_2
       icon: mdi:lightbulb-on
       tooltip: Свет над мойкой
       style:
-        left: 40.2%
-        top: 80%
+        left: 67.39%
+        top: 67.99%
     - type: custom:button-card
       template: fp_alert
       entity: binary_sensor.datchik_protechki
       icon: mdi:water-check
       tooltip: Датчик протечки
       style:
-        left: 40.2%
-        top: 86.5%
+        left: 71.17%
+        top: 67.99%
       state:
       - value: 'on'
         icon: mdi:water-alert
@@ -1011,40 +1021,40 @@ views:
       icon: mdi:wall-sconce
       tooltip: Бра 1 (Кухня)
       style:
-        left: 53.2%
-        top: 73.5%
+        left: 63.61%
+        top: 44.12%
     - type: custom:button-card
       template: fp_icon
       entity: switch.bra_vykliuchatel_2
       icon: mdi:wall-sconce
       tooltip: Бра 2 (Кухня)
       style:
-        left: 53.2%
-        top: 80.5%
+        left: 67.68%
+        top: 44.12%
     - type: custom:button-card
       template: fp_cyan
       entity: switch.spalnia_rozetka_konditsioner
       icon: mdi:air-conditioner
       tooltip: Кондиционер (розетка)
       style:
-        left: 56.6%
-        top: 23%
+        left: 34.28%
+        top: 37.88%
     - type: custom:button-card
       template: fp_motion
       entity: binary_sensor.aqara_motion_and_light_sensor_p2_zaniatost
       icon: mdi:motion-sensor
       tooltip: Датчик движения P2 (Спальня)
       style:
-        left: 56.6%
-        top: 28.5%
+        left: 37.47%
+        top: 37.88%
     - type: custom:button-card
       template: fp_base
       entity: cover.spalnia_motor_dlia_shtor
       icon: mdi:curtains-closed
       tooltip: Шторы (Спальня)
       style:
-        left: 60.8%
-        top: 26.5%
+        left: 36.31%
+        top: 30.17%
       state:
       - value: open
         icon: mdi:curtains
@@ -1060,8 +1070,8 @@ views:
       icon: mdi:air-humidifier
       tooltip: Увлажнитель воздуха
       style:
-        left: 56.5%
-        top: 34.8%
+        left: 41.13%
+        top: 38.06%
       tap_action:
         action: call-service
         service: script.turn_on
@@ -1074,35 +1084,35 @@ views:
       icon: mdi:ceiling-light
       tooltip: Свет спальня
       style:
-        left: 61.2%
-        top: 41%
+        left: 44.73%
+        top: 29.43%
     - type: custom:button-card
       template: fp_cyan
       entity: light.spalnia_podstvetka
       icon: mdi:led-strip-variant
       tooltip: Подсветка изголовья
       style:
-        left: 68.5%
-        top: 34.5%
+        left: 40.96%
+        top: 16.03%
     - type: custom:button-card
       template: fp_base
       entity: vacuum.pylik
       icon: mdi:robot-vacuum
       tooltip: Робот-пылесос
       style:
-        left: 61.2%
-        top: 51.5%
+        left: 50.83%
+        top: 29.43%
       tap_action:
         action: more-info
       card_mod:
         style: "\n{% set r = states('sensor.pylik_current_room') | lower %}\n{% set\
-          \ pos = {'left': '61.2%', 'top': '51.5%'} %}\n{% if 'гостин' in r or 'зал'\
-          \ in r %}{% set pos = {'left': '46%', 'top': '38%'} %}\n{% elif 'кухн' in\
-          \ r %}{% set pos = {'left': '46%', 'top': '72%'} %}\n{% elif 'спальн' in\
-          \ r %}{% set pos = {'left': '63%', 'top': '33%'} %}\n{% elif 'кабинет' in\
-          \ r %}{% set pos = {'left': '63%', 'top': '80%'} %}\n{% elif 'коридор' in\
-          \ r %}{% set pos = {'left': '57%', 'top': '55%'} %}\n{% endif %}\n:host\
-          \ {\n  left: {{ pos.left }} !important;\n  top: {{ pos.top }} !important;\n\
+          \ pos = {'left': '50.83%', 'top': '29.43%'} %}\n{% if 'гостин' in r or 'зал'\
+          \ in r %}{% set pos = {'left': '42.99%', 'top': '57.34%'} %}\n{% elif 'кухн'\
+          \ in r %}{% set pos = {'left': '62.74%', 'top': '57.34%'} %}\n{% elif 'спальн'\
+          \ in r %}{% set pos = {'left': '40.09%', 'top': '26.13%'} %}\n{% elif 'кабинет'\
+          \ in r %}{% set pos = {'left': '67.39%', 'top': '26.13%'} %}\n{% elif 'коридор'\
+          \ in r %}{% set pos = {'left': '52.87%', 'top': '37.14%'} %}\n{% endif %}\n\
+          :host {\n  left: {{ pos.left }} !important;\n  top: {{ pos.top }} !important;\n\
           \  transition: left 1.5s ease, top 1.5s ease !important;\n}\n"
       state:
       - value: cleaning
@@ -1120,78 +1130,89 @@ views:
       icon: mdi:ceiling-light
       tooltip: Свет кладовка
       style:
-        left: 61.2%
-        top: 58.8%
+        left: 55.07%
+        top: 29.43%
     - type: custom:button-card
       template: fp_motion
       entity: binary_sensor.expertwifi_ebg15_internet
       icon: mdi:router-network-wireless
       tooltip: Сетевое оборудование (ротанг)
       style:
-        left: 67.4%
-        top: 65.8%
+        left: 59.14%
+        top: 18.05%
     - type: custom:button-card
       template: fp_icon
       entity: light.lumi_lumi_switch_l2aeu1_osveshchenie_3
       icon: mdi:ceiling-light
       tooltip: Люстра 1 (Кабинет)
       style:
-        left: 60.5%
-        top: 78.5%
+        left: 66.52%
+        top: 30.72%
     - type: custom:button-card
       template: fp_icon
       entity: light.lumi_lumi_switch_l2aeu1_osveshchenie_4
       icon: mdi:ceiling-light
       tooltip: Люстра 2 (Кабинет)
       style:
-        left: 65.5%
-        top: 78.5%
+        left: 66.52%
+        top: 21.54%
     - type: custom:button-card
       template: fp_cyan
       entity: light.lenta
       icon: mdi:led-strip-variant
       tooltip: Лента (Кабинет)
       style:
-        left: 59.5%
-        top: 88.5%
+        left: 72.33%
+        top: 32.55%
     - type: custom:button-card
       template: fp_cyan
       entity: light.nochnik
       icon: mdi:lamp
       tooltip: Ночник (Кабинет)
       style:
-        left: 67.8%
-        top: 83.5%
+        left: 69.42%
+        top: 17.31%
     - type: custom:button-card
+      entity: input_select.floorplan_theme_mode
       show_icon: false
       show_name: false
       show_state: false
       show_label: true
       triggers_update: all
       tap_action:
+        action: call-service
+        service: input_select.select_next
+        service_data:
+          entity_id: input_select.floorplan_theme_mode
+        haptic: light
+      hold_action:
         action: navigate
         navigation_path: /my-home/main
-      label: '[[[ const now=new Date(); const hhmm=now.toLocaleTimeString(''ru-RU'',{hour:''2-digit'',minute:''2-digit''});
-        const d=now.toLocaleDateString(''ru-RU'',{weekday:''short'',day:''numeric'',month:''short''});
-        const home=states[''input_boolean.kto_to_doma'']?.state===''on''; const wm={sunny:''☀️'',''clear-night'':''🌙'',cloudy:''☁️'',partlycloudy:''⛅'',rainy:''🌧️'',pouring:''🌧️'',snowy:''❄️'',fog:''🌫️'',windy:''💨''};
-        const w=wm[states[''weather.yandex_weather'']?.state]||''☁️''; return `<div
-        style="display:flex;flex-direction:column;align-items:center;gap:2px;"><div
-        style="font-size:24px;font-weight:800;color:#eafcff;line-height:1.05;">${hhmm}</div><div
-        style="font-size:11px;color:#9ed4e0;text-transform:capitalize;">${w} ${d}
-        · <span style="color:${home?''#69f0ae'':''#ffab40''}">${home?''Дома'':''Нет
-        дома''}</span></div></div>`; ]]]'
+      label: "[[[\n      const now=new Date();\n      const hhmm=now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});\n\
+        \      const d=now.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'});\n\
+        \      const home=states['input_boolean.kto_to_doma']?.state==='on';\n   \
+        \   const mode=states['input_select.floorplan_theme_mode']?.state||'Авто';\n\
+        \      const isDay=mode==='День'||(mode==='Авто'&&states['sun.sun']?.state==='above_horizon');\n\
+        \      const mIcon=mode==='Авто'?(isDay?'\U0001F317 Авто·День':'\U0001F317\
+        \ Авто·Ночь'):(mode==='День'?'☀️ День':'\U0001F319 Ночь');\n      return `<div\
+        \ style=\"display:flex;flex-direction:column;align-items:center;gap:2px;\"\
+        >\n        <div style=\"font-size:21px;font-weight:800;color:#eafcff;line-height:1.05;\"\
+        >${hhmm}</div>\n        <div style=\"font-size:10px;color:#9ed4e0;text-transform:capitalize;\"\
+        >${d} · <span style=\"color:${home?'#69f0ae':'#ffab40'}\">${home?'Дома':'Нет'}</span></div>\n\
+        \        <div style=\"font-size:9.5px;font-weight:700;color:#ffd54f;margin-top:1px;\"\
+        >${mIcon}</div>\n      </div>`;\n    ]]]"
       styles:
         card:
-        - background: rgba(10,20,34,0.80)!important
-        - border: 1px solid rgba(0,229,255,0.28)!important
+        - background: rgba(10,20,34,0.82)!important
+        - border: 1px solid rgba(0,229,255,0.32)!important
         - border-radius: 14px!important
-        - padding: 8px 10px
+        - padding: 6px 8px
         label:
         - width: 100%
       style:
-        left: 63.8%
-        top: 10.5%
-        width: 16.5%
+        left: 69.8%
+        top: 84.5%
+        width: 13.0%
     - type: custom:button-card
       show_icon: false
       show_name: false
@@ -1365,7 +1386,7 @@ views:
         - background: rgba(10,20,34,0.82)!important
         - border: 1px solid rgba(0,229,255,0.28)!important
         - border-radius: 14px!important
-        - padding: 9px 10px 8px
+        - padding: 8px 9px 7px
         - box-shadow: 0 4px 16px rgba(0,0,0,0.45)
         - cursor: default
         - width: 100%
@@ -1373,7 +1394,7 @@ views:
         - grid-template-areas: '"l" "body"'
         - grid-template-columns: 1fr
         - grid-template-rows: auto auto
-        - row-gap: 7px
+        - row-gap: 6px
         label:
         - width: 100%
         - justify-self: stretch
@@ -1382,9 +1403,9 @@ views:
           body:
           - width: 100%
       style:
-        left: 13.2%
+        left: 11.5%
         top: 16.5%
-        width: 24.2%
+        width: 21.2%
     - type: custom:button-card
       show_icon: false
       show_name: false
@@ -1510,7 +1531,7 @@ views:
                 - color: '[[[ return states[''input_select.floorplan_camera'']?.state
                     === ''Домофон'' ? ''#00e5ff'' : ''#7dd8e8''; ]]]'
                 name:
-                - font-size: 9.5px
+                - font-size: 9px
                 - font-weight: '600'
                 - color: '[[[ return states[''input_select.floorplan_camera'']?.state
                     === ''Домофон'' ? ''#ffffff'' : ''#dff6ff''; ]]]'
@@ -1550,7 +1571,7 @@ views:
                 - color: '[[[ return states[''input_select.floorplan_camera'']?.state
                     === ''Ворота 1'' ? ''#00e5ff'' : ''#7dd8e8''; ]]]'
                 name:
-                - font-size: 9.5px
+                - font-size: 9px
                 - font-weight: '600'
                 - color: '[[[ return states[''input_select.floorplan_camera'']?.state
                     === ''Ворота 1'' ? ''#ffffff'' : ''#dff6ff''; ]]]'
@@ -1590,7 +1611,7 @@ views:
                 - color: '[[[ return states[''input_select.floorplan_camera'']?.state
                     === ''Ворота 2'' ? ''#00e5ff'' : ''#7dd8e8''; ]]]'
                 name:
-                - font-size: 9.5px
+                - font-size: 9px
                 - font-weight: '600'
                 - color: '[[[ return states[''input_select.floorplan_camera'']?.state
                     === ''Ворота 2'' ? ''#ffffff'' : ''#dff6ff''; ]]]'
@@ -1630,7 +1651,7 @@ views:
                 - color: '[[[ return states[''input_select.floorplan_camera'']?.state
                     === ''Вход'' ? ''#00e5ff'' : ''#7dd8e8''; ]]]'
                 name:
-                - font-size: 9.5px
+                - font-size: 9px
                 - font-weight: '600'
                 - color: '[[[ return states[''input_select.floorplan_camera'']?.state
                     === ''Вход'' ? ''#ffffff'' : ''#dff6ff''; ]]]'
@@ -1640,7 +1661,7 @@ views:
         - background: rgba(10,20,34,0.82)!important
         - border: 1px solid rgba(0,229,255,0.28)!important
         - border-radius: 14px!important
-        - padding: 7px
+        - padding: 6px
         - box-shadow: 0 4px 16px rgba(0,0,0,0.45)
         - cursor: default
         - width: 100%
@@ -1655,9 +1676,9 @@ views:
           btns:
           - width: 100%
       style:
-        left: 13.2%
+        left: 11.5%
         top: 50.5%
-        width: 24.2%
+        width: 21.2%
     - type: custom:button-card
       show_icon: false
       show_name: false
@@ -1839,7 +1860,7 @@ views:
         - background: rgba(10,20,34,0.82)!important
         - border: 1px solid rgba(0,229,255,0.28)!important
         - border-radius: 14px!important
-        - padding: 9px 10px 8px
+        - padding: 8px 9px 7px
         - box-shadow: 0 4px 16px rgba(0,0,0,0.45)
         - cursor: default
         - width: 100%
@@ -1847,7 +1868,7 @@ views:
         - grid-template-areas: '"l" "body"'
         - grid-template-columns: 1fr
         - grid-template-rows: auto auto
-        - row-gap: 7px
+        - row-gap: 6px
         label:
         - width: 100%
         - justify-self: stretch
@@ -1856,9 +1877,9 @@ views:
           body:
           - width: 100%
       style:
-        left: 13.2%
+        left: 11.5%
         top: 83.5%
-        width: 24.2%
+        width: 21.2%
     - type: custom:button-card
       show_icon: false
       show_name: false
@@ -2039,7 +2060,7 @@ views:
         - background: rgba(10,20,34,0.82)!important
         - border: 1px solid rgba(0,229,255,0.28)!important
         - border-radius: 14px!important
-        - padding: 9px 10px 8px
+        - padding: 8px 9px 7px
         - box-shadow: 0 4px 16px rgba(0,0,0,0.45)
         - cursor: default
         - width: 100%
@@ -2047,7 +2068,7 @@ views:
         - grid-template-areas: '"l" "extra" "body"'
         - grid-template-columns: 1fr
         - grid-template-rows: auto auto auto
-        - row-gap: 7px
+        - row-gap: 6px
         label:
         - width: 100%
         - justify-self: stretch
@@ -2058,9 +2079,9 @@ views:
           extra:
           - width: 100%
       style:
-        left: 86.8%
+        left: 88.5%
         top: 19.5%
-        width: 24.2%
+        width: 21.2%
     - type: custom:button-card
       show_icon: false
       show_name: false
@@ -2231,7 +2252,7 @@ views:
         - background: rgba(10,20,34,0.82)!important
         - border: 1px solid rgba(0,229,255,0.28)!important
         - border-radius: 14px!important
-        - padding: 9px 10px 8px
+        - padding: 8px 9px 7px
         - box-shadow: 0 4px 16px rgba(0,0,0,0.45)
         - cursor: default
         - width: 100%
@@ -2239,7 +2260,7 @@ views:
         - grid-template-areas: '"l" "body"'
         - grid-template-columns: 1fr
         - grid-template-rows: auto auto
-        - row-gap: 7px
+        - row-gap: 6px
         label:
         - width: 100%
         - justify-self: stretch
@@ -2248,9 +2269,9 @@ views:
           body:
           - width: 100%
       style:
-        left: 86.8%
+        left: 88.5%
         top: 54.5%
-        width: 24.2%
+        width: 21.2%
     - type: custom:button-card
       show_icon: false
       show_name: false
@@ -2370,7 +2391,7 @@ views:
         - background: rgba(10,20,34,0.82)!important
         - border: 1px solid rgba(0,229,255,0.28)!important
         - border-radius: 14px!important
-        - padding: 9px 10px 8px
+        - padding: 8px 9px 7px
         - box-shadow: 0 4px 16px rgba(0,0,0,0.45)
         - cursor: default
         - width: 100%
@@ -2378,7 +2399,7 @@ views:
         - grid-template-areas: '"l" "body"'
         - grid-template-columns: 1fr
         - grid-template-rows: auto auto
-        - row-gap: 7px
+        - row-gap: 6px
         label:
         - width: 100%
         - justify-self: stretch
@@ -2387,6 +2408,6 @@ views:
           body:
           - width: 100%
       style:
-        left: 86.8%
+        left: 88.5%
         top: 84.5%
-        width: 24.2%
+        width: 21.2%
