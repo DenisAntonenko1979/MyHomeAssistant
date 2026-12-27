@@ -261,7 +261,7 @@ def sconce_halo_rot(entity, v3_left, v3_top, v4_wall="bottom"):
     )
 
 
-def s_tile(entity, icon, name, tap_action=None, alert=False, door=False, on_color="#ffca28", compact=False, show_toggle_label=False):
+def s_tile(entity, icon, name, tap_action=None, alert=False, door=False, on_color="#ffca28", compact=False, show_toggle_label=False, active_spin=False):
     if door:
         card_bg = f"[[[ return states['{entity}']?.state === 'on' ? '#d32f2f' : '#1b8a3e'; ]]]"
         card_bd = f"[[[ return states['{entity}']?.state === 'on' ? '1.5px solid #ff8a80' : '1px solid #69f0ae'; ]]]"
@@ -278,6 +278,8 @@ def s_tile(entity, icon, name, tap_action=None, alert=False, door=False, on_colo
         else:
             bg, bd, ic = "rgba(255,170,0,0.24)", "1px solid #ffc400", "#ffca28"
         states = [{"value": "on", "styles": {"card": [{"background": bg}, {"border": bd}], "icon": [{"color": ic}]}}]
+        if active_spin:
+            states.append({"value": "active", "spin": True, "styles": {"card": [{"background": "rgba(0,184,212,0.34)"}, {"border": "1.5px solid #00e5ff"}], "icon": [{"color": "#80f4ff"}]}})
 
     d = {
         "type": "custom:button-card",
@@ -315,7 +317,7 @@ def s_tile(entity, icon, name, tap_action=None, alert=False, door=False, on_colo
     return d
 
 
-def s_panel(label_js, cards, left, top, width="21.2%", columns=2, extra_html=None):
+def s_panel(label_js, cards, left, top, width="21.2%", columns=2, extra_html=None, pulse_entity=None):
     areas = '"l" "extra" "body"' if extra_html else '"l" "body"'
     rows = "auto auto auto" if extra_html else "auto auto"
     cf = {"body": {"card": {"type": "grid", "columns": columns, "square": False, "cards": cards}}}
@@ -323,6 +325,17 @@ def s_panel(label_js, cards, left, top, width="21.2%", columns=2, extra_html=Non
     if extra_html:
         cf["extra"] = extra_html
         cfs["extra"] = [{"width": "100%"}]
+    card_styles = [
+        {"background": "rgba(10,20,34,0.82)!important"},
+        {"border": f"[[[ return states['{pulse_entity}']?.state === 'on' ? '1.5px solid #00e676!important' : '1px solid rgba(0,229,255,0.28)!important'; ]]]" if pulse_entity else "1px solid rgba(0,229,255,0.28)!important"},
+        {"border-radius": "14px!important"},
+        {"padding": "8px 9px 7px"},
+        {"box-shadow": "0 4px 16px rgba(0,0,0,0.45)"},
+        {"cursor": "default"},
+        {"width": "100%"},
+    ]
+    if pulse_entity:
+        card_styles.append({"animation": f"[[[ return states['{pulse_entity}']?.state === 'on' ? 'fpGatePulse 1.6s ease-in-out infinite' : 'none'; ]]]"})
     return {
         "type": "custom:button-card",
         "show_icon": False,
@@ -332,17 +345,10 @@ def s_panel(label_js, cards, left, top, width="21.2%", columns=2, extra_html=Non
         "label": label_js,
         "triggers_update": "all",
         "tap_action": {"action": "none"},
+        "extra_styles": "@keyframes fpShimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}} @keyframes fpGatePulse{0%,100%{box-shadow:0 0 10px rgba(0,230,118,0.45);}50%{box-shadow:0 0 26px rgba(0,230,118,0.95);}}",
         "custom_fields": cf,
         "styles": {
-            "card": [
-                {"background": "rgba(10,20,34,0.82)!important"},
-                {"border": "1px solid rgba(0,229,255,0.28)!important"},
-                {"border-radius": "14px!important"},
-                {"padding": "8px 9px 7px"},
-                {"box-shadow": "0 4px 16px rgba(0,0,0,0.45)"},
-                {"cursor": "default"},
-                {"width": "100%"},
-            ],
+            "card": card_styles,
             "grid": [{"grid-template-areas": areas}, {"grid-template-columns": "1fr"}, {"grid-template-rows": rows}, {"row-gap": "6px"}],
             "label": [{"width": "100%"}, {"justify-self": "stretch"}, {"text-align": "left"}],
             "custom_fields": cfs,
@@ -492,6 +498,116 @@ edx, edy = rot90(33.6, 66.0)
 entry_door_overlay = svg_overlay(
     "binary_sensor.datchik_dveri_vkhod", edx, edy, "4.0%",
     f"[[[ return entity?.state === 'on' ? `{entry_door_open_svg}` : ''; ]]]",
+)
+
+# 7. Поток прохладного воздуха от кондиционера в спальне (идёт вправо-вверх к кровати)
+ac_svg = (
+    '<svg viewBox="0 0 110 80" style="width:100%;height:auto;display:block;overflow:visible;">'
+    '<path class="ac1" d="M6,64 Q36,48 56,52 T102,26" fill="none" stroke="#64f4ff" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="14 10"/>'
+    '<path class="ac2" d="M12,74 Q42,58 64,62 T106,40" fill="none" stroke="#80f4ff" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="12 10"/>'
+    '<path class="ac3" d="M4,52 Q30,36 52,40 T94,14" fill="none" stroke="#40c4ff" stroke-width="2.0" stroke-linecap="round" stroke-dasharray="10 10"/>'
+    '</svg>'
+)
+acx, acy = rot90(59.6, 25.5)
+ac_airflow_overlay = svg_overlay(
+    "switch.spalnia_rozetka_konditsioner", acx, acy, "7.8%",
+    f"[[[ return entity?.state === 'on' ? `{ac_svg}` : ''; ]]]",
+    extra_styles="@keyframes fpAc{0%{stroke-dashoffset:48;opacity:.25;}50%{opacity:.92;}100%{stroke-dashoffset:0;opacity:.25;}} .ac1{animation:fpAc 1.7s linear infinite;} .ac2{animation:fpAc 1.9s .4s linear infinite;} .ac3{animation:fpAc 2.1s .8s linear infinite;}",
+)
+
+# 8. Пар от увлажнителя в спальне
+mist_svg = (
+    '<svg viewBox="0 0 80 90" style="width:100%;height:auto;display:block;overflow:visible;">'
+    '<defs><radialGradient id="mg"><stop offset="0%" stop-color="rgba(225,248,255,0.85)"/><stop offset="100%" stop-color="rgba(225,248,255,0)"/></radialGradient></defs>'
+    '<circle class="ms1" cx="32" cy="72" r="14" fill="url(#mg)"/>'
+    '<circle class="ms2" cx="48" cy="76" r="12" fill="url(#mg)"/>'
+    '<circle class="ms3" cx="40" cy="70" r="16" fill="url(#mg)"/>'
+    '</svg>'
+)
+mx, my = rot90(58.5, 34.8)
+humidifier_mist_overlay = svg_overlay(
+    "input_boolean.uvlazhnitel_spalnia_rabotaet", mx, my, "5.2%",
+    f"[[[ return entity?.state === 'on' ? `{mist_svg}` : ''; ]]]",
+    extra_styles="@keyframes fpMist{0%{transform:translateY(0) scale(.6);opacity:0;}25%{opacity:.85;}100%{transform:translateY(-48px) scale(1.45);opacity:0;}} .ms1{animation:fpMist 2.6s ease-out infinite;} .ms2{animation:fpMist 2.9s .9s ease-out infinite;} .ms3{animation:fpMist 3.2s 1.7s ease-out infinite;}",
+)
+
+# 9. Звуковые волны от Яндекс Станции Макс (при playing)
+station_svg = (
+    '<svg viewBox="0 0 120 120" style="width:100%;height:auto;display:block;overflow:visible;">'
+    '<circle class="sw1" cx="60" cy="60" r="52" fill="none" stroke="#ce93d8" stroke-width="2.6"/>'
+    '<circle class="sw2" cx="60" cy="60" r="52" fill="none" stroke="#00e5ff" stroke-width="2.2"/>'
+    '<circle class="sw3" cx="60" cy="60" r="52" fill="none" stroke="#ea80fc" stroke-width="2.0"/>'
+    '</svg>'
+)
+stx, sty = rot90(52.6, 47.8)
+station_waves_overlay = svg_overlay(
+    "media_player.yandex_station_xb000000000000027121000295b158f4", stx, sty, "8.2%",
+    f"[[[ return entity?.state === 'playing' ? `{station_svg}` : ''; ]]]",
+    extra_styles="@keyframes fpWave{0%{transform:scale(.25);opacity:.95;}100%{transform:scale(1.1);opacity:0;}} .sw1,.sw2,.sw3{transform-origin:60px 60px;animation:fpWave 2.1s ease-out infinite;} .sw2{animation-delay:.7s;} .sw3{animation-delay:1.4s;}",
+)
+
+# 10. Поток чистого воздуха от очистителя в зале (цвет по PM2.5)
+px, py = rot90(42.0, 49.5)
+purifier_aura_overlay = svg_overlay(
+    "climate.ochistitel_vozdukha", px, py, "7.8%",
+    """[[[
+      const st = entity?.state;
+      if (!st || st === 'off' || st === 'unavailable' || st === 'unknown') return '';
+      const pm = parseFloat(states['sensor.ochistitel_vozdukha_uroven_chastits_pm2_5']?.state);
+      const col = isNaN(pm) || pm < 25 ? '#00e5ff' : (pm < 50 ? '#ffca28' : '#ff5252');
+      return `<svg viewBox="0 0 120 120" style="width:100%;height:auto;display:block;overflow:visible;">
+        <circle class="pa1" cx="60" cy="60" r="50" fill="none" stroke="${col}" stroke-width="2.2" stroke-dasharray="10 8"/>
+        <circle class="pa2" cx="60" cy="60" r="50" fill="none" stroke="${col}" stroke-width="1.8"/>
+      </svg>`;
+    ]]]""",
+    extra_styles="@keyframes fpPur{0%{transform:scale(.3);opacity:.85;}100%{transform:scale(1.08);opacity:0;}} .pa1,.pa2{transform-origin:60px 60px;animation:fpPur 2.8s ease-out infinite;} .pa2{animation-delay:1.4s;}",
+    triggers=["climate.ochistitel_vozdukha", "sensor.ochistitel_vozdukha_uroven_chastits_pm2_5"],
+)
+
+# 11. Радарная волна присутствия/движения
+def motion_radar_rot(entity, v3_left, v3_top):
+    lx, ty = rot90(v3_left, v3_top)
+    radar_svg = (
+        '<svg viewBox="0 0 100 100" style="width:100%;height:auto;display:block;overflow:visible;">'
+        '<circle class="mr1" cx="50" cy="50" r="44" fill="none" stroke="#00e676" stroke-width="2.2"/>'
+        '<circle class="mr2" cx="50" cy="50" r="44" fill="none" stroke="#69f0ae" stroke-width="1.6"/>'
+        '</svg>'
+    )
+    return svg_overlay(
+        entity, lx, ty, "6.5%",
+        f"[[[ return entity?.state === 'on' ? `{radar_svg}` : ''; ]]]",
+        extra_styles="@keyframes fpRad{0%{transform:scale(.25);opacity:.9;}100%{transform:scale(1.1);opacity:0;}} .mr1,.mr2{transform-origin:50px 50px;animation:fpRad 2.2s ease-out infinite;} .mr2{animation-delay:1.1s;}",
+    )
+
+# 12. Живые осадки по реальной погоде (дождь / ливень / сильный снег / гроза поверх фона)
+_rain_lines = "".join(
+    f'<line class="rn{(i%3)+1}" x1="{(i*59)%1344}" y1="-30" x2="{((i*59)%1344)-16}" y2="10" stroke="rgba(160,220,255,0.58)" stroke-width="1.8" stroke-linecap="round" style="animation-delay:{(i*0.17)%1.4:.2f}s"/>'
+    for i in range(24)
+)
+_snow_dots = "".join(
+    f'<circle class="sn{(i%2)+1}" cx="{(i*77)%1344}" cy="-20" r="{3.2+(i%3)*1.1:.1f}" fill="rgba(255,255,255,0.85)" style="animation-delay:{(i*0.55)%6:.2f}s"/>'
+    for i in range(18)
+)
+weather_precip_overlay = svg_overlay(
+    "weather.yandex_weather", "50%", "50%", "100%",
+    f"""[[[
+      const s = entity?.state;
+      if (['rainy','pouring','lightning-rainy'].includes(s)) {{
+        const fl = s === 'lightning-rainy' ? '<rect class="lfl" width="1344" height="756" fill="rgba(220,240,255,0.45)"/>' : '';
+        return `<svg viewBox="0 0 1344 756" style="width:100%;height:auto;display:block;overflow:hidden;">${{fl}}{_rain_lines}</svg>`;
+      }}
+      if (['snowy','snowy-rainy'].includes(s)) {{
+        return `<svg viewBox="0 0 1344 756" style="width:100%;height:auto;display:block;overflow:hidden;">{_snow_dots}</svg>`;
+      }}
+      return '';
+    ]]]""",
+    extra_styles=(
+        "@keyframes fpRain{0%{transform:translate(0,0);opacity:0;}15%{opacity:.85;}85%{opacity:.7;}100%{transform:translate(-110px,790px);opacity:0;}}"
+        "@keyframes fpSnowH{0%{transform:translate(0,0);opacity:0;}12%{opacity:.9;}88%{opacity:.8;}100%{transform:translate(45px,780px);opacity:0;}}"
+        "@keyframes fpFlash{0%,92%,100%{opacity:0;}94%{opacity:.65;}96%{opacity:0;}98%{opacity:.4;}}"
+        ".rn1{animation:fpRain 1.05s linear infinite;} .rn2{animation:fpRain 1.25s linear infinite;} .rn3{animation:fpRain 0.9s linear infinite;}"
+        ".sn1{animation:fpSnowH 5.5s linear infinite;} .sn2{animation:fpSnowH 7.2s linear infinite;} .lfl{animation:fpFlash 7s ease-in-out infinite;}"
+    ),
 )
 
 
@@ -724,10 +840,10 @@ right_panels = [
             s_tile("light.lampa", "mdi:lightbulb-on", "Лампа"),
             s_tile("light.girlianda", "mdi:string-lights", "Гирлянда"),
             s_tile("binary_sensor.datchik_dveri_pristroika", "mdi:door-closed", "Дверь", tap_action={"action": "more-info"}, door=True),
-            s_tile("sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_machine_state", "mdi:tumble-dryer", "Сушилка", tap_action={"action": "navigate", "navigation_path": "/dashboard-lights"}),
+            s_tile("sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_machine_state", "mdi:tumble-dryer", "Сушилка", tap_action={"action": "navigate", "navigation_path": "/dashboard-lights"}, active_spin=True),
         ],
         left="88.5%", top="34.5%",
-        extra_html="[[[ const ms=states['sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_machine_state']?.state; const pct=Number(states['sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_progress_percent']?.state||0); const rem=states['sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_completion_time']?.state; const a=ms==='active'; const txt=a?`Сушка ${pct}% · ${rem??'?'} мин`:(ms==='pause'?'Пауза':'Сушилка выкл'); const w=a?Math.max(4,Math.min(100,pct)):0; return `<div style=\"width:100%;\"><div style=\"font-size:11px;font-weight:600;color:${a?'#00e5ff':'#8aa5b0'};margin-bottom:4px;\">🌀 ${txt}</div><div style=\"height:5px;width:100%;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden;\"><div style=\"height:100%;width:${w}%;background:linear-gradient(90deg,#00b8d4,#00e5ff);border-radius:99px;\"></div></div></div>`; ]]]",
+        extra_html="[[[ const ms=states['sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_machine_state']?.state; const pct=Number(states['sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_progress_percent']?.state||0); const rem=states['sensor.pristroika_samsung_dryer_da_wm_tp2_20_common_completion_time']?.state; const a=ms==='active'; const txt=a?`Сушка ${pct}% · ${rem??'?'} мин`:(ms==='pause'?'Пауза':'Сушилка выкл'); const w=a?Math.max(4,Math.min(100,pct)):0; const anim=a?'background:linear-gradient(90deg,#00b8d4,#00e5ff,#b2ff59,#00e5ff,#00b8d4);background-size:200% 100%;animation:fpShimmer 2.2s linear infinite;':'background:linear-gradient(90deg,#00b8d4,#00e5ff);'; return `<div style=\"width:100%;\"><div style=\"font-size:11px;font-weight:600;color:${a?'#00e5ff':'#8aa5b0'};margin-bottom:4px;\">🌀 ${txt}</div><div style=\"height:5px;width:100%;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden;\"><div style=\"height:100%;width:${w}%;${anim}border-radius:99px;\"></div></div></div>`; ]]]",
     ),
     s_panel(
         "[[[ const t=parseFloat(states['sensor.datchik_temperatury_boilernaia_temperatura']?.state); const h=parseFloat(states['sensor.datchik_temperatury_boilernaia_vlazhnost']?.state); const g=states['binary_sensor.boilernaia_datchik_gaza']?.state==='on'; return `<div style=\"display:flex;flex-direction:column;gap:2px;\"><div style=\"display:flex;justify-content:space-between;align-items:center;gap:8px;\"><span style=\"font-size:11px;font-weight:700;letter-spacing:.7px;color:#80e5ff;text-transform:uppercase;\">Бойлерная</span><span style=\"font-size:12px;font-weight:700;color:#fff;white-space:nowrap;\">${isNaN(t)?'—':t.toFixed(1)+'°C'} · ${isNaN(h)?'—':Math.round(h)+'%'}</span></div><div style=\"font-size:11px;font-weight:600;color:${g?'#ff5252':'#69f0ae'};\">${g?'🚨 ТРЕВОГА ГАЗА!':'✓ Газ в норме'}</div></div>`; ]]]",
@@ -746,6 +862,7 @@ right_panels = [
             s_tile("switch.gate_ai_okhrana_dvora_net_doma", "mdi:shield-home", "Охрана", tap_action={"action": "toggle", "haptic": "light"}, on_color="#00e5ff", show_toggle_label=True),
         ],
         left="88.5%", top="81.5%",
+        pulse_entity="binary_sensor.datchik_dveri_kalitka_otkrytie",
     ),
 ]
 
@@ -817,6 +934,8 @@ vacuum_card_mod = {
 }
 
 elements = [
+    # Живые осадки по реальной погоде (поверх фона, под иконками)
+    weather_precip_overlay,
     # Анимированные SVG-слои (под иконками!)
     terrace_garland_overlay,
     tv_glow_overlay,
@@ -825,6 +944,13 @@ elements = [
     kitchen_flood_overlay,
     terrace_door_overlay,
     entry_door_overlay,
+    ac_airflow_overlay,
+    humidifier_mist_overlay,
+    station_waves_overlay,
+    purifier_aura_overlay,
+    motion_radar_rot("binary_sensor.lumi_lumi_motion_agl02_zaniatost", 30.2, 30.5),
+    motion_radar_rot("binary_sensor.aqara_motion_and_light_sensor_p2_zaniatost", 56.6, 28.5),
+    motion_radar_rot("binary_sensor.ulitsa_datchik_prisutstviia_ulitsa_zaniatost", 46.0, 14.0),
     sconce_halo_rot("switch.lumi_lumi_switch_l2aeu1_vykliuchatel", 41.5, 34.5, "bottom"),
     sconce_halo_rot("switch.lumi_lumi_switch_l2aeu1_vykliuchatel_2", 41.5, 42.0, "bottom"),
     sconce_halo_rot("switch.bra_vykliuchatel", 51.0, 73.5, "top"),
