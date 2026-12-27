@@ -910,7 +910,7 @@ elements = [
 day_night_card_mod = """{% set m = states('input_select.floorplan_theme_mode') %}
 {% set is_day = (m == 'День') or (m == 'Авто' and is_state('sun.sun', 'above_horizon')) %}
 ha-card {
-  background: center / cover no-repeat url("{{ '/local/new-year-day-scene.svg' if is_day else '/local/new-year-scene.svg' }}") !important;
+  background: center / cover no-repeat url("{{ '/local/new-year-day-scene.svg?v=2' if is_day else '/local/new-year-scene.svg' }}") !important;
   border: none !important;
   box-shadow: none !important;
   border-radius: 0 !important;

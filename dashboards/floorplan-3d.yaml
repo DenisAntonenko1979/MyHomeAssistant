@@ -243,7 +243,7 @@ views:
     card_mod:
       style: "{% set m = states('input_select.floorplan_theme_mode') %}\n{% set is_day\
         \ = (m == 'День') or (m == 'Авто' and is_state('sun.sun', 'above_horizon'))\
-        \ %}\nha-card {\n  background: center / cover no-repeat url(\"{{ '/local/new-year-day-scene.svg'\
+        \ %}\nha-card {\n  background: center / cover no-repeat url(\"{{ '/local/new-year-day-scene.svg?v=2'\
         \ if is_day else '/local/new-year-scene.svg' }}\") !important;\n  border:\
         \ none !important;\n  box-shadow: none !important;\n  border-radius: 0 !important;\n\
         \  max-height: calc(100vh - 56px) !important;\n  overflow: hidden !important;\n\

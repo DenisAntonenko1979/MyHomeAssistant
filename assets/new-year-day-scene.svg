@@ -73,8 +73,8 @@
     @keyframes cloudDrift2 { 0%,100% { transform: translateX(45px); } 50% { transform: translateX(-45px); } }
     @keyframes snowA { 0% { transform: translate(0,-30px); opacity:0; } 12% { opacity:.85; } 88% { opacity:.75; } 100% { transform: translate(35px,1120px); opacity:0; } }
     @keyframes snowB { 0% { transform: translate(0,-30px); opacity:0; } 12% { opacity:.80; } 88% { opacity:.70; } 100% { transform: translate(-35px,1120px); opacity:0; } }
-    @keyframes sf { 0%{transform:translate(-440px,130px)} 25%{transform:translate(230px,85px)} 50%{transform:translate(900px,120px)} 75%{transform:translate(1570px,85px)} 100%{transform:translate(2240px,115px)} }
-    @keyframes sb { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-11px) rotate(2.2deg)} }
+    @keyframes sf { 0%{transform:translate(-440px,82px)} 25%{transform:translate(230px,64px)} 50%{transform:translate(900px,78px)} 75%{transform:translate(1570px,66px)} 100%{transform:translate(2240px,80px)} }
+    @keyframes sb { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-8px) rotate(2deg)} }
     @keyframes gf { 0%,100%{transform:rotate(-28deg)} 50%{transform:rotate(24deg)} }
     @keyframes gb { 0%,100%{transform:rotate(26deg)} 50%{transform:rotate(-26deg)} }
     @keyframes aw { 0%,100%{transform:rotate(-12deg)} 50%{transform:rotate(15deg)} }
