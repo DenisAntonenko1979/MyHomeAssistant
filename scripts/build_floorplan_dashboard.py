@@ -1086,6 +1086,121 @@ ha-card {
   transition: filter 1.2s ease !important;
 }"""
 
+vacuum_view = {
+    "title": "Пылесос",
+    "path": "vacuum",
+    "icon": "mdi:robot-vacuum",
+    "type": "sections",
+    "max_columns": 2,
+    "theme": "ios-dark-mode-dark-blue",
+    "sections": [
+        {
+            "type": "grid",
+            "column_span": 1,
+            "cards": [
+                {
+                    "type": "custom:xiaomi-vacuum-map-card",
+                    "entity": "vacuum.pylik_2",
+                    "vacuum_platform": "Tasshack/dreame-vacuum",
+                    "map_source": {"camera": "camera.pylik_map"},
+                    "calibration_source": {"camera": True},
+                    "language": "ru",
+                    "title": "Карта Пылика (Dreame)",
+                    "map_modes": [
+                        {
+                            "template": "vacuum_clean_segment",
+                            "predefined_selections": [
+                                {"id": 1, "label": {"text": "Шкаф", "x": 775, "y": 325, "offset_y": 35}, "icon": {"name": "mdi:hanger", "x": 775, "y": 325}},
+                                {"id": 2, "label": {"text": "Ванная", "x": -7125, "y": -325, "offset_y": 35}, "icon": {"name": "mdi:toilet", "x": -7125, "y": -325}},
+                                {"id": 3, "label": {"text": "Спальня", "x": -4025, "y": 475, "offset_y": 35}, "icon": {"name": "mdi:bed-king-outline", "x": -4025, "y": 475}},
+                                {"id": 4, "label": {"text": "Кабинет", "x": 375, "y": -3825, "offset_y": 35}, "icon": {"name": "mdi:desk", "x": 375, "y": -3825}},
+                            ],
+                        },
+                        {"template": "vacuum_clean_zone"},
+                        {"template": "vacuum_clean_spot"},
+                        {"template": "vacuum_goto"},
+                    ],
+                },
+            ],
+        },
+        {
+            "type": "grid",
+            "column_span": 1,
+            "cards": [
+                {
+                    "type": "horizontal-stack",
+                    "cards": [
+                        {
+                            "type": "button",
+                            "name": "Обновить карту",
+                            "icon": "mdi:map-clock-outline",
+                            "icon_height": "28px",
+                            "tap_action": {"action": "call-service", "service": "dreame_vacuum.vacuum_request_map", "target": {"entity_id": "vacuum.pylik_2"}},
+                        },
+                        {
+                            "type": "button",
+                            "name": "Бэкап карты",
+                            "icon": "mdi:content-save-outline",
+                            "icon_height": "28px",
+                            "tap_action": {"action": "call-service", "service": "dreame_vacuum.vacuum_backup_map", "target": {"entity_id": "vacuum.pylik_2"}},
+                        },
+                        {
+                            "type": "button",
+                            "name": "Сохранить вр. карту",
+                            "icon": "mdi:map-check-outline",
+                            "icon_height": "28px",
+                            "tap_action": {"action": "call-service", "service": "dreame_vacuum.vacuum_save_temporary_map", "target": {"entity_id": "vacuum.pylik_2"}},
+                        },
+                    ],
+                },
+                {
+                    "type": "entities",
+                    "title": "Карта и названия комнат",
+                    "show_header_toggle": False,
+                    "entities": [
+                        {"entity": "select.pylik_map_rotation", "name": "Поворот карты"},
+                        {"entity": "select.pylik_room_1_name", "name": "Комната 1"},
+                        {"entity": "select.pylik_room_2_name", "name": "Комната 2"},
+                        {"entity": "select.pylik_room_3_name", "name": "Комната 3"},
+                        {"entity": "select.pylik_room_4_name", "name": "Комната 4"},
+                    ],
+                },
+                {
+                    "type": "entities",
+                    "title": "Режимы уборки",
+                    "show_header_toggle": False,
+                    "entities": [
+                        {"entity": "select.pylik_suction_level", "name": "Сила всасывания"},
+                        {"entity": "select.pylik_carpet_cleaning", "name": "Уборка ковров"},
+                        {"entity": "select.pylik_mop_wash_level", "name": "Стирка швабры"},
+                        {"entity": "select.pylik_auto_empty_mode", "name": "Автовыгрузка пыли"},
+                        {"entity": "select.pylik_drying_time", "name": "Время сушки"},
+                        {"entity": "switch.pylik_hot_washing", "name": "Горячая стирка"},
+                    ],
+                },
+                {
+                    "type": "entities",
+                    "title": "Состояние и расходники",
+                    "show_header_toggle": False,
+                    "entities": [
+                        {"entity": "sensor.pylik_current_room", "name": "Текущая комната"},
+                        {"entity": "sensor.pylik_status", "name": "Статус"},
+                        {"entity": "sensor.pylik_battery_level", "name": "Заряд"},
+                        {"entity": "sensor.pylik_cleaned_area", "name": "Убранная площадь"},
+                        {"entity": "sensor.pylik_cleaning_time", "name": "Время уборки"},
+                        {"entity": "sensor.pylik_main_brush_left", "name": "Главная щётка"},
+                        {"entity": "sensor.pylik_filter_left", "name": "Фильтр"},
+                        {"entity": "sensor.pylik_sensor_dirty_left", "name": "Датчики"},
+                        {"entity": "sensor.pylik_side_brush_left", "name": "Боковая щётка"},
+                        {"entity": "sensor.pylik_mop_pad_left", "name": "Швабры"},
+                        {"entity": "sensor.pylik_detergent_left", "name": "Моющее средство"},
+                    ],
+                },
+            ],
+        },
+    ],
+}
+
 dashboard_config = {
     "button_card_templates": button_card_templates,
     "kiosk_mode": {
@@ -1095,7 +1210,7 @@ dashboard_config = {
             "hide_sidebar": True,
         }
     },
-    "title": "3D План",
+    "title": "My Home",
     "views": [
         {
             "title": "3D План",
@@ -1111,7 +1226,8 @@ dashboard_config = {
                     "elements": elements,
                 }
             ],
-        }
+        },
+        vacuum_view,
     ],
 }
 
