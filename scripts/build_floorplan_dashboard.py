@@ -908,37 +908,30 @@ top_niche_clock = {
     "style": {"left": "69.8%", "top": "84.5%", "width": "13.0%"},
 }
 
-# Пылесос: авто-перемещение по комнатам (координаты уже повёрнуты на 90° CCW!)
+# Пылесос: реальное X/Y отслеживание по координатам camera.pylik_map (в миллиметрах -> % на 3D-плане v4)
 vac_base = rot90(61.2, 51.5)
-vac_van = rot90(32.5, 42.0)
-vac_zal = rot90(46.0, 38.0)
-vac_kuh = rot90(46.0, 72.0)
-vac_spa = rot90(63.0, 33.0)
-vac_kab = rot90(63.0, 80.0)
-vac_kor = rot90(57.0, 55.0)
 vacuum_card_mod = {
     "style": f"""
 {{% set st = states('vacuum.pylik_2') %}}
-{{% set r = states('sensor.pylik_current_room') | lower %}}
-{{% set pos = {{'left': '{vac_base[0]}', 'top': '{vac_base[1]}'}} %}}
-{{% if st not in ['docked', 'unavailable', 'unknown'] %}}
-  {{% if 'ванн' in r or 'туалет' in r or 'bath' in r %}}{{% set pos = {{'left': '{vac_van[0]}', 'top': '{vac_van[1]}'}} %}}
-  {{% elif 'гостин' in r or 'зал' in r or 'living' in r %}}{{% set pos = {{'left': '{vac_zal[0]}', 'top': '{vac_zal[1]}'}} %}}
-  {{% elif 'кухн' in r or 'kitchen' in r %}}{{% set pos = {{'left': '{vac_kuh[0]}', 'top': '{vac_kuh[1]}'}} %}}
-  {{% elif 'спальн' in r or 'bedroom' in r %}}{{% set pos = {{'left': '{vac_spa[0]}', 'top': '{vac_spa[1]}'}} %}}
-  {{% elif 'кабинет' in r or 'study' in r or 'office' in r %}}{{% set pos = {{'left': '{vac_kab[0]}', 'top': '{vac_kab[1]}'}} %}}
-  {{% elif 'коридор' in r or 'прихож' in r or 'hall' in r %}}{{% set pos = {{'left': '{vac_kor[0]}', 'top': '{vac_kor[1]}'}} %}}
-  {{% endif %}}
+{{% set vp = state_attr('camera.pylik_map', 'vacuum_position') %}}
+{{% if st not in ['docked', 'unavailable', 'unknown'] and vp is mapping and vp.x is defined and vp.y is defined %}}
+  {{% set lx = [32.0, [74.0, (52.0 - 0.0038 * (vp.y | float))] | min] | max %}}
+  {{% set ty = [14.0, [88.0, (28.6 - 0.00746 * (vp.x | float))] | min] | max %}}
+  {{% set left_str = (lx | round(2)) ~ '%' %}}
+  {{% set top_str = (ty | round(2)) ~ '%' %}}
+{{% else %}}
+  {{% set left_str = '{vac_base[0]}' %}}
+  {{% set top_str = '{vac_base[1]}' %}}
 {{% endif %}}
 :host {{
-  left: {{{{ pos.left }}}} !important;
-  top: {{{{ pos.top }}}} !important;
-  transition: left 1.5s ease, top 1.5s ease !important;
+  left: {{{{ left_str }}}} !important;
+  top: {{{{ top_str }}}} !important;
+  transition: left 1.2s linear, top 1.2s linear !important;
 }}
 """
 }
 
-# Лидар-волны вокруг пылесоса во время уборки (следуют за ним по комнатам!)
+# Лидар-волны вокруг пылесоса во время уборки (следуют за ним в реальном времени по X/Y!)
 vac_lidar_svg = (
     '<svg viewBox="0 0 110 110" style="width:100%;height:auto;display:block;overflow:visible;">'
     '<circle class="vl1" cx="55" cy="55" r="46" fill="rgba(0,229,255,0.12)" stroke="#00e5ff" stroke-width="2.4" stroke-dasharray="14 8"/>'
@@ -949,7 +942,7 @@ vacuum_lidar_overlay = svg_overlay(
     "vacuum.pylik_2", vac_base[0], vac_base[1], "7.5%",
     f"[[[ return ['cleaning','returning'].includes(entity?.state) ? `{vac_lidar_svg}` : ''; ]]]",
     extra_styles="@keyframes fpVL{0%{transform:scale(.3) rotate(0deg);opacity:.95;}100%{transform:scale(1.12) rotate(120deg);opacity:0;}} .vl1,.vl2{transform-origin:55px 55px;animation:fpVL 2.0s ease-out infinite;} .vl2{animation-delay:1.0s;}",
-    triggers=["vacuum.pylik_2", "sensor.pylik_current_room"],
+    triggers=["vacuum.pylik_2", "camera.pylik_map"],
 )
 vacuum_lidar_overlay["card_mod"] = vacuum_card_mod
 
@@ -1036,7 +1029,7 @@ elements = [
     el_rot(
         "vacuum.pylik_2", 61.2, 51.5, "mdi:robot-vacuum", "Робот-пылесос (Пылик)", "fp_base",
         tap_action={"action": "more-info"},
-        triggers_update=["vacuum.pylik_2", "sensor.pylik_current_room"],
+        triggers_update=["vacuum.pylik_2", "camera.pylik_map"],
         card_mod=vacuum_card_mod,
         state=[
             {"value": "cleaning", "spin": True, "styles": {"card": [{"background": "rgba(0,229,255,0.38)!important"}, {"border": "1.5px solid #00e5ff!important"}, {"animation": "fpCyanPulse 1.8s ease-in-out infinite"}], "icon": [{"color": "#00e5ff"}]}},

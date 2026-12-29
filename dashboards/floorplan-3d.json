@@ -1339,10 +1339,10 @@
               "extra_styles": "@keyframes fpVL{0%{transform:scale(.3) rotate(0deg);opacity:.95;}100%{transform:scale(1.12) rotate(120deg);opacity:0;}} .vl1,.vl2{transform-origin:55px 55px;animation:fpVL 2.0s ease-out infinite;} .vl2{animation-delay:1.0s;}",
               "triggers_update": [
                 "vacuum.pylik_2",
-                "sensor.pylik_current_room"
+                "camera.pylik_map"
               ],
               "card_mod": {
-                "style": "\n{% set st = states('vacuum.pylik_2') %}\n{% set r = states('sensor.pylik_current_room') | lower %}\n{% set pos = {'left': '50.83%', 'top': '29.43%'} %}\n{% if st not in ['docked', 'unavailable', 'unknown'] %}\n  {% if 'ванн' in r or 'туалет' in r or 'bath' in r %}{% set pos = {'left': '45.32%', 'top': '82.13%'} %}\n  {% elif 'гостин' in r or 'зал' in r or 'living' in r %}{% set pos = {'left': '42.99%', 'top': '57.34%'} %}\n  {% elif 'кухн' in r or 'kitchen' in r %}{% set pos = {'left': '62.74%', 'top': '57.34%'} %}\n  {% elif 'спальн' in r or 'bedroom' in r %}{% set pos = {'left': '40.09%', 'top': '26.13%'} %}\n  {% elif 'кабинет' in r or 'study' in r or 'office' in r %}{% set pos = {'left': '67.39%', 'top': '26.13%'} %}\n  {% elif 'коридор' in r or 'прихож' in r or 'hall' in r %}{% set pos = {'left': '52.87%', 'top': '37.14%'} %}\n  {% endif %}\n{% endif %}\n:host {\n  left: {{ pos.left }} !important;\n  top: {{ pos.top }} !important;\n  transition: left 1.5s ease, top 1.5s ease !important;\n}\n"
+                "style": "\n{% set st = states('vacuum.pylik_2') %}\n{% set vp = state_attr('camera.pylik_map', 'vacuum_position') %}\n{% if st not in ['docked', 'unavailable', 'unknown'] and vp is mapping and vp.x is defined and vp.y is defined %}\n  {% set lx = [32.0, [74.0, (52.0 - 0.0038 * (vp.y | float))] | min] | max %}\n  {% set ty = [14.0, [88.0, (28.6 - 0.00746 * (vp.x | float))] | min] | max %}\n  {% set left_str = (lx | round(2)) ~ '%' %}\n  {% set top_str = (ty | round(2)) ~ '%' %}\n{% else %}\n  {% set left_str = '50.83%' %}\n  {% set top_str = '29.43%' %}\n{% endif %}\n:host {\n  left: {{ left_str }} !important;\n  top: {{ top_str }} !important;\n  transition: left 1.2s linear, top 1.2s linear !important;\n}\n"
               }
             },
             {
@@ -2309,10 +2309,10 @@
               },
               "triggers_update": [
                 "vacuum.pylik_2",
-                "sensor.pylik_current_room"
+                "camera.pylik_map"
               ],
               "card_mod": {
-                "style": "\n{% set st = states('vacuum.pylik_2') %}\n{% set r = states('sensor.pylik_current_room') | lower %}\n{% set pos = {'left': '50.83%', 'top': '29.43%'} %}\n{% if st not in ['docked', 'unavailable', 'unknown'] %}\n  {% if 'ванн' in r or 'туалет' in r or 'bath' in r %}{% set pos = {'left': '45.32%', 'top': '82.13%'} %}\n  {% elif 'гостин' in r or 'зал' in r or 'living' in r %}{% set pos = {'left': '42.99%', 'top': '57.34%'} %}\n  {% elif 'кухн' in r or 'kitchen' in r %}{% set pos = {'left': '62.74%', 'top': '57.34%'} %}\n  {% elif 'спальн' in r or 'bedroom' in r %}{% set pos = {'left': '40.09%', 'top': '26.13%'} %}\n  {% elif 'кабинет' in r or 'study' in r or 'office' in r %}{% set pos = {'left': '67.39%', 'top': '26.13%'} %}\n  {% elif 'коридор' in r or 'прихож' in r or 'hall' in r %}{% set pos = {'left': '52.87%', 'top': '37.14%'} %}\n  {% endif %}\n{% endif %}\n:host {\n  left: {{ pos.left }} !important;\n  top: {{ pos.top }} !important;\n  transition: left 1.5s ease, top 1.5s ease !important;\n}\n"
+                "style": "\n{% set st = states('vacuum.pylik_2') %}\n{% set vp = state_attr('camera.pylik_map', 'vacuum_position') %}\n{% if st not in ['docked', 'unavailable', 'unknown'] and vp is mapping and vp.x is defined and vp.y is defined %}\n  {% set lx = [32.0, [74.0, (52.0 - 0.0038 * (vp.y | float))] | min] | max %}\n  {% set ty = [14.0, [88.0, (28.6 - 0.00746 * (vp.x | float))] | min] | max %}\n  {% set left_str = (lx | round(2)) ~ '%' %}\n  {% set top_str = (ty | round(2)) ~ '%' %}\n{% else %}\n  {% set left_str = '50.83%' %}\n  {% set top_str = '29.43%' %}\n{% endif %}\n:host {\n  left: {{ left_str }} !important;\n  top: {{ top_str }} !important;\n  transition: left 1.2s linear, top 1.2s linear !important;\n}\n"
               },
               "state": [
                 {
