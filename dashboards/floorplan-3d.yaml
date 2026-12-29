@@ -912,6 +912,65 @@ views:
       - climate.ochistitel_vozdukha
       - sensor.ochistitel_vozdukha_uroven_chastits_pm2_5
     - type: custom:button-card
+      entity: vacuum.pylik_2
+      show_icon: false
+      show_name: false
+      show_state: false
+      show_label: true
+      tap_action:
+        action: none
+      label: '[[[ return [''cleaning'',''returning''].includes(entity?.state) ? `<svg
+        viewBox="0 0 110 110" style="width:100%;height:auto;display:block;overflow:visible;"><circle
+        class="vl1" cx="55" cy="55" r="46" fill="rgba(0,229,255,0.12)" stroke="#00e5ff"
+        stroke-width="2.4" stroke-dasharray="14 8"/><circle class="vl2" cx="55" cy="55"
+        r="46" fill="none" stroke="#80f4ff" stroke-width="1.8"/></svg>` : ''''; ]]]'
+      styles:
+        card:
+        - width: 100%
+        - background: transparent!important
+        - backdrop-filter: none!important
+        - -webkit-backdrop-filter: none!important
+        - border: none!important
+        - box-shadow: none!important
+        - padding: '0'
+        - pointer-events: none
+        - overflow: visible
+        grid:
+        - grid-template-areas: '"l"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: 1fr
+        label:
+        - width: 100%
+        - display: block
+        - pointer-events: none
+      style:
+        left: 50.83%
+        top: 29.43%
+        width: 7.5%
+        pointer-events: none
+      extra_styles: '@keyframes fpVL{0%{transform:scale(.3) rotate(0deg);opacity:.95;}100%{transform:scale(1.12)
+        rotate(120deg);opacity:0;}} .vl1,.vl2{transform-origin:55px 55px;animation:fpVL
+        2.0s ease-out infinite;} .vl2{animation-delay:1.0s;}'
+      triggers_update:
+      - vacuum.pylik_2
+      - sensor.pylik_current_room
+      card_mod: &id001
+        style: "\n{% set st = states('vacuum.pylik_2') %}\n{% set r = states('sensor.pylik_current_room')\
+          \ | lower %}\n{% set pos = {'left': '50.83%', 'top': '29.43%'} %}\n{% if\
+          \ st not in ['docked', 'unavailable', 'unknown'] %}\n  {% if 'ванн' in r\
+          \ or 'туалет' in r or 'bath' in r %}{% set pos = {'left': '45.32%', 'top':\
+          \ '82.13%'} %}\n  {% elif 'гостин' in r or 'зал' in r or 'living' in r %}{%\
+          \ set pos = {'left': '42.99%', 'top': '57.34%'} %}\n  {% elif 'кухн' in\
+          \ r or 'kitchen' in r %}{% set pos = {'left': '62.74%', 'top': '57.34%'}\
+          \ %}\n  {% elif 'спальн' in r or 'bedroom' in r %}{% set pos = {'left':\
+          \ '40.09%', 'top': '26.13%'} %}\n  {% elif 'кабинет' in r or 'study' in\
+          \ r or 'office' in r %}{% set pos = {'left': '67.39%', 'top': '26.13%'}\
+          \ %}\n  {% elif 'коридор' in r or 'прихож' in r or 'hall' in r %}{% set\
+          \ pos = {'left': '52.87%', 'top': '37.14%'} %}\n  {% endif %}\n{% endif\
+          \ %}\n:host {\n  left: {{ pos.left }} !important;\n  top: {{ pos.top }}\
+          \ !important;\n  transition: left 1.5s ease, top 1.5s ease !important;\n\
+          }\n"
+    - type: custom:button-card
       entity: binary_sensor.lumi_lumi_motion_agl02_zaniatost
       show_icon: false
       show_name: false
@@ -1510,34 +1569,59 @@ views:
         top: 16.03%
     - type: custom:button-card
       template: fp_base
-      entity: vacuum.pylik
+      entity: vacuum.pylik_2
       icon: mdi:robot-vacuum
-      tooltip: Робот-пылесос
+      tooltip: Робот-пылесос (Пылик)
       style:
         left: 50.83%
         top: 29.43%
       tap_action:
         action: more-info
-      card_mod:
-        style: "\n{% set r = states('sensor.pylik_current_room') | lower %}\n{% set\
-          \ pos = {'left': '50.83%', 'top': '29.43%'} %}\n{% if 'гостин' in r or 'зал'\
-          \ in r %}{% set pos = {'left': '42.99%', 'top': '57.34%'} %}\n{% elif 'кухн'\
-          \ in r %}{% set pos = {'left': '62.74%', 'top': '57.34%'} %}\n{% elif 'спальн'\
-          \ in r %}{% set pos = {'left': '40.09%', 'top': '26.13%'} %}\n{% elif 'кабинет'\
-          \ in r %}{% set pos = {'left': '67.39%', 'top': '26.13%'} %}\n{% elif 'коридор'\
-          \ in r %}{% set pos = {'left': '52.87%', 'top': '37.14%'} %}\n{% endif %}\n\
-          :host {\n  left: {{ pos.left }} !important;\n  top: {{ pos.top }} !important;\n\
-          \  transition: left 1.5s ease, top 1.5s ease !important;\n}\n"
+      triggers_update:
+      - vacuum.pylik_2
+      - sensor.pylik_current_room
+      card_mod: *id001
       state:
       - value: cleaning
         spin: true
         styles:
           card:
-          - background: rgba(0,229,255,0.34)!important
+          - background: rgba(0,229,255,0.38)!important
           - border: '1.5px solid #00e5ff!important'
           - animation: fpCyanPulse 1.8s ease-in-out infinite
           icon:
           - color: '#00e5ff'
+      - value: returning
+        spin: true
+        styles:
+          card:
+          - background: rgba(255,170,0,0.34)!important
+          - border: '1.5px solid #ffc400!important'
+          - animation: fpAmberPulse 1.8s ease-in-out infinite
+          icon:
+          - color: '#ffca28'
+      - value: paused
+        styles:
+          card:
+          - background: rgba(255,170,0,0.26)!important
+          - border: '1.5px solid #ffc400!important'
+          icon:
+          - color: '#ffca28'
+      - value: error
+        styles:
+          card:
+          - background: rgba(255,82,82,0.40)!important
+          - border: '1.5px solid #ff5252!important'
+          - animation: fpAlertPulse 1.4s ease-in-out infinite
+          icon:
+          - color: '#ff5252'
+      - value: docked
+        styles:
+          card:
+          - background: rgba(10,20,34,0.82)!important
+          - border: 1.5px solid rgba(105,240,174,0.65)!important
+          icon:
+          - color: '#69f0ae'
     - type: custom:button-card
       template: fp_icon
       entity: switch.lumi_lumi_switch_l1aeu1

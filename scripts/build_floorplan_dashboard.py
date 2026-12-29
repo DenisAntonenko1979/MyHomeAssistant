@@ -910,6 +910,7 @@ top_niche_clock = {
 
 # Пылесос: авто-перемещение по комнатам (координаты уже повёрнуты на 90° CCW!)
 vac_base = rot90(61.2, 51.5)
+vac_van = rot90(32.5, 42.0)
 vac_zal = rot90(46.0, 38.0)
 vac_kuh = rot90(46.0, 72.0)
 vac_spa = rot90(63.0, 33.0)
@@ -917,13 +918,17 @@ vac_kab = rot90(63.0, 80.0)
 vac_kor = rot90(57.0, 55.0)
 vacuum_card_mod = {
     "style": f"""
+{{% set st = states('vacuum.pylik_2') %}}
 {{% set r = states('sensor.pylik_current_room') | lower %}}
 {{% set pos = {{'left': '{vac_base[0]}', 'top': '{vac_base[1]}'}} %}}
-{{% if 'гостин' in r or 'зал' in r %}}{{% set pos = {{'left': '{vac_zal[0]}', 'top': '{vac_zal[1]}'}} %}}
-{{% elif 'кухн' in r %}}{{% set pos = {{'left': '{vac_kuh[0]}', 'top': '{vac_kuh[1]}'}} %}}
-{{% elif 'спальн' in r %}}{{% set pos = {{'left': '{vac_spa[0]}', 'top': '{vac_spa[1]}'}} %}}
-{{% elif 'кабинет' in r %}}{{% set pos = {{'left': '{vac_kab[0]}', 'top': '{vac_kab[1]}'}} %}}
-{{% elif 'коридор' in r %}}{{% set pos = {{'left': '{vac_kor[0]}', 'top': '{vac_kor[1]}'}} %}}
+{{% if st not in ['docked', 'unavailable', 'unknown'] %}}
+  {{% if 'ванн' in r or 'туалет' in r or 'bath' in r %}}{{% set pos = {{'left': '{vac_van[0]}', 'top': '{vac_van[1]}'}} %}}
+  {{% elif 'гостин' in r or 'зал' in r or 'living' in r %}}{{% set pos = {{'left': '{vac_zal[0]}', 'top': '{vac_zal[1]}'}} %}}
+  {{% elif 'кухн' in r or 'kitchen' in r %}}{{% set pos = {{'left': '{vac_kuh[0]}', 'top': '{vac_kuh[1]}'}} %}}
+  {{% elif 'спальн' in r or 'bedroom' in r %}}{{% set pos = {{'left': '{vac_spa[0]}', 'top': '{vac_spa[1]}'}} %}}
+  {{% elif 'кабинет' in r or 'study' in r or 'office' in r %}}{{% set pos = {{'left': '{vac_kab[0]}', 'top': '{vac_kab[1]}'}} %}}
+  {{% elif 'коридор' in r or 'прихож' in r or 'hall' in r %}}{{% set pos = {{'left': '{vac_kor[0]}', 'top': '{vac_kor[1]}'}} %}}
+  {{% endif %}}
 {{% endif %}}
 :host {{
   left: {{{{ pos.left }}}} !important;
@@ -932,6 +937,21 @@ vacuum_card_mod = {
 }}
 """
 }
+
+# Лидар-волны вокруг пылесоса во время уборки (следуют за ним по комнатам!)
+vac_lidar_svg = (
+    '<svg viewBox="0 0 110 110" style="width:100%;height:auto;display:block;overflow:visible;">'
+    '<circle class="vl1" cx="55" cy="55" r="46" fill="rgba(0,229,255,0.12)" stroke="#00e5ff" stroke-width="2.4" stroke-dasharray="14 8"/>'
+    '<circle class="vl2" cx="55" cy="55" r="46" fill="none" stroke="#80f4ff" stroke-width="1.8"/>'
+    '</svg>'
+)
+vacuum_lidar_overlay = svg_overlay(
+    "vacuum.pylik_2", vac_base[0], vac_base[1], "7.5%",
+    f"[[[ return ['cleaning','returning'].includes(entity?.state) ? `{vac_lidar_svg}` : ''; ]]]",
+    extra_styles="@keyframes fpVL{0%{transform:scale(.3) rotate(0deg);opacity:.95;}100%{transform:scale(1.12) rotate(120deg);opacity:0;}} .vl1,.vl2{transform-origin:55px 55px;animation:fpVL 2.0s ease-out infinite;} .vl2{animation-delay:1.0s;}",
+    triggers=["vacuum.pylik_2", "sensor.pylik_current_room"],
+)
+vacuum_lidar_overlay["card_mod"] = vacuum_card_mod
 
 elements = [
     # Живые осадки по реальной погоде (поверх фона, под иконками)
@@ -948,6 +968,7 @@ elements = [
     humidifier_mist_overlay,
     station_waves_overlay,
     purifier_aura_overlay,
+    vacuum_lidar_overlay,
     motion_radar_rot("binary_sensor.lumi_lumi_motion_agl02_zaniatost", 30.2, 30.5),
     motion_radar_rot("binary_sensor.aqara_motion_and_light_sensor_p2_zaniatost", 56.6, 28.5),
     motion_radar_rot("binary_sensor.ulitsa_datchik_prisutstviia_ulitsa_zaniatost", 46.0, 14.0),
@@ -1013,10 +1034,17 @@ elements = [
 
     # 6. Кладовка (теперь СВЕРХУ ПО ЦЕНТРУ)
     el_rot(
-        "vacuum.pylik", 61.2, 51.5, "mdi:robot-vacuum", "Робот-пылесос", "fp_base",
+        "vacuum.pylik_2", 61.2, 51.5, "mdi:robot-vacuum", "Робот-пылесос (Пылик)", "fp_base",
         tap_action={"action": "more-info"},
+        triggers_update=["vacuum.pylik_2", "sensor.pylik_current_room"],
         card_mod=vacuum_card_mod,
-        state=[{"value": "cleaning", "spin": True, "styles": {"card": [{"background": "rgba(0,229,255,0.34)!important"}, {"border": "1.5px solid #00e5ff!important"}, {"animation": "fpCyanPulse 1.8s ease-in-out infinite"}], "icon": [{"color": "#00e5ff"}]}}],
+        state=[
+            {"value": "cleaning", "spin": True, "styles": {"card": [{"background": "rgba(0,229,255,0.38)!important"}, {"border": "1.5px solid #00e5ff!important"}, {"animation": "fpCyanPulse 1.8s ease-in-out infinite"}], "icon": [{"color": "#00e5ff"}]}},
+            {"value": "returning", "spin": True, "styles": {"card": [{"background": "rgba(255,170,0,0.34)!important"}, {"border": "1.5px solid #ffc400!important"}, {"animation": "fpAmberPulse 1.8s ease-in-out infinite"}], "icon": [{"color": "#ffca28"}]}},
+            {"value": "paused", "styles": {"card": [{"background": "rgba(255,170,0,0.26)!important"}, {"border": "1.5px solid #ffc400!important"}], "icon": [{"color": "#ffca28"}]}},
+            {"value": "error", "styles": {"card": [{"background": "rgba(255,82,82,0.40)!important"}, {"border": "1.5px solid #ff5252!important"}, {"animation": "fpAlertPulse 1.4s ease-in-out infinite"}], "icon": [{"color": "#ff5252"}]}},
+            {"value": "docked", "styles": {"card": [{"background": "rgba(10,20,34,0.82)!important"}, {"border": "1.5px solid rgba(105,240,174,0.65)!important"}], "icon": [{"color": "#69f0ae"}]}},
+        ],
     ),
     el_rot("switch.lumi_lumi_switch_l1aeu1", 61.2, 58.8, "mdi:ceiling-light", "Свет кладовка"),
     el_rot("binary_sensor.expertwifi_ebg15_internet", 67.4, 65.8, "mdi:router-network-wireless", "Сетевое оборудование (ротанг)", "fp_motion"),
