@@ -3028,7 +3028,6 @@ views:
         width: 21.2%
 - title: Пылесос
   path: vacuum
-  icon: mdi:robot-vacuum
   type: sections
   max_columns: 2
   theme: ios-dark-mode-dark-blue
@@ -3089,7 +3088,6 @@ views:
             x: 375
             y: -3825
       - template: vacuum_clean_zone
-      - template: vacuum_clean_spot
       - template: vacuum_goto
   - type: grid
     column_span: 1

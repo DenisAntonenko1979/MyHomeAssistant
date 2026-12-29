@@ -1089,7 +1089,6 @@ ha-card {
 vacuum_view = {
     "title": "Пылесос",
     "path": "vacuum",
-    "icon": "mdi:robot-vacuum",
     "type": "sections",
     "max_columns": 2,
     "theme": "ios-dark-mode-dark-blue",
@@ -1117,7 +1116,6 @@ vacuum_view = {
                             ],
                         },
                         {"template": "vacuum_clean_zone"},
-                        {"template": "vacuum_clean_spot"},
                         {"template": "vacuum_goto"},
                     ],
                 },
