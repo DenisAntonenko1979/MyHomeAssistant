@@ -611,6 +611,93 @@ weather_precip_overlay = svg_overlay(
 )
 
 
+# 13. Интерактивная Новогодняя Ёлка в Зале (ИК через Aqara Matter: script.elka_vkliuchit / script.elka_vykliuchit)
+_tree_svg_on = (
+    '<svg viewBox="0 0 120 135" style="width:100%;height:auto;display:block;overflow:visible;">'
+    '<defs>'
+    '<radialGradient id="trHalo"><stop offset="0%" stop-color="rgba(255,213,79,0.68)"/><stop offset="55%" stop-color="rgba(255,171,0,0.22)"/><stop offset="100%" stop-color="rgba(255,171,0,0)"/></radialGradient>'
+    '<radialGradient id="trStar"><stop offset="0%" stop-color="#fffde7"/><stop offset="50%" stop-color="#ffd54f" stop-opacity="0.7"/><stop offset="100%" stop-color="#ffab00" stop-opacity="0"/></radialGradient>'
+    '</defs>'
+    '<ellipse class="trh" cx="60" cy="112" rx="52" ry="22" fill="url(#trHalo)"/>'
+    '<ellipse cx="60" cy="116" rx="34" ry="11" fill="rgba(0,0,0,0.38)"/>'
+    '<rect x="54" y="102" width="12" height="16" rx="3" fill="#5d3a1a"/>'
+    '<polygon points="60,46 16,106 104,106" fill="#145a32" stroke="#1e8449" stroke-width="1.5"/>'
+    '<polygon points="60,30 24,80 96,80" fill="#196f3d" stroke="#27ae60" stroke-width="1.5"/>'
+    '<polygon points="60,16 34,56 86,56" fill="#229954" stroke="#52be80" stroke-width="1.5"/>'
+    '<path d="M40,48 Q60,57 80,48 M30,72 Q60,84 90,72 M22,97 Q60,110 98,97" fill="none" stroke="#ffe082" stroke-width="2" stroke-dasharray="4 3" opacity="0.9"/>'
+    '<circle class="tb1" cx="50" cy="44" r="3.6" fill="#ff5252"/>'
+    '<circle class="tb2" cx="69" cy="47" r="3.6" fill="#ffd54f"/>'
+    '<circle class="tb3" cx="42" cy="68" r="3.8" fill="#00e5ff"/>'
+    '<circle class="tb1" cx="60" cy="65" r="3.8" fill="#ffd54f"/>'
+    '<circle class="tb2" cx="77" cy="70" r="3.8" fill="#69f0ae"/>'
+    '<circle class="tb3" cx="33" cy="94" r="4.0" fill="#ffd54f"/>'
+    '<circle class="tb1" cx="51" cy="91" r="4.0" fill="#00e5ff"/>'
+    '<circle class="tb2" cx="70" cy="94" r="4.0" fill="#ff5252"/>'
+    '<circle class="tb3" cx="87" cy="96" r="4.0" fill="#ffd54f"/>'
+    '<circle class="trs" cx="60" cy="14" r="16" fill="url(#trStar)"/>'
+    '<polygon class="trs" points="60,3 63,11 71,11 65,16 67,24 60,19 53,24 55,16 49,11 57,11" fill="#fff59d" stroke="#ffb300" stroke-width="1"/>'
+    '</svg>'
+)
+_tree_svg_off = (
+    '<svg viewBox="0 0 120 135" style="width:100%;height:auto;display:block;overflow:visible;">'
+    '<ellipse cx="60" cy="116" rx="32" ry="10" fill="rgba(0,0,0,0.35)"/>'
+    '<rect x="54" y="102" width="12" height="16" rx="3" fill="#4a2e16"/>'
+    '<polygon points="60,46 16,106 104,106" fill="#0e3d22" stroke="#185a34" stroke-width="1.4"/>'
+    '<polygon points="60,30 24,80 96,80" fill="#134e2c" stroke="#1e6f40" stroke-width="1.4"/>'
+    '<polygon points="60,16 34,56 86,56" fill="#186036" stroke="#28824d" stroke-width="1.4"/>'
+    '<circle cx="50" cy="44" r="3" fill="#546e7a"/><circle cx="69" cy="47" r="3" fill="#607d8b"/>'
+    '<circle cx="42" cy="68" r="3.2" fill="#546e7a"/><circle cx="60" cy="65" r="3.2" fill="#607d8b"/><circle cx="77" cy="70" r="3.2" fill="#546e7a"/>'
+    '<circle cx="33" cy="94" r="3.4" fill="#607d8b"/><circle cx="51" cy="91" r="3.4" fill="#546e7a"/><circle cx="70" cy="94" r="3.4" fill="#607d8b"/><circle cx="87" cy="96" r="3.4" fill="#546e7a"/>'
+    '<polygon points="60,5 62.5,11.5 69,11.5 64,15.5 66,22 60,18 54,22 56,15.5 51,11.5 57.5,11.5" fill="#78909c" stroke="#455a64" stroke-width="1"/>'
+    '</svg>'
+)
+tx, ty = rot90(48.0, 28.5)
+christmas_tree_element = {
+    "type": "custom:button-card",
+    "entity": "input_boolean.elka_gorit",
+    "tooltip": "Новогодняя ёлка (вкл / выкл)",
+    "show_icon": False,
+    "show_name": False,
+    "show_state": False,
+    "show_label": True,
+    "tap_action": {
+        "action": "call-service",
+        "service": "script.turn_on",
+        "service_data": {
+            "entity_id": "[[[ return entity?.state === 'on' ? 'script.elka_vykliuchit' : 'script.elka_vkliuchit'; ]]]"
+        },
+        "haptic": "light",
+    },
+    "hold_action": {"action": "more-info"},
+    "label": f"[[[ return entity?.state === 'on' ? `{_tree_svg_on}` : `{_tree_svg_off}`; ]]]",
+    "extra_styles": (
+        "@keyframes trTw{0%,100%{opacity:.4;filter:drop-shadow(0 0 2px currentColor);}50%{opacity:1;filter:drop-shadow(0 0 8px #fff59d);}}"
+        "@keyframes trPulse{0%,100%{opacity:.72;transform:scale(.95);}50%{opacity:1;transform:scale(1.06);}}"
+        ".tb1{animation:trTw 1.4s ease-in-out infinite;}"
+        ".tb2{animation:trTw 1.8s .5s ease-in-out infinite;}"
+        ".tb3{animation:trTw 2.1s 1.0s ease-in-out infinite;}"
+        ".trh,.trs{transform-origin:60px 14px;animation:trPulse 2.4s ease-in-out infinite;}"
+        ".trh{transform-origin:60px 112px;}"
+    ),
+    "styles": {
+        "card": [
+            {"width": "100%"},
+            {"background": "transparent!important"},
+            {"backdrop-filter": "none!important"},
+            {"-webkit-backdrop-filter": "none!important"},
+            {"border": "none!important"},
+            {"box-shadow": "none!important"},
+            {"padding": "0"},
+            {"overflow": "visible"},
+            {"cursor": "pointer"},
+        ],
+        "grid": [{"grid-template-areas": '"l"'}, {"grid-template-columns": "1fr"}, {"grid-template-rows": "1fr"}],
+        "label": [{"width": "100%"}, {"display": "block"}],
+    },
+    "style": {"left": tx, "top": ty, "width": "4.8%"},
+}
+
+
 CAM_OPTIONS = [
     ("Домофон", "camera.ulitsa_camera_doorphone", "mdi:doorbell-video"),
     ("Ворота 1", "camera.gates1_substream", "mdi:cctv"),
@@ -720,7 +807,7 @@ left_panels = [
         left="5.8%", top="56.5%", width="10.6%",
     ),
     s_panel(
-        "[[[ const ids=['light.lumi_lumi_switch_l2aeu1_osveshchenie_3','light.lumi_lumi_switch_l2aeu1_osveshchenie_4','light.nochnik','light.lenta','switch.lumi_lumi_switch_l1aeu1_2','light.spalnia_podstvetka','light.kabinet_torsher','light.gostinaia_tv_backlight_3_lite','switch.lumi_lumi_switch_l2aeu1_vykliuchatel','switch.lumi_lumi_switch_l2aeu1_vykliuchatel_2','switch.bra_vykliuchatel','switch.bra_vykliuchatel_2','switch.aqara_lumi_switch_acn058_vykliuchatel','switch.aqara_lumi_switch_acn058_vykliuchatel_2','switch.aqara_lumi_switch_acn058_vykliuchatel_3','switch.lumi_lumi_switch_l1aeu1','switch.unknown','light.girlianda','light.lampa','light.ulitsa_umnoe_rele_terassa','light.ulitsa_umnoe_rele_terassa_2','light.svet_parkovka_1','light.svet_parkovka_2']; const c=ids.filter(i=>states[i]?.state==='on').length; return `<div style=\"display:flex;justify-content:space-between;align-items:center;gap:6px;\"><span style=\"font-size:10.5px;font-weight:700;letter-spacing:.5px;color:#80e5ff;text-transform:uppercase;\">Свет</span><span style=\"font-size:11px;font-weight:700;color:${c>0?'#ffca28':'#7dd8e8'};\">${c>0?c:'Выкл'}</span></div>`; ]]]",
+        "[[[ const ids=['light.lumi_lumi_switch_l2aeu1_osveshchenie_3','light.lumi_lumi_switch_l2aeu1_osveshchenie_4','light.nochnik','light.lenta','switch.lumi_lumi_switch_l1aeu1_2','light.spalnia_podstvetka','light.kabinet_torsher','light.gostinaia_tv_backlight_3_lite','switch.lumi_lumi_switch_l2aeu1_vykliuchatel','switch.lumi_lumi_switch_l2aeu1_vykliuchatel_2','switch.bra_vykliuchatel','switch.bra_vykliuchatel_2','switch.aqara_lumi_switch_acn058_vykliuchatel','switch.aqara_lumi_switch_acn058_vykliuchatel_2','switch.aqara_lumi_switch_acn058_vykliuchatel_3','switch.lumi_lumi_switch_l1aeu1','switch.unknown','light.girlianda','light.lampa','light.ulitsa_umnoe_rele_terassa','light.ulitsa_umnoe_rele_terassa_2','light.svet_parkovka_1','light.svet_parkovka_2','input_boolean.elka_gorit']; const c=ids.filter(i=>states[i]?.state==='on').length; return `<div style=\"display:flex;justify-content:space-between;align-items:center;gap:6px;\"><span style=\"font-size:10.5px;font-weight:700;letter-spacing:.5px;color:#80e5ff;text-transform:uppercase;\">Свет</span><span style=\"font-size:11px;font-weight:700;color:${c>0?'#ffca28':'#7dd8e8'};\">${c>0?c:'Выкл'}</span></div>`; ]]]",
         [
             s_tile("script.lights_all_home_off", "mdi:home-lightbulb-outline", "Дом ✕", tap_action={"action": "call-service", "service": "script.turn_on", "service_data": {"entity_id": "script.lights_all_home_off"}}, compact=True),
             s_tile("script.lights_outdoor_off", "mdi:pine-tree-variant-outline", "Улица ✕", tap_action={"action": "call-service", "service": "script.turn_on", "service_data": {"entity_id": "script.lights_outdoor_off"}}, compact=True),
@@ -1008,6 +1095,7 @@ elements = [
     el_rot("media_player.yandex_station_xb000000000000027121000295b158f4", 52.6, 47.8, "mdi:speaker", "Яндекс Станция Макс", "fp_base", tap_action={"action": "more-info"}, state=[{"value": "playing", "styles": {"card": [{"background": "rgba(156,39,176,0.36)!important"}, {"border": "1.5px solid #ce93d8!important"}, {"animation": "fpPurplePulse 1.8s ease-in-out infinite"}], "icon": [{"color": "#ce93d8"}]}}]),
     el_rot("sensor.lumi_lumi_sensor_ht_agl02_temperatura", 51.8, 53.5, "mdi:thermometer", "Климат (Зал)", "fp_pill", label="[[[ const t=parseFloat(states['sensor.lumi_lumi_sensor_ht_agl02_temperatura']?.state); const h=parseFloat(states['sensor.lumi_lumi_sensor_ht_agl02_vlazhnost']?.state); return `${isNaN(t)?'—':t.toFixed(1)}° ${isNaN(h)?'—':Math.round(h)}%`; ]]]", triggers_update=["sensor.lumi_lumi_sensor_ht_agl02_temperatura", "sensor.lumi_lumi_sensor_ht_agl02_vlazhnost"]),
     el_rot("camera.kladovka_videoregistrator_gostinaia", 52.8, 24.0, "mdi:cctv", "Камера Зал", "fp_cyan", tap_action={"action": "more-info"}),
+    christmas_tree_element,
 
     # 4. Кухня (теперь ПО ЦЕНТРУ СПРАВА)
     el_rot("switch.aqara_lumi_switch_acn058_vykliuchatel_3", 46.5, 89.0, "mdi:light-recessed", "Рабочая поверхность (Кухня)"),
