@@ -698,6 +698,212 @@ christmas_tree_element = {
 }
 
 
+# 14. Всплывающее расширенное окно камер поверх 3D-плана ("Гость у калитки")
+def _zoomed_cam_tile(entity: str, title: str, scale: float, origin: str):
+    return {
+        "type": "custom:button-card",
+        "show_icon": False,
+        "show_name": False,
+        "show_state": False,
+        "show_label": True,
+        "tap_action": {"action": "none"},
+        "label": f"<div style='display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:700;color:#80e5ff;padding:0 2px;'><span>🎥 {title}</span><span style='color:#69f0ae;font-size:9.5px;'>🔍 {scale:.1f}x</span></div>",
+        "custom_fields": {
+            "feed": {
+                "card": {
+                    "type": "picture-entity",
+                    "entity": entity,
+                    "camera_view": "live",
+                    "show_name": False,
+                    "show_state": False,
+                    "aspect_ratio": "16:9",
+                    "tap_action": {"action": "more-info"},
+                    "card_mod": {
+                        "style": (
+                            "ha-card { border-radius: 10px !important; overflow: hidden !important; border: 1px solid rgba(0,229,255,0.32) !important; background: #000 !important; }"
+                            f"hui-image, ha-camera-stream {{ display: block !important; transform: scale({scale}) !important; transform-origin: {origin} !important; }}"
+                        )
+                    },
+                }
+            }
+        },
+        "styles": {
+            "card": [
+                {"background": "rgba(6,14,26,0.75)!important"},
+                {"border": "1px solid rgba(0,229,255,0.22)!important"},
+                {"border-radius": "12px!important"},
+                {"padding": "4px 5px 5px"},
+                {"width": "100%"},
+                {"cursor": "default"},
+            ],
+            "grid": [{"grid-template-areas": '"l" "feed"'}, {"grid-template-columns": "1fr"}, {"grid-template-rows": "auto auto"}, {"row-gap": "3px"}],
+            "label": [{"width": "100%"}],
+            "custom_fields": {"feed": [{"width": "100%"}]},
+        },
+    }
+
+
+gate_visitor_popup_overlay = {
+    "type": "conditional",
+    "conditions": [{"entity": "input_boolean.gost_u_kalitki_okno_kamer", "state": "on"}],
+    "elements": [
+        # Затемнённая подложка на весь экран (тап по фону закрывает окно)
+        {
+            "type": "custom:button-card",
+            "show_icon": False,
+            "show_name": False,
+            "show_state": False,
+            "tap_action": {
+                "action": "call-service",
+                "service": "input_boolean.turn_off",
+                "service_data": {"entity_id": "input_boolean.gost_u_kalitki_okno_kamer"},
+                "haptic": "light",
+            },
+            "styles": {
+                "card": [
+                    {"width": "100%"},
+                    {"height": "100%"},
+                    {"background": "rgba(3,10,20,0.76)!important"},
+                    {"backdrop-filter": "blur(4px)!important"},
+                    {"-webkit-backdrop-filter": "blur(4px)!important"},
+                    {"border": "none!important"},
+                    {"border-radius": "0!important"},
+                    {"box-shadow": "none!important"},
+                ]
+            },
+            "style": {"left": "50%", "top": "50%", "width": "100%", "height": "100%", "z-index": "98"},
+        },
+        # Само расширенное окно: слева большой Домофон, справа 3 приближённых камеры на калитку
+        {
+            "type": "custom:button-card",
+            "show_icon": False,
+            "show_name": False,
+            "show_state": False,
+            "show_label": False,
+            "triggers_update": "all",
+            "tap_action": {"action": "none"},
+            "extra_styles": "@keyframes gvPulse{0%,100%{box-shadow:0 0 18px rgba(0,229,255,0.45);}50%{box-shadow:0 0 36px rgba(0,230,118,0.85);}}",
+            "custom_fields": {
+                "hdr": """[[[
+                  const ev = states['sensor.gate_ai_poslednee_sobytie_gate_ai']?.state || 'Обнаружен человек у калитки';
+                  const face = states['sensor.gate_ai_poslednee_litso_u_kalitki']?.state || '—';
+                  return `<div style="display:flex;align-items:center;gap:10px;min-width:0;text-align:left;">
+                    <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:rgba(0,230,118,0.22);border:1px solid #00e676;color:#69f0ae;font-size:11.5px;font-weight:800;letter-spacing:.6px;flex-shrink:0;">🚨 ГОСТЬ У КАЛИТКИ</span>
+                    <span style="font-size:12.5px;font-weight:700;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">👤 ${face} · <span style="color:#b8e2ee;font-weight:500;">${ev}</span></span>
+                  </div>`;
+                ]]]""",
+                "open_btn": {
+                    "card": {
+                        "type": "custom:button-card",
+                        "icon": "mdi:gate-open",
+                        "name": "Открыть калитку",
+                        "show_name": True,
+                        "show_icon": True,
+                        "tap_action": {
+                            "action": "call-service",
+                            "service": "script.turn_on",
+                            "service_data": {"entity_id": "script.open_hikvision_door_1"},
+                            "haptic": "success",
+                        },
+                        "styles": {
+                            "card": [
+                                {"background": "#1b8a3e!important"},
+                                {"border": "1.5px solid #69f0ae!important"},
+                                {"border-radius": "10px!important"},
+                                {"padding": "6px 12px"},
+                                {"box-shadow": "0 0 14px rgba(0,230,118,0.45)"},
+                            ],
+                            "grid": [{"grid-template-areas": '"i n"'}, {"grid-template-columns": "auto auto"}, {"column-gap": "6px"}],
+                            "icon": [{"width": "18px"}, {"color": "#ffffff"}],
+                            "name": [{"font-size": "12px"}, {"font-weight": "700"}, {"color": "#ffffff"}],
+                        },
+                    }
+                },
+                "close_btn": {
+                    "card": {
+                        "type": "custom:button-card",
+                        "icon": "mdi:close",
+                        "name": "Закрыть",
+                        "show_name": True,
+                        "show_icon": True,
+                        "tap_action": {
+                            "action": "call-service",
+                            "service": "input_boolean.turn_off",
+                            "service_data": {"entity_id": "input_boolean.gost_u_kalitki_okno_kamer"},
+                            "haptic": "light",
+                        },
+                        "styles": {
+                            "card": [
+                                {"background": "rgba(255,82,82,0.22)!important"},
+                                {"border": "1px solid rgba(255,138,128,0.65)!important"},
+                                {"border-radius": "10px!important"},
+                                {"padding": "6px 12px"},
+                            ],
+                            "grid": [{"grid-template-areas": '"i n"'}, {"grid-template-columns": "auto auto"}, {"column-gap": "5px"}],
+                            "icon": [{"width": "18px"}, {"color": "#ff8a80"}],
+                            "name": [{"font-size": "12px"}, {"font-weight": "700"}, {"color": "#ffffff"}],
+                        },
+                    }
+                },
+                "main_cam": {
+                    "card": {
+                        "type": "picture-entity",
+                        "entity": "camera.ulitsa_camera_doorphone",
+                        "camera_view": "live",
+                        "show_name": False,
+                        "show_state": False,
+                        "aspect_ratio": "16:9",
+                        "tap_action": {"action": "more-info"},
+                        "card_mod": {
+                            "style": "ha-card { border-radius: 12px !important; overflow: hidden !important; border: 1.5px solid rgba(0,229,255,0.45) !important; background: #000 !important; }"
+                        },
+                    }
+                },
+                "side_cams": {
+                    "card": {
+                        "type": "grid",
+                        "columns": 1,
+                        "square": False,
+                        "cards": [
+                            _zoomed_cam_tile("camera.gates1_substream", "Ворота 1 (улица)", 2.0, "28% 58%"),
+                            _zoomed_cam_tile("camera.hikvision_ds_2cd1043g0_i_substream_2", "Ворота 2 (сбоку)", 2.1, "82% 48%"),
+                            _zoomed_cam_tile("camera.hikvision_ds_2cd1043g0_i_mainstream", "Вход (из двора)", 2.1, "44% 25%"),
+                        ],
+                    }
+                },
+            },
+            "styles": {
+                "card": [
+                    {"background": "rgba(8,18,32,0.94)!important"},
+                    {"border": "1.5px solid #00e5ff!important"},
+                    {"border-radius": "18px!important"},
+                    {"padding": "10px 12px"},
+                    {"animation": "gvPulse 2.4s ease-in-out infinite"},
+                    {"cursor": "default"},
+                    {"width": "100%"},
+                ],
+                "grid": [
+                    {"grid-template-areas": '"hdr open_btn close_btn" "main_cam side_cams side_cams"'},
+                    {"grid-template-columns": "1fr auto auto"},
+                    {"grid-template-rows": "auto 1fr"},
+                    {"column-gap": "10px"},
+                    {"row-gap": "8px"},
+                    {"align-items": "center"},
+                ],
+                "custom_fields": {
+                    "hdr": [{"width": "100%"}, {"min-width": "0"}],
+                    "open_btn": [{"justify-self": "end"}],
+                    "close_btn": [{"justify-self": "end"}],
+                    "main_cam": [{"width": "100%"}, {"align-self": "center"}],
+                    "side_cams": [{"width": "100%"}, {"min-width": "240px"}, {"max-width": "290px"}],
+                },
+            },
+            "style": {"left": "50%", "top": "50%", "width": "88%", "z-index": "99"},
+        },
+    ],
+}
+
+
 CAM_OPTIONS = [
     ("Домофон", "camera.ulitsa_camera_doorphone", "mdi:doorbell-video"),
     ("Ворота 1", "camera.gates1_substream", "mdi:cctv"),
@@ -1140,6 +1346,8 @@ elements = [
     top_niche_clock,
     *left_panels,
     *right_panels,
+    # Всплывающее окно камер поверх 3D-плана при появлении гостя у калитки
+    gate_visitor_popup_overlay,
 ]
 
 day_night_card_mod = """{% set m = states('input_select.floorplan_theme_mode') %}
