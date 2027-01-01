@@ -440,10 +440,12 @@ class CyberCoreCard extends HTMLElement {
       if (e.target.closest(".detail-panel")) return;
       this._dragging = true;
       this._dragMoved = false;
+      this._dragTotal = 0;
+      this._downNodeId = e.target.closest(".node")?.dataset?.id || null;
+      this._downCore = Boolean(e.target.closest("#coreBtn"));
       this._vel = 0;
       const c = getCenter();
       this._lastPtrAngle = Math.atan2(e.clientY - c.y, e.clientX - c.x);
-      orbitWrap.setPointerCapture?.(e.pointerId);
     };
 
     const onMove = (e) => {
@@ -453,27 +455,36 @@ class CyberCoreCard extends HTMLElement {
       let d = a - this._lastPtrAngle;
       if (d > Math.PI) d -= Math.PI * 2;
       if (d < -Math.PI) d += Math.PI * 2;
-      if (Math.abs(d) > 0.008) this._dragMoved = true;
-      this._angle += d;
-      this._vel = d;
+      this._dragTotal += Math.abs(d);
+      if (this._dragTotal > 0.045) {
+        this._dragMoved = true;
+        this._angle += d;
+        this._vel = d;
+        this._updateOrbitPositions();
+      }
       this._lastPtrAngle = a;
-      this._updateOrbitPositions();
     };
 
     const onUp = () => {
       if (!this._dragging) return;
       this._dragging = false;
-      if (Math.abs(this._vel) > 0.003) {
+      if (!this._dragMoved) {
+        if (this._downNodeId) {
+          this._selectNode(this._downNodeId);
+        } else if (this._downCore && this._activeId) {
+          this._selectNode(null);
+        }
+      } else if (Math.abs(this._vel) > 0.003) {
         this._startInertia();
       }
+      this._downNodeId = null;
+      this._downCore = false;
     };
 
     orbitWrap.addEventListener("pointerdown", onDown);
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
-    coreBtn.addEventListener("click", () => {
-      if (!this._dragMoved && this._activeId) this._selectNode(null);
-    });
+    window.addEventListener("pointercancel", onUp);
     window.addEventListener("resize", () => this._drawLinks());
   }
 
@@ -590,10 +601,6 @@ class CyberCoreCard extends HTMLElement {
         const el = document.createElement("div");
         el.className = "node";
         el.dataset.id = n.id;
-        el.addEventListener("click", (e) => {
-          e.stopPropagation();
-          if (!this._dragMoved) this._selectNode(n.id);
-        });
         layer.appendChild(el);
       });
     }
