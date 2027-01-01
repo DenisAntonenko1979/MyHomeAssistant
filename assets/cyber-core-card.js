@@ -368,7 +368,7 @@ class CyberCoreCard extends HTMLElement {
         .orbit-wrap {
           position: absolute; left: 50%; top: 52%; width: 560px; height: 560px;
           transform: translate(-50%, -50%);
-          transition: left 0.58s cubic-bezier(.22,1,.36,1), top 0.58s cubic-bezier(.22,1,.36,1), transform 0.58s cubic-bezier(.22,1,.36,1);
+          transition: left 0.95s cubic-bezier(.16,1,.3,1), top 0.95s cubic-bezier(.16,1,.3,1), transform 0.95s cubic-bezier(.16,1,.3,1);
           z-index: 4;
         }
         .stage.dir-right .orbit-wrap { left: 29%; top: 52%; transform: translate(-50%, -50%) scale(0.88); }
@@ -452,7 +452,7 @@ class CyberCoreCard extends HTMLElement {
           background: linear-gradient(115deg, transparent 42%, rgba(210,252,255,0.22) 50%, transparent 58%);
           transform: translateX(-100%);
         }
-        .detail-panel.sheen::after { animation: glassSheen 0.85s ease-out forwards; }
+        .detail-panel.sheen::after { animation: glassSheen 1.35s ease-out forwards; }
         @keyframes glassSheen { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 
         .detail-panel.pos-right  { right: 28px; top: 52%; left: auto; bottom: auto; transform: translateY(-50%); }
@@ -488,15 +488,15 @@ class CyberCoreCard extends HTMLElement {
         @keyframes flipOutT { 0% { opacity: 1; transform: translate(-50%, 0) scale(1) rotateX(0); } 100% { opacity: 0; transform: translate(-50%, 120px) scale(0.2) rotateX(-360deg); } }
         @keyframes flipOutB { 0% { opacity: 1; transform: translate(-50%, 0) scale(1) rotateX(0); } 100% { opacity: 0; transform: translate(-50%, -120px) scale(0.2) rotateX(360deg); } }
 
-        .anim-in-right  { animation: flipInR 0.62s cubic-bezier(.22,1,.36,1) forwards; }
-        .anim-in-left   { animation: flipInL 0.62s cubic-bezier(.22,1,.36,1) forwards; }
-        .anim-in-top    { animation: flipInT 0.62s cubic-bezier(.22,1,.36,1) forwards; }
-        .anim-in-bottom { animation: flipInB 0.62s cubic-bezier(.22,1,.36,1) forwards; }
+        .anim-in-right  { animation: flipInR 1.15s cubic-bezier(.16,1,.3,1) forwards; }
+        .anim-in-left   { animation: flipInL 1.15s cubic-bezier(.16,1,.3,1) forwards; }
+        .anim-in-top    { animation: flipInT 1.15s cubic-bezier(.16,1,.3,1) forwards; }
+        .anim-in-bottom { animation: flipInB 1.15s cubic-bezier(.16,1,.3,1) forwards; }
 
-        .anim-out-right  { animation: flipOutR 0.34s ease-in forwards; }
-        .anim-out-left   { animation: flipOutL 0.34s ease-in forwards; }
-        .anim-out-top    { animation: flipOutT 0.34s ease-in forwards; }
-        .anim-out-bottom { animation: flipOutB 0.34s ease-in forwards; }
+        .anim-out-right  { animation: flipOutR 0.68s cubic-bezier(.4,0,.2,1) forwards; }
+        .anim-out-left   { animation: flipOutL 0.68s cubic-bezier(.4,0,.2,1) forwards; }
+        .anim-out-top    { animation: flipOutT 0.68s cubic-bezier(.4,0,.2,1) forwards; }
+        .anim-out-bottom { animation: flipOutB 0.68s cubic-bezier(.4,0,.2,1) forwards; }
 
         .shard {
           position: absolute;
@@ -509,7 +509,7 @@ class CyberCoreCard extends HTMLElement {
           45%  { filter: drop-shadow(0 0 38px rgba(140,255,235,1)); transform: scale(1.12); }
           100% { filter: drop-shadow(0 0 16px rgba(0,240,255,0.48)); transform: scale(1); }
         }
-        .core-svg.absorb { animation: coreAbsorb 0.45s ease-out; }
+        .core-svg.absorb { animation: coreAbsorb 0.75s ease-out; }
 
         .close-x {
           position: absolute; top: 10px; right: 12px; width: 26px; height: 26px; cursor: pointer;
@@ -746,15 +746,15 @@ class CyberCoreCard extends HTMLElement {
       const dy = coreY - sy + (Math.random() - 0.5) * 26;
       const rot1 = Math.round((Math.random() - 0.5) * 260);
       const rot2 = rot1 + Math.round((Math.random() - 0.5) * 520);
-      const dur = 580 + Math.round(Math.random() * 240);
+      const dur = 1150 + Math.round(Math.random() * 400);
 
       const anim = sh.animate(
         [
           { transform: "translate3d(0,0,0) rotate(0deg) scale(1)", opacity: 1 },
-          { transform: `translate3d(${bx.toFixed(1)}px,${by.toFixed(1)}px,0) rotate(${rot1}deg) scale(1.25)`, opacity: 0.95, offset: 0.30 },
-          { transform: `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) rotate(${rot2}deg) scale(0.1)`, opacity: 0 },
+          { transform: `translate3d(${bx.toFixed(1)}px,${by.toFixed(1)}px,0) rotate(${rot1}deg) scale(1.22)`, opacity: 0.96, offset: 0.38 },
+          { transform: `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) rotate(${rot2}deg) scale(0.08)`, opacity: 0 },
         ],
-        { duration: dur, easing: "cubic-bezier(.25,.1,.25,1)", fill: "forwards" }
+        { duration: dur, easing: "cubic-bezier(.22,.08,.25,1)", fill: "forwards" }
       );
       anim.onfinish = () => sh.remove();
     }
@@ -764,7 +764,7 @@ class CyberCoreCard extends HTMLElement {
         coreSvg.classList.remove("absorb");
         void coreSvg.offsetWidth;
         coreSvg.classList.add("absorb");
-      }, 360);
+      }, 720);
     }
   }
 
@@ -799,8 +799,8 @@ class CyberCoreCard extends HTMLElement {
       panel.className = `detail-panel pos-${dir} visible anim-in-${dir} sheen`;
       this._updateData();
       this._updateOrbitPositions();
-      setTimeout(() => this._drawLinks(), 140);
-      setTimeout(() => this._drawLinks(), 620);
+      setTimeout(() => this._drawLinks(), 260);
+      setTimeout(() => this._drawLinks(), 980);
     };
 
     if (prevId) {
@@ -815,11 +815,11 @@ class CyberCoreCard extends HTMLElement {
         setTimeout(() => {
           if (!this._activeId) panel.className = "detail-panel pos-right";
           this._drawLinks();
-        }, 360);
-        setTimeout(() => this._drawLinks(), 620);
+        }, 700);
+        setTimeout(() => this._drawLinks(), 1020);
         return;
       }
-      setTimeout(() => openNew(id), 280);
+      setTimeout(() => openNew(id), 520);
     } else if (id) {
       openNew(id);
     }
