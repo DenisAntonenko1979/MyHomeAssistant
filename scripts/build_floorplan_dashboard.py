@@ -1388,6 +1388,19 @@ vacuum_view = {
     ],
 }
 
+cyber_core_view = {
+    "title": "Ядро / Сеть",
+    "path": "cyber",
+    "type": "panel",
+    "theme": "ios-dark-mode-dark-blue",
+    "background": "#020812",
+    "cards": [
+        {
+            "type": "custom:cyber-core-card",
+        }
+    ],
+}
+
 dashboard_config = {
     "button_card_templates": button_card_templates,
     "kiosk_mode": {
@@ -1415,6 +1428,7 @@ dashboard_config = {
             ],
         },
         vacuum_view,
+        cyber_core_view,
     ],
 }
 

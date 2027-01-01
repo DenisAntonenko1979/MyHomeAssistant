@@ -5578,6 +5578,18 @@
           "entity": "vacuum.pylik_2"
         }
       ]
+    },
+    {
+      "title": "Ядро / Сеть",
+      "path": "cyber",
+      "type": "panel",
+      "theme": "ios-dark-mode-dark-blue",
+      "background": "#020812",
+      "cards": [
+        {
+          "type": "custom:cyber-core-card"
+        }
+      ]
     }
   ]
 }
