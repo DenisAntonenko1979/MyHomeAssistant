@@ -1,4 +1,4 @@
-/* Cyber Core 3D HUD Card for Home Assistant (Read-Only Infrastructure Monitor) */
+/* Cyber Core 3D HUD Card v3 — Liquid Glass, Radial Expansion, 3D Flip & Shatter-to-Core Particles */
 class CyberCoreCard extends HTMLElement {
   constructor() {
     super();
@@ -8,10 +8,20 @@ class CyberCoreCard extends HTMLElement {
     this._vel = 0;
     this._dragging = false;
     this._dragMoved = false;
+    this._dragTotal = 0;
     this._lastPtrAngle = 0;
+    this._downNodeId = null;
+    this._downCore = false;
     this._activeId = null;
+    this._activeDir = null; // 'left' | 'right' | 'top' | 'bottom'
     this._raf = null;
     this._rendered = false;
+    this._clockTimer = null;
+  }
+
+  disconnectedCallback() {
+    if (this._clockTimer) clearInterval(this._clockTimer);
+    if (this._raf) cancelAnimationFrame(this._raf);
   }
 
   setConfig(config) {
@@ -28,6 +38,8 @@ class CyberCoreCard extends HTMLElement {
       this._renderShell();
       this._rendered = true;
       this._updateOrbitPositions();
+      this._updateClock();
+      this._clockTimer = setInterval(() => this._updateClock(), 15000);
     }
     this._updateData();
   }
@@ -70,6 +82,7 @@ class CyberCoreCard extends HTMLElement {
     return [
       {
         id: "homepc",
+        short: "PC",
         title: "HOME PC",
         sub: `CPU ${cpu}% · RAM ${ram}%`,
         badge: `${disk}% HDD`,
@@ -78,6 +91,7 @@ class CyberCoreCard extends HTMLElement {
       },
       {
         id: "docker",
+        short: "DOC",
         title: "DOCKER",
         sub: `Контейнеры`,
         badge: dockerRun,
@@ -86,6 +100,7 @@ class CyberCoreCard extends HTMLElement {
       },
       {
         id: "nas",
+        short: "NAS",
         title: "NAS",
         sub: `RAID ${this._s("sensor.asustor_nas_myhomenas_status_raid_volume1", "—")}`,
         badge: `${nasVol}%`,
@@ -94,6 +109,7 @@ class CyberCoreCard extends HTMLElement {
       },
       {
         id: "network",
+        short: "NET",
         title: "СЕТЬ",
         sub: `↓${dl} Мбит · Wi-Fi ${wifiPing}ms`,
         badge: wanOff ? "OFF" : "WAN OK",
@@ -102,6 +118,7 @@ class CyberCoreCard extends HTMLElement {
       },
       {
         id: "immich",
+        short: "IMG",
         title: "IMMICH",
         sub: `${immichFiles} фото`,
         badge: immichOff ? "СБОЙ" : "B2+G OK",
@@ -110,6 +127,7 @@ class CyberCoreCard extends HTMLElement {
       },
       {
         id: "cameras",
+        short: "CAM",
         title: "КАМЕРЫ",
         sub: `Gate AI RTSP`,
         badge: camsOnline,
@@ -125,7 +143,7 @@ class CyberCoreCard extends HTMLElement {
     return `
       <div class="m-bar-wrap">
         <div class="m-bar-hdr"><span>${label}</span><span style="color:${col}">${valText}</span></div>
-        <div class="m-bar-track"><div class="m-bar-fill" style="width:${p}%;background:linear-gradient(90deg,${col}88,${col});box-shadow:0 0 8px ${col}99;"></div></div>
+        <div class="m-bar-track"><div class="m-bar-fill" style="width:${p}%;background:linear-gradient(90deg,${col}88,${col});box-shadow:0 0 10px ${col}aa;"></div></div>
       </div>`;
   }
 
@@ -147,7 +165,6 @@ class CyberCoreCard extends HTMLElement {
       const l5 = this._a("sensor.homepc_minipc_homepc_load_1m", "l5", "—");
       const l15 = this._a("sensor.homepc_minipc_homepc_load_1m", "l15", "—");
       const up = this._s("sensor.homepc_minipc_homepc_aptaim", "—");
-      const temp = this._s("sensor.homepc_minipc_homepc_cpu_temperatura", "");
       return `
         <div class="d-title">HOME PC // MINIPC HOST <span class="ro-tag">READ-ONLY</span></div>
         ${this._bar("ЗАГРУЗКА CPU", cpu, `${cpu}%`)}
@@ -156,8 +173,8 @@ class CyberCoreCard extends HTMLElement {
         <div class="kv-grid">
           ${this._kv("LOAD AVERAGE", `${l1} / ${l5} / ${l15}`)}
           ${this._kv("АПТАЙМ", up, "#69f0ae")}
-          ${temp && temp !== "—" ? this._kv("ТЕМПЕРАТУРА CPU", `${temp} °C`, parseFloat(temp) > 75 ? "#ff4757" : "#00f0ff") : ""}
           ${this._kv("IP ХОСТА", "192.168.0.231")}
+          ${this._kv("WEBMIN", ":10000 ONLINE", "#69f0ae")}
         </div>`;
     }
 
@@ -166,7 +183,7 @@ class CyberCoreCard extends HTMLElement {
       const down = this._a("sensor.homepc_minipc_homepc_docker_konteinery", "down_list", []) || [];
       const unh = this._a("sensor.homepc_minipc_homepc_docker_konteinery", "unhealthy_list", []) || [];
       const conts = this._a("sensor.homepc_minipc_homepc_docker_konteinery", "containers", []) || [];
-      const rows = conts.slice(0, 14).map((c) => {
+      const rows = conts.slice(0, 12).map((c) => {
         const ok = c.state === "running" && !c.unhealthy;
         const col = ok ? "#69f0ae" : "#ff4757";
         return `<div class="c-row"><span class="dot" style="background:${col};box-shadow:0 0 6px ${col};"></span><span class="c-name">${c.name}</span><span class="c-meta">${c.mem || "—"}</span><span class="c-st" style="color:${col}">${c.unhealthy ? "UNHEALTHY" : c.state.toUpperCase()}</span></div>`;
@@ -176,7 +193,7 @@ class CyberCoreCard extends HTMLElement {
         ${down.length ? `<div class="alert-box">🚨 Остановлены: ${down.join(", ")}</div>` : ""}
         ${unh.length ? `<div class="alert-box">⚠️ Unhealthy: ${unh.join(", ")}</div>` : ""}
         <div class="c-list">${rows || "<div class='kv-k'>Нет данных</div>"}</div>
-        <div class="d-foot">Показаны топ-14 по памяти (всего ${conts.length}). Управление отключено.</div>`;
+        <div class="d-foot">Топ-12 по памяти (всего ${conts.length}). Диагностика без рестарта.</div>`;
     }
 
     if (id === "nas") {
@@ -195,14 +212,13 @@ class CyberCoreCard extends HTMLElement {
       return `
         <div class="d-title">ASUSTOR NAS // MYHOMENAS <span class="ro-tag">${on ? "ONLINE" : "OFFLINE"}</span></div>
         ${this._bar("VOLUME 1 (RAID)", volPct, `${volPct}% занято · своб. ${volFree} ГБ`)}
-        ${this._bar("NAS CPU / RAM", ramU, `CPU ${cpuU}% · RAM ${ramU}%`)}
         <div class="kv-grid">
           ${this._kv("СТАТУС RAID", raid.toUpperCase(), raid === "healthy" ? "#69f0ae" : "#ff4757")}
+          ${this._kv("CPU / RAM", `${cpuU}% · ${ramU}% (${cpuT}°C)`)}
           ${this._kv("DISK0 (HGST)", `${d0} °C`, parseFloat(d0) > 50 ? "#ff4757" : "#00f0ff")}
           ${this._kv("DISK1 (WD PURPLE)", `${d1} °C`, parseFloat(d1) > 50 ? "#ff4757" : "#00f0ff")}
-          ${this._kv("CPU TEMP / FAN", `${cpuT} °C · ${fan} RPM`, parseFloat(cpuT) > 72 ? "#ffbe2e" : "#00f0ff")}
+          ${this._kv("ВЕНТИЛЯТОР / ADM", `${fan} RPM · ${adm}`)}
           ${this._kv("АПТАЙМ", up, "#69f0ae")}
-          ${this._kv("ADM", adm)}
         </div>`;
     }
 
@@ -216,26 +232,30 @@ class CyberCoreCard extends HTMLElement {
       const wanPing = this._num("sensor.homepc_minipc_internet_ping_1_1_1_1", 1);
       const wanLoss = this._a("sensor.homepc_minipc_internet_ping_1_1_1_1", "loss_pct", 0);
       const wifiPing = this._num("sensor.homepc_minipc_wi_fi_zaderzhka", 1);
-      const wifiJit = this._a("sensor.homepc_minipc_wi_fi_zaderzhka", "jitter_ms", 0);
-      const wifiTgt = this._a("sensor.homepc_minipc_wi_fi_zaderzhka", "target", "Wi-Fi");
+      const wifiProbes = this._a("sensor.homepc_minipc_wi_fi_zaderzhka", "probes", []) || [];
       const devs = this._s("sensor.expertwifi_ebg15_connected_devices", "—");
       const n1 = this._s("binary_sensor.gostinaia_zenwifi_xd5_connected") === "on";
       const n2 = this._s("binary_sensor.pristroika_zenwifi_xd5_connected") === "on";
       const n3 = this._s("binary_sensor.zenwifi_xd5_connected") === "on";
-      const qb = this._s("sensor.kladovka_qbittorrent_192_168_0_231_status", "—");
+      const probeHtml = wifiProbes.length
+        ? `<div class="probes">${wifiProbes.map((p) => {
+            const ok = p.avg_ms !== null && p.avg_ms !== undefined;
+            const c = !ok ? "#ff4757" : p.avg_ms > 45 ? "#ffbe2e" : "#69f0ae";
+            return `<div class="pr-chip"><span>${p.name}</span><b style="color:${c}">${ok ? p.avg_ms + " мс" : "OFF"}</b></div>`;
+          }).join("")}</div>`
+        : "";
       return `
         <div class="d-title">СЕТЬ // EXPERTWIFI EBG15 <span class="ro-tag">${wanOk ? "WAN ONLINE" : "WAN DOWN"}</span></div>
         <div class="speed-strip">
           <div class="sp-box"><div class="sp-lbl">DOWNLOAD (КАНАЛ)</div><div class="sp-val">↓ ${dl} <span>Мбит/с</span></div></div>
           <div class="sp-box"><div class="sp-lbl">UPLOAD (КАНАЛ)</div><div class="sp-val">↑ ${ul} <span>Мбит/с</span></div></div>
         </div>
+        ${probeHtml}
         <div class="kv-grid">
-          ${this._kv("ТЕКУЩИЙ ТРАФИК WAN", `↓ ${wanDown} / ↑ ${wanUp} МБ/с`)}
-          ${this._kv("ПИНГ ИНТЕРНЕТ (1.1.1.1)", `${wanPing} мс (loss ${wanLoss}%)`, parseFloat(wanPing) > 80 ? "#ffbe2e" : "#69f0ae")}
-          ${this._kv(`ЗАДЕРЖКА WI-FI (${wifiTgt})`, `${wifiPing} мс · jitter ${wifiJit}`, parseFloat(wifiPing) > 45 ? "#ffbe2e" : "#00f0ff")}
+          ${this._kv("ТРАФИК WAN СЕЙЧАС", `↓ ${wanDown} / ↑ ${wanUp} МБ/с`)}
+          ${this._kv("ПИНГ 1.1.1.1 / WI-FI", `${wanPing} мс (loss ${wanLoss}%) · Wi-Fi ${wifiPing} мс`, "#69f0ae")}
+          ${this._kv("КЛИЕНТЫ / AIMESH", `${devs} устр. · ${[n1, n2, n3].filter(Boolean).length}/3 узлов`)}
           ${this._kv("ЗАМЕР SPEEDTEST", spTime)}
-          ${this._kv("КЛИЕНТЫ / AIMESH", `${devs} устр. · ${[n1, n2, n3].filter(Boolean).length}/3 узлов`, n1 && n2 && n3 ? "#69f0ae" : "#ffbe2e")}
-          ${this._kv("QBITTORRENT", qb.toUpperCase())}
         </div>`;
     }
 
@@ -282,121 +302,269 @@ class CyberCoreCard extends HTMLElement {
         :host { display: block; width: 100%; height: calc(100vh - 56px); min-height: 620px; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: none; font-family: 'Segoe UI', 'Roboto', 'Consolas', monospace; }
         .stage {
           position: relative; width: 100%; height: 100%;
+          perspective: 1200px;
           background:
-            radial-gradient(circle at 50% 50%, rgba(0,240,255,0.11) 0%, rgba(2,12,24,0.96) 58%, #01050b 100%),
-            repeating-linear-gradient(0deg, rgba(0,240,255,0.035) 0 1px, transparent 1px 44px),
-            repeating-linear-gradient(90deg, rgba(0,240,255,0.035) 0 1px, transparent 1px 44px);
+            radial-gradient(circle at 50% 50%, rgba(0,240,255,0.13) 0%, rgba(3,16,32,0.94) 55%, #01060d 100%),
+            repeating-linear-gradient(0deg, rgba(0,240,255,0.032) 0 1px, transparent 1px 44px),
+            repeating-linear-gradient(90deg, rgba(0,240,255,0.032) 0 1px, transparent 1px 44px);
           background-color: #020812;
           overflow: hidden;
         }
         .hud-frame {
-          position: absolute; inset: 12px; pointer-events: none;
+          position: absolute; inset: 10px; pointer-events: none;
           border: 1px solid rgba(0,240,255,0.18);
           clip-path: polygon(0 18px, 18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px));
         }
         .top-bar {
-          position: absolute; top: 18px; left: 28px; right: 28px; display: flex; justify-content: space-between; align-items: center;
+          position: absolute; top: 16px; left: 26px; right: 26px; display: flex; justify-content: space-between; align-items: center;
           pointer-events: none; z-index: 5; color: #00f0ff; font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase;
         }
         .top-bar .hint { color: rgba(128,235,255,0.68); font-size: 10.5px; letter-spacing: 0.8px; }
+
+        /* Ambient Corner HUD Widgets (fade softly when a card is expanded) */
+        .corner-hud {
+          position: absolute; z-index: 2; pointer-events: none;
+          background: linear-gradient(145deg, rgba(12,42,68,0.34), rgba(3,14,28,0.52));
+          backdrop-filter: blur(14px) saturate(150%);
+          -webkit-backdrop-filter: blur(14px) saturate(150%);
+          border: 1px solid rgba(0,240,255,0.22);
+          box-shadow: inset 0 1px 0 rgba(180,250,255,0.28), 0 8px 24px rgba(0,0,0,0.35);
+          clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+          padding: 10px 12px; color: #bfefff;
+          transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+        .stage.expanded .corner-hud { opacity: 0.16; transform: scale(0.96); }
+        .ch-tl { top: 52px; left: 26px; width: 215px; }
+        .ch-tr { top: 52px; right: 26px; width: 215px; text-align: right; }
+        .ch-bl { bottom: 24px; left: 26px; width: 215px; }
+        .ch-br { bottom: 24px; right: 26px; width: 215px; }
+        .ch-hdr { font-size: 9.5px; font-weight: 800; letter-spacing: 1.4px; color: #00f0ff; margin-bottom: 6px; text-transform: uppercase; opacity: 0.85; }
+        .ch-clock { font-size: 30px; font-weight: 800; color: #e8fcff; letter-spacing: 2px; line-height: 1; text-shadow: 0 0 16px rgba(0,240,255,0.55); }
+        .ch-date { font-size: 10.5px; color: #8ecad8; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.8px; }
+        .ch-wan { font-size: 10.5px; color: #69f0ae; font-weight: 700; margin-top: 6px; }
+        .ch-mini-bar { display: flex; align-items: center; gap: 6px; font-size: 10px; margin-bottom: 4px; }
+        .ch-mini-bar span:first-child { width: 34px; color: #8ecad8; font-weight: 700; }
+        .ch-mini-track { flex: 1; height: 5px; background: rgba(0,240,255,0.12); overflow: hidden; }
+        .ch-mini-fill { height: 100%; background: linear-gradient(90deg,#00b8d4,#00f0ff); }
+        .ch-mini-bar span:last-child { width: 32px; text-align: right; font-weight: 700; color: #e8fcff; }
+        .led-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+        .led-item { display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; padding: 3px 5px; background: rgba(0,240,255,0.06); border: 1px solid rgba(0,240,255,0.16); }
+        .led-dot { width: 6px; height: 6px; border-radius: 50%; }
+        .eq-bars { display: flex; align-items: flex-end; gap: 4px; height: 34px; margin: 4px 0 6px; }
+        .eq-b { flex: 1; background: linear-gradient(180deg,#00f0ff,#006b8f); border-radius: 1px; opacity: 0.85; transition: height 0.6s ease; }
+
         .link-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+        .fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 15; overflow: hidden; }
+
         .orbit-wrap {
           position: absolute; left: 50%; top: 52%; width: 560px; height: 560px;
           transform: translate(-50%, -50%);
-          transition: left 0.55s cubic-bezier(.22,1,.36,1), transform 0.55s cubic-bezier(.22,1,.36,1);
+          transition: left 0.58s cubic-bezier(.22,1,.36,1), top 0.58s cubic-bezier(.22,1,.36,1), transform 0.58s cubic-bezier(.22,1,.36,1);
           z-index: 4;
         }
-        .stage.expanded .orbit-wrap { left: 28%; transform: translate(-50%, -50%) scale(0.90); }
+        .stage.dir-right .orbit-wrap { left: 29%; top: 52%; transform: translate(-50%, -50%) scale(0.88); }
+        .stage.dir-left  .orbit-wrap { left: 71%; top: 52%; transform: translate(-50%, -50%) scale(0.88); }
+        .stage.dir-top    .orbit-wrap { left: 50%; top: 73%; transform: translate(-50%, -50%) scale(0.78); }
+        .stage.dir-bottom .orbit-wrap { left: 50%; top: 29%; transform: translate(-50%, -50%) scale(0.78); }
+
+        .compass-svg {
+          position: absolute; left: 50%; top: 50%; width: 510px; height: 510px;
+          transform: translate(-50%, -50%); pointer-events: none; opacity: 0.24;
+        }
+
         .core-btn {
           position: absolute; left: 50%; top: 50%; width: 210px; height: 210px;
           transform: translate(-50%, -50%); cursor: grab; z-index: 6;
           display: flex; align-items: center; justify-content: center;
         }
         .core-btn:active { cursor: grabbing; }
-        .core-svg { width: 210px; height: 210px; overflow: visible; filter: drop-shadow(0 0 14px rgba(0,240,255,0.45)); }
-        .core-center {
-          position: absolute; text-align: center; pointer-events: none;
-        }
+        .core-svg { width: 210px; height: 210px; overflow: visible; filter: drop-shadow(0 0 16px rgba(0,240,255,0.48)); }
+        .core-center { position: absolute; text-align: center; pointer-events: none; }
         .core-title { font-size: 11px; letter-spacing: 2px; color: #80e5ff; font-weight: 700; }
-        .core-status { font-size: 16px; font-weight: 800; color: #00f0ff; text-shadow: 0 0 12px rgba(0,240,255,0.8); margin: 2px 0; }
+        .core-status { font-size: 16px; font-weight: 800; color: #00f0ff; text-shadow: 0 0 12px rgba(0,240,255,0.85); margin: 2px 0; }
         .core-sub { font-size: 10px; color: #9ed4e0; letter-spacing: 0.7px; }
+
+        /* Liquid Glass Orbital Nodes */
         .node {
-          position: absolute; left: 50%; top: 50%; width: 146px;
+          position: absolute; left: 50%; top: 50%; width: 152px;
           padding: 8px 10px; cursor: pointer;
-          background: rgba(3, 18, 34, 0.86);
-          border: 1px solid rgba(0, 240, 255, 0.55);
+          background: linear-gradient(145deg, rgba(22, 74, 112, 0.42), rgba(4, 18, 34, 0.72));
+          backdrop-filter: blur(16px) saturate(165%);
+          -webkit-backdrop-filter: blur(16px) saturate(165%);
+          border: 1px solid rgba(120, 244, 255, 0.48);
           clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
-          box-shadow: inset 0 0 14px rgba(0,240,255,0.14), 0 0 14px rgba(0,240,255,0.22);
+          box-shadow:
+            inset 0 1px 0 rgba(210, 252, 255, 0.52),
+            inset 0 -1px 0 rgba(0, 240, 255, 0.25),
+            0 8px 22px rgba(0, 0, 0, 0.48),
+            0 0 14px rgba(0, 240, 255, 0.22);
           transition: border-color 0.25s, box-shadow 0.25s, background 0.25s, opacity 0.35s;
           will-change: transform;
         }
-        .node:hover { background: rgba(0, 42, 68, 0.92); border-color: #00f0ff; box-shadow: inset 0 0 18px rgba(0,240,255,0.28), 0 0 22px rgba(0,240,255,0.55); }
-        .node.active { border-color: #69f0ae; background: rgba(0, 56, 72, 0.96); box-shadow: inset 0 0 20px rgba(105,240,174,0.32), 0 0 26px rgba(0,240,255,0.75); }
-        .node.alert { border-color: #ff4757; box-shadow: inset 0 0 16px rgba(255,71,87,0.28), 0 0 20px rgba(255,71,87,0.65); }
-        .node.warn { border-color: #ffbe2e; box-shadow: inset 0 0 14px rgba(255,190,46,0.22), 0 0 18px rgba(255,190,46,0.5); }
+        .node:hover { border-color: #00f0ff; box-shadow: inset 0 1px 0 rgba(230,255,255,0.75), 0 0 24px rgba(0,240,255,0.58); }
+        .node.active { border-color: #69f0ae; background: linear-gradient(145deg, rgba(0,110,128,0.55), rgba(4,32,48,0.82)); box-shadow: inset 0 1px 0 rgba(180,255,220,0.7), 0 0 28px rgba(0,240,255,0.75); }
+        .node.alert { border-color: #ff4757; box-shadow: inset 0 1px 0 rgba(255,180,190,0.55), 0 0 22px rgba(255,71,87,0.7); }
+        .node.warn { border-color: #ffbe2e; box-shadow: inset 0 1px 0 rgba(255,230,170,0.55), 0 0 18px rgba(255,190,46,0.5); }
         .n-hdr { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
         .n-ico { width: 16px; height: 16px; fill: #00f0ff; flex-shrink: 0; }
         .node.alert .n-ico { fill: #ff4757; }
-        .n-name { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #e8fcff; flex: 1; }
-        .n-badge { font-size: 10px; font-weight: 800; color: #00f0ff; background: rgba(0,240,255,0.14); padding: 1px 5px; border-radius: 3px; }
-        .node.alert .n-badge { color: #ff6b81; background: rgba(255,71,87,0.2); }
-        .n-sub { font-size: 10px; color: #8ecad8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .n-name { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #eefcff; flex: 1; }
+        .n-badge { font-size: 10px; font-weight: 800; color: #00f0ff; background: rgba(0,240,255,0.16); padding: 1px 5px; border-radius: 3px; }
+        .node.alert .n-badge { color: #ff6b81; background: rgba(255,71,87,0.22); }
+        .n-sub { font-size: 10px; color: #a4dbe8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+        /* Liquid Glass Expanded Panel with 3D Flip-In & Flip-Out */
         .detail-panel {
-          position: absolute; right: 34px; top: 52%; width: 43%; max-width: 530px; min-width: 340px;
-          transform: translate(60px, -50%) scale(0.92); opacity: 0; pointer-events: none;
-          transition: transform 0.48s cubic-bezier(.22,1,.36,1), opacity 0.35s ease;
-          background: rgba(3, 16, 30, 0.93);
-          border: 1.5px solid #00f0ff;
+          position: absolute; z-index: 9; color: #dffaff;
+          width: 42%; max-width: 520px; min-width: 340px;
+          padding: 16px 18px;
+          background: linear-gradient(135deg, rgba(16, 62, 98, 0.52) 0%, rgba(4, 18, 34, 0.80) 55%, rgba(8, 34, 58, 0.68) 100%);
+          backdrop-filter: blur(22px) saturate(175%);
+          -webkit-backdrop-filter: blur(22px) saturate(175%);
+          border: 1.5px solid rgba(120, 244, 255, 0.72);
           clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
-          box-shadow: inset 0 0 28px rgba(0,240,255,0.14), 0 0 34px rgba(0,240,255,0.28);
-          padding: 16px 18px; z-index: 8; color: #dffaff;
+          box-shadow:
+            inset 0 1.5px 0 rgba(220, 253, 255, 0.62),
+            inset 1px 0 0 rgba(160, 245, 255, 0.25),
+            0 18px 46px rgba(0, 0, 0, 0.62),
+            0 0 36px rgba(0, 240, 255, 0.30);
+          opacity: 0; pointer-events: none;
+          transform-style: preserve-3d;
+          overflow: hidden;
         }
-        .stage.expanded .detail-panel { transform: translate(0, -50%) scale(1); opacity: 1; pointer-events: auto; }
+        .detail-panel::after {
+          content: ""; position: absolute; inset: -40% -80%; pointer-events: none;
+          background: linear-gradient(115deg, transparent 42%, rgba(210,252,255,0.22) 50%, transparent 58%);
+          transform: translateX(-100%);
+        }
+        .detail-panel.sheen::after { animation: glassSheen 0.85s ease-out forwards; }
+        @keyframes glassSheen { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+        .detail-panel.pos-right  { right: 28px; top: 52%; left: auto; bottom: auto; transform: translateY(-50%); }
+        .detail-panel.pos-left   { left: 28px; top: 52%; right: auto; bottom: auto; transform: translateY(-50%); }
+        .detail-panel.pos-top    { left: 50%; top: 52px; right: auto; bottom: auto; width: 64%; max-width: 720px; transform: translateX(-50%); }
+        .detail-panel.pos-bottom { left: 50%; bottom: 20px; top: auto; right: auto; width: 64%; max-width: 720px; transform: translateX(-50%); }
+
+        .detail-panel.visible { opacity: 1; pointer-events: auto; }
+
+        @keyframes flipInR {
+          0%   { opacity: 0; transform: translate(-180px, -50%) scale(0.32) rotateY(-540deg); }
+          70%  { opacity: 1; transform: translate(6px, -50%) scale(1.03) rotateY(14deg); }
+          100% { opacity: 1; transform: translate(0, -50%) scale(1) rotateY(0deg); }
+        }
+        @keyframes flipInL {
+          0%   { opacity: 0; transform: translate(180px, -50%) scale(0.32) rotateY(540deg); }
+          70%  { opacity: 1; transform: translate(-6px, -50%) scale(1.03) rotateY(-14deg); }
+          100% { opacity: 1; transform: translate(0, -50%) scale(1) rotateY(0deg); }
+        }
+        @keyframes flipInT {
+          0%   { opacity: 0; transform: translate(-50%, 140px) scale(0.35) rotateX(540deg); }
+          70%  { opacity: 1; transform: translate(-50%, -4px) scale(1.02) rotateX(-10deg); }
+          100% { opacity: 1; transform: translate(-50%, 0) scale(1) rotateX(0deg); }
+        }
+        @keyframes flipInB {
+          0%   { opacity: 0; transform: translate(-50%, -140px) scale(0.35) rotateX(-540deg); }
+          70%  { opacity: 1; transform: translate(-50%, 4px) scale(1.02) rotateX(10deg); }
+          100% { opacity: 1; transform: translate(-50%, 0) scale(1) rotateX(0deg); }
+        }
+
+        @keyframes flipOutR { 0% { opacity: 1; transform: translate(0, -50%) scale(1) rotateY(0); } 100% { opacity: 0; transform: translate(-150px, -50%) scale(0.2) rotateY(360deg); } }
+        @keyframes flipOutL { 0% { opacity: 1; transform: translate(0, -50%) scale(1) rotateY(0); } 100% { opacity: 0; transform: translate(150px, -50%) scale(0.2) rotateY(-360deg); } }
+        @keyframes flipOutT { 0% { opacity: 1; transform: translate(-50%, 0) scale(1) rotateX(0); } 100% { opacity: 0; transform: translate(-50%, 120px) scale(0.2) rotateX(-360deg); } }
+        @keyframes flipOutB { 0% { opacity: 1; transform: translate(-50%, 0) scale(1) rotateX(0); } 100% { opacity: 0; transform: translate(-50%, -120px) scale(0.2) rotateX(360deg); } }
+
+        .anim-in-right  { animation: flipInR 0.62s cubic-bezier(.22,1,.36,1) forwards; }
+        .anim-in-left   { animation: flipInL 0.62s cubic-bezier(.22,1,.36,1) forwards; }
+        .anim-in-top    { animation: flipInT 0.62s cubic-bezier(.22,1,.36,1) forwards; }
+        .anim-in-bottom { animation: flipInB 0.62s cubic-bezier(.22,1,.36,1) forwards; }
+
+        .anim-out-right  { animation: flipOutR 0.34s ease-in forwards; }
+        .anim-out-left   { animation: flipOutL 0.34s ease-in forwards; }
+        .anim-out-top    { animation: flipOutT 0.34s ease-in forwards; }
+        .anim-out-bottom { animation: flipOutB 0.34s ease-in forwards; }
+
+        .shard {
+          position: absolute; width: 7px; height: 7px;
+          background: #00f0ff; box-shadow: 0 0 10px #00f0ff, 0 0 18px #69f0ae;
+          clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+          transition: transform 0.56s cubic-bezier(.3,0,.2,1), opacity 0.56s ease-out;
+        }
+
         .close-x {
           position: absolute; top: 10px; right: 12px; width: 26px; height: 26px; cursor: pointer;
-          border: 1px solid rgba(0,240,255,0.45); background: rgba(0,240,255,0.08); color: #00f0ff;
-          display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700;
+          border: 1px solid rgba(0,240,255,0.45); background: rgba(0,240,255,0.10); color: #00f0ff;
+          display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; z-index: 2;
         }
-        .close-x:hover { background: rgba(255,71,87,0.25); border-color: #ff4757; color: #fff; }
-        .d-title { font-size: 13px; font-weight: 800; letter-spacing: 1.2px; color: #00f0ff; margin-bottom: 12px; padding-right: 32px; display: flex; align-items: center; gap: 8px; }
+        .close-x:hover { background: rgba(255,71,87,0.28); border-color: #ff4757; color: #fff; }
+        .d-title { font-size: 13px; font-weight: 800; letter-spacing: 1.2px; color: #00f0ff; margin-bottom: 11px; padding-right: 32px; display: flex; align-items: center; gap: 8px; }
         .ro-tag { font-size: 9px; padding: 2px 6px; border: 1px solid rgba(105,240,174,0.6); color: #69f0ae; letter-spacing: 0.8px; }
-        .m-bar-wrap { margin-bottom: 10px; }
-        .m-bar-hdr { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #9ed4e0; margin-bottom: 4px; }
+        .m-bar-wrap { margin-bottom: 9px; }
+        .m-bar-hdr { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #b5e7f2; margin-bottom: 3px; }
         .m-bar-track { height: 7px; background: rgba(0,240,255,0.12); border: 1px solid rgba(0,240,255,0.25); overflow: hidden; }
         .m-bar-fill { height: 100%; transition: width 0.6s ease; }
-        .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-        .kv { background: rgba(0,240,255,0.05); border-left: 2px solid rgba(0,240,255,0.55); padding: 6px 8px; }
-        .kv-k { display: block; font-size: 9.5px; color: #7cb8c9; letter-spacing: 0.7px; margin-bottom: 2px; }
-        .kv-v { font-size: 12.5px; font-weight: 800; }
-        .speed-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-        .sp-box { background: rgba(0,240,255,0.08); border: 1px solid rgba(0,240,255,0.32); padding: 8px 10px; }
-        .sp-lbl { font-size: 9.5px; color: #7cb8c9; letter-spacing: 0.8px; }
-        .sp-val { font-size: 20px; font-weight: 800; color: #00f0ff; margin-top: 2px; }
-        .sp-val span { font-size: 11px; color: #9ed4e0; font-weight: 600; }
-        .c-list { display: flex; flex-direction: column; gap: 5px; max-height: 310px; overflow-y: auto; padding-right: 4px; }
-        .c-row { display: grid; grid-template-columns: 10px 1fr auto auto; align-items: center; gap: 8px; font-size: 11.5px; padding: 4px 7px; background: rgba(0,240,255,0.04); border: 1px solid rgba(0,240,255,0.12); }
+        .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
+        .kv { background: rgba(0,240,255,0.06); border-left: 2px solid rgba(0,240,255,0.6); padding: 6px 8px; }
+        .kv-k { display: block; font-size: 9.5px; color: #84c5d6; letter-spacing: 0.7px; margin-bottom: 2px; }
+        .kv-v { font-size: 12px; font-weight: 800; }
+        .speed-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+        .sp-box { background: rgba(0,240,255,0.09); border: 1px solid rgba(0,240,255,0.34); padding: 7px 10px; }
+        .sp-lbl { font-size: 9.5px; color: #84c5d6; letter-spacing: 0.8px; }
+        .sp-val { font-size: 19px; font-weight: 800; color: #00f0ff; margin-top: 2px; }
+        .sp-val span { font-size: 11px; color: #a4dbe8; font-weight: 600; }
+        .probes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+        .pr-chip { display: flex; flex-direction: column; padding: 5px 7px; background: rgba(0,240,255,0.06); border: 1px solid rgba(0,240,255,0.22); font-size: 10px; color: #a4dbe8; }
+        .pr-chip b { font-size: 12px; margin-top: 2px; }
+        .c-list { display: flex; flex-direction: column; gap: 4px; max-height: 250px; overflow-y: auto; padding-right: 4px; }
+        .c-row { display: grid; grid-template-columns: 10px 1fr auto auto; align-items: center; gap: 8px; font-size: 11px; padding: 4px 7px; background: rgba(0,240,255,0.05); border: 1px solid rgba(0,240,255,0.14); }
         .dot { width: 7px; height: 7px; border-radius: 50%; }
-        .c-name { font-weight: 700; color: #e8fcff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .c-meta { font-size: 10.5px; color: #8ecad8; }
+        .c-name { font-weight: 700; color: #eefcff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .c-meta { font-size: 10px; color: #96d2e0; }
         .c-st { font-size: 10px; font-weight: 800; letter-spacing: 0.5px; }
         .alert-box { background: rgba(255,71,87,0.18); border: 1px solid #ff4757; color: #ff8a80; padding: 6px 8px; font-size: 11px; font-weight: 700; margin-bottom: 8px; }
-        .d-foot { margin-top: 8px; font-size: 10px; color: rgba(142,202,216,0.7); }
+        .d-foot { margin-top: 6px; font-size: 10px; color: rgba(150,210,224,0.75); }
         @keyframes dataFlow { from { stroke-dashoffset: 48; } to { stroke-dashoffset: 0; } }
-        .beam-pulse { stroke-dasharray: 12 12; animation: dataFlow 1.1s linear infinite; }
+        .beam-pulse { stroke-dasharray: 12 12; animation: dataFlow 1.0s linear infinite; }
       </style>
       <div class="stage" id="stage">
         <div class="hud-frame"></div>
         <div class="top-bar">
-          <span>◈ MYHOME INFRASTRUCTURE CORE // TELEMETRY HUD v2</span>
+          <span>◈ MYHOME INFRASTRUCTURE CORE // TELEMETRY HUD v3</span>
           <span class="hint">КРУТИ ЯДРО ПАЛЬЦЕМ · НАЖМИ НА УЗЕЛ ДЛЯ ДИАГНОСТИКИ</span>
         </div>
+
+        <!-- 4 Ambient HUD Corner Panels -->
+        <div class="corner-hud ch-tl">
+          <div class="ch-hdr">◈ SYSTEM PULSE</div>
+          <div id="hudPulse"></div>
+        </div>
+        <div class="corner-hud ch-tr">
+          <div class="ch-hdr">CHRONO // LINK</div>
+          <div class="ch-clock" id="hudClock">--:--</div>
+          <div class="ch-date" id="hudDate">—</div>
+          <div class="ch-wan" id="hudWan">WAN —</div>
+        </div>
+        <div class="corner-hud ch-bl">
+          <div class="ch-hdr">◈ SUBSYSTEM MATRIX</div>
+          <div class="led-grid" id="hudMatrix"></div>
+        </div>
+        <div class="corner-hud ch-br">
+          <div class="ch-hdr">◈ MESH & LOAD</div>
+          <div class="eq-bars" id="hudEq"></div>
+          <div style="font-size:10.5px;color:#9ed4e0;display:flex;justify-content:space-between;" id="hudMesh"></div>
+        </div>
+
         <svg class="link-svg" id="linkSvg"></svg>
+        <div class="fx-layer" id="fxLayer"></div>
+
         <div class="orbit-wrap" id="orbitWrap">
+          <svg class="compass-svg" viewBox="0 0 500 500" id="compassSvg">
+            <circle cx="250" cy="250" r="236" fill="none" stroke="#00f0ff" stroke-width="1" stroke-dasharray="2 10"/>
+            <circle cx="250" cy="250" r="224" fill="none" stroke="#00f0ff" stroke-width="1.5" stroke-dasharray="26 52"/>
+          </svg>
           <div class="core-btn" id="coreBtn">
             <svg class="core-svg" viewBox="0 0 220 220" id="coreSvg">
               <defs>
-                <radialGradient id="cg"><stop offset="0%" stop-color="#00f0ff" stop-opacity="0.32"/><stop offset="60%" stop-color="#00f0ff" stop-opacity="0.06"/><stop offset="100%" stop-color="#00f0ff" stop-opacity="0"/></radialGradient>
+                <radialGradient id="cg"><stop offset="0%" stop-color="#00f0ff" stop-opacity="0.34"/><stop offset="60%" stop-color="#00f0ff" stop-opacity="0.06"/><stop offset="100%" stop-color="#00f0ff" stop-opacity="0"/></radialGradient>
               </defs>
               <circle cx="110" cy="110" r="102" fill="url(#cg)"/>
               <g id="ringOuter" transform="rotate(0 110 110)">
@@ -405,7 +573,7 @@ class CyberCoreCard extends HTMLElement {
               </g>
               <g id="ringInner" transform="rotate(0 110 110)">
                 <circle cx="110" cy="110" r="72" fill="none" stroke="#00f0ff" stroke-width="2.5" stroke-dasharray="55 20" opacity="0.9"/>
-                <circle cx="110" cy="110" r="62" fill="none" stroke="rgba(0,240,255,0.4)" stroke-width="1.2"/>
+                <circle cx="110" cy="110" r="62" fill="none" stroke="rgba(0,240,255,0.42)" stroke-width="1.2"/>
               </g>
             </svg>
             <div class="core-center">
@@ -416,7 +584,8 @@ class CyberCoreCard extends HTMLElement {
           </div>
           <div id="nodesLayer"></div>
         </div>
-        <div class="detail-panel" id="detailPanel">
+
+        <div class="detail-panel pos-right" id="detailPanel">
           <div class="close-x" id="closeX">✕</div>
           <div id="detailBody"></div>
         </div>
@@ -424,7 +593,6 @@ class CyberCoreCard extends HTMLElement {
 
     const orbitWrap = this.shadowRoot.getElementById("orbitWrap");
     const closeX = this.shadowRoot.getElementById("closeX");
-    const coreBtn = this.shadowRoot.getElementById("coreBtn");
 
     closeX.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -488,6 +656,63 @@ class CyberCoreCard extends HTMLElement {
     window.addEventListener("resize", () => this._drawLinks());
   }
 
+  _updateClock() {
+    const cEl = this.shadowRoot?.getElementById("hudClock");
+    const dEl = this.shadowRoot?.getElementById("hudDate");
+    if (!cEl || !dEl) return;
+    const now = new Date();
+    cEl.textContent = now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    dEl.textContent = now.toLocaleDateString("ru-RU", { weekday: "short", day: "numeric", month: "short" });
+  }
+
+  _nodeDirection(id) {
+    const nodes = this._nodes();
+    const idx = nodes.findIndex((n) => n.id === id);
+    if (idx < 0) return "right";
+    const a = this._angle + (idx * Math.PI * 2) / nodes.length;
+    const cx = Math.cos(a);
+    const cy = Math.sin(a);
+    if (cx > 0.32) return "right";
+    if (cx < -0.32) return "left";
+    return cy < 0 ? "top" : "bottom";
+  }
+
+  _spawnShatterToCore() {
+    const fx = this.shadowRoot.getElementById("fxLayer");
+    const stage = this.shadowRoot.getElementById("stage");
+    const panel = this.shadowRoot.getElementById("detailPanel");
+    const core = this.shadowRoot.getElementById("coreBtn");
+    if (!fx || !stage || !panel || !core) return;
+
+    const sr = stage.getBoundingClientRect();
+    const pr = panel.getBoundingClientRect();
+    const cr = core.getBoundingClientRect();
+    if (pr.width < 10) return;
+
+    const coreX = cr.left - sr.left + cr.width / 2;
+    const coreY = cr.top - sr.top + cr.height / 2;
+
+    const count = 26;
+    for (let i = 0; i < count; i++) {
+      const sh = document.createElement("div");
+      sh.className = "shard";
+      const sx = pr.left - sr.left + Math.random() * pr.width;
+      const sy = pr.top - sr.top + Math.random() * pr.height;
+      sh.style.left = `${sx}px`;
+      sh.style.top = `${sy}px`;
+      sh.style.opacity = "0.95";
+      fx.appendChild(sh);
+
+      const dx = coreX - sx + (Math.random() - 0.5) * 40;
+      const dy = coreY - sy + (Math.random() - 0.5) * 40;
+      requestAnimationFrame(() => {
+        sh.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotate(${Math.round(Math.random() * 540)}deg) scale(0.15)`;
+        sh.style.opacity = "0";
+      });
+      setTimeout(() => sh.remove(), 600);
+    }
+  }
+
   _startInertia() {
     if (this._raf) cancelAnimationFrame(this._raf);
     const step = () => {
@@ -504,13 +729,45 @@ class CyberCoreCard extends HTMLElement {
   }
 
   _selectNode(id) {
-    this._activeId = this._activeId === id ? null : id;
     const stage = this.shadowRoot.getElementById("stage");
-    stage.classList.toggle("expanded", Boolean(this._activeId));
-    this._updateData();
-    this._updateOrbitPositions();
-    setTimeout(() => this._drawLinks(), 120);
-    setTimeout(() => this._drawLinks(), 560);
+    const panel = this.shadowRoot.getElementById("detailPanel");
+    const body = this.shadowRoot.getElementById("detailBody");
+    const prevId = this._activeId;
+    const prevDir = this._activeDir;
+
+    const openNew = (targetId) => {
+      const dir = this._nodeDirection(targetId);
+      this._activeId = targetId;
+      this._activeDir = dir;
+      stage.className = `stage expanded dir-${dir}`;
+      body.innerHTML = this._detailHtml(targetId);
+      panel.className = `detail-panel pos-${dir} visible anim-in-${dir} sheen`;
+      this._updateData();
+      this._updateOrbitPositions();
+      setTimeout(() => this._drawLinks(), 140);
+      setTimeout(() => this._drawLinks(), 620);
+    };
+
+    if (prevId) {
+      // Shatter + flip back toward core
+      this._spawnShatterToCore();
+      panel.className = `detail-panel pos-${prevDir} anim-out-${prevDir}`;
+      if (prevId === id || !id) {
+        this._activeId = null;
+        this._activeDir = null;
+        stage.className = "stage";
+        this._updateData();
+        setTimeout(() => {
+          if (!this._activeId) panel.className = "detail-panel pos-right";
+          this._drawLinks();
+        }, 360);
+        setTimeout(() => this._drawLinks(), 620);
+        return;
+      }
+      setTimeout(() => openNew(id), 280);
+    } else if (id) {
+      openNew(id);
+    }
   }
 
   _updateOrbitPositions() {
@@ -519,18 +776,19 @@ class CyberCoreCard extends HTMLElement {
     const deg = (this._angle * 180) / Math.PI;
     const rOut = this.shadowRoot.getElementById("ringOuter");
     const rIn = this.shadowRoot.getElementById("ringInner");
+    const comp = this.shadowRoot.getElementById("compassSvg");
     if (rOut) rOut.setAttribute("transform", `rotate(${deg.toFixed(1)} 110 110)`);
     if (rIn) rIn.setAttribute("transform", `rotate(${(-deg * 1.4).toFixed(1)} 110 110)`);
+    if (comp) comp.style.transform = `translate(-50%, -50%) rotate(${(deg * 0.35).toFixed(1)}deg)`;
 
-    const rx = 218;
-    const ry = 192;
+    const rx = 216;
+    const ry = 190;
     const els = nodesLayer.querySelectorAll(".node");
     const n = els.length || 6;
     els.forEach((el, i) => {
       const a = this._angle + (i * Math.PI * 2) / n;
       const x = Math.cos(a) * rx;
       const y = Math.sin(a) * ry;
-      // 3D depth effect: front (bottom) slightly larger, back (top) slightly smaller
       const depth = 0.88 + 0.16 * ((Math.sin(a) + 1) / 2);
       const isAct = el.dataset.id === this._activeId;
       const sc = isAct ? 1.08 : depth;
@@ -559,23 +817,80 @@ class CyberCoreCard extends HTMLElement {
       const nx = nr.left - sr.left + nr.width / 2;
       const ny = nr.top - sr.top + nr.height / 2;
       const isAlert = el.classList.contains("alert");
-      const col = isAlert ? "rgba(255,71,87,0.55)" : "rgba(0,240,255,0.28)";
+      const col = isAlert ? "rgba(255,71,87,0.55)" : "rgba(0,240,255,0.26)";
       lines += `<line x1="${cx.toFixed(0)}" y1="${cy.toFixed(0)}" x2="${nx.toFixed(0)}" y2="${ny.toFixed(0)}" stroke="${col}" stroke-width="1.2" stroke-dasharray="4 4"/>`;
     });
 
-    if (this._activeId && panel) {
+    if (this._activeId && panel && this._activeDir) {
       const pr = panel.getBoundingClientRect();
-      const px = pr.left - sr.left;
-      const py = pr.top - sr.top + pr.height * 0.42;
-      const midX = cx + (px - cx) * 0.52;
-      const pathD = `M ${cx.toFixed(0)} ${cy.toFixed(0)} L ${(midX - 24).toFixed(0)} ${cy.toFixed(0)} L ${(midX + 12).toFixed(0)} ${py.toFixed(0)} L ${px.toFixed(0)} ${py.toFixed(0)}`;
+      let px = pr.left - sr.left;
+      let py = pr.top - sr.top + pr.height * 0.45;
+      let pathD = "";
+      if (this._activeDir === "right") {
+        px = pr.left - sr.left;
+        const midX = cx + (px - cx) * 0.52;
+        pathD = `M ${cx.toFixed(0)} ${cy.toFixed(0)} L ${(midX - 20).toFixed(0)} ${cy.toFixed(0)} L ${(midX + 12).toFixed(0)} ${py.toFixed(0)} L ${px.toFixed(0)} ${py.toFixed(0)}`;
+      } else if (this._activeDir === "left") {
+        px = pr.right - sr.left;
+        const midX = cx + (px - cx) * 0.52;
+        pathD = `M ${cx.toFixed(0)} ${cy.toFixed(0)} L ${(midX + 20).toFixed(0)} ${cy.toFixed(0)} L ${(midX - 12).toFixed(0)} ${py.toFixed(0)} L ${px.toFixed(0)} ${py.toFixed(0)}`;
+      } else if (this._activeDir === "top") {
+        px = pr.left - sr.left + pr.width * 0.5;
+        py = pr.bottom - sr.top;
+        const midY = cy + (py - cy) * 0.5;
+        pathD = `M ${cx.toFixed(0)} ${cy.toFixed(0)} L ${cx.toFixed(0)} ${(midY + 12).toFixed(0)} L ${px.toFixed(0)} ${(midY - 12).toFixed(0)} L ${px.toFixed(0)} ${py.toFixed(0)}`;
+      } else {
+        px = pr.left - sr.left + pr.width * 0.5;
+        py = pr.top - sr.top;
+        const midY = cy + (py - cy) * 0.5;
+        pathD = `M ${cx.toFixed(0)} ${cy.toFixed(0)} L ${cx.toFixed(0)} ${(midY - 12).toFixed(0)} L ${px.toFixed(0)} ${(midY + 12).toFixed(0)} L ${px.toFixed(0)} ${py.toFixed(0)}`;
+      }
       lines += `
-        <path d="${pathD}" fill="none" stroke="rgba(0,240,255,0.35)" stroke-width="4"/>
-        <path class="beam-pulse" d="${pathD}" fill="none" stroke="#00f0ff" stroke-width="2.2" filter="drop-shadow(0 0 6px #00f0ff)"/>
+        <path d="${pathD}" fill="none" stroke="rgba(0,240,255,0.34)" stroke-width="4.2"/>
+        <path class="beam-pulse" d="${pathD}" fill="none" stroke="#00f0ff" stroke-width="2.2" filter="drop-shadow(0 0 7px #00f0ff)"/>
         <circle cx="${px.toFixed(0)}" cy="${py.toFixed(0)}" r="5" fill="#69f0ae" filter="drop-shadow(0 0 8px #69f0ae)"/>`;
     }
 
     svg.innerHTML = lines;
+  }
+
+  _updateAmbientHud(nodes) {
+    const cpu = parseFloat(this._s("sensor.homepc_minipc_homepc_cpu", "0")) || 0;
+    const ram = parseFloat(this._s("sensor.homepc_minipc_homepc_ram", "0")) || 0;
+    const disk = parseFloat(this._s("sensor.homepc_minipc_homepc_disk", "0")) || 0;
+    const nasV = parseFloat(this._s("sensor.asustor_nas_myhomenas_volume1_zaniato", "0")) || 0;
+    const up = this._s("sensor.homepc_minipc_homepc_aptaim", "—");
+    const dl = this._num("sensor.homepc_minipc_internet_download", 0);
+    const ul = this._num("sensor.homepc_minipc_internet_upload", 0);
+    const wPing = this._num("sensor.homepc_minipc_internet_ping_1_1_1_1", 0);
+    const wfPing = this._num("sensor.homepc_minipc_wi_fi_zaderzhka", 0);
+    const devs = this._s("sensor.expertwifi_ebg15_connected_devices", "—");
+
+    const pulse = this.shadowRoot.getElementById("hudPulse");
+    if (pulse) {
+      const mk = (l, v) => `<div class="ch-mini-bar"><span>${l}</span><div class="ch-mini-track"><div class="ch-mini-fill" style="width:${Math.min(100, v)}%"></div></div><span>${Math.round(v)}%</span></div>`;
+      pulse.innerHTML = mk("CPU", cpu) + mk("RAM", ram) + mk("HDD", disk) + mk("NAS", nasV) + `<div style="font-size:9.5px;color:#69f0ae;margin-top:4px;">UPTIME: ${up}</div>`;
+    }
+
+    const wan = this.shadowRoot.getElementById("hudWan");
+    if (wan) wan.textContent = `↓${dl} / ↑${ul} Мбит · ${wPing}ms`;
+
+    const mat = this.shadowRoot.getElementById("hudMatrix");
+    if (mat) {
+      mat.innerHTML = nodes.map((n) => {
+        const c = n.status === "alert" ? "#ff4757" : n.status === "warn" ? "#ffbe2e" : "#69f0ae";
+        return `<div class="led-item"><span class="led-dot" style="background:${c};box-shadow:0 0 6px ${c};"></span><span>${n.short}</span></div>`;
+      }).join("");
+    }
+
+    const eq = this.shadowRoot.getElementById("hudEq");
+    if (eq) {
+      const vals = [Math.max(15, cpu), Math.max(18, ram), Math.max(15, disk), Math.max(20, nasV), Math.min(100, (parseFloat(wfPing) || 10) * 2), Math.min(100, (parseFloat(wPing) || 20) * 1.4), 75, 62];
+      eq.innerHTML = vals.map((h) => `<div class="eq-b" style="height:${Math.max(14, Math.min(100, Math.round(h)))}%"></div>`).join("");
+    }
+
+    const mesh = this.shadowRoot.getElementById("hudMesh");
+    if (mesh) mesh.innerHTML = `<span>${devs} устр. · AiMesh</span><span style="color:#00f0ff">Wi-Fi ${wfPing}ms</span>`;
   }
 
   _updateData() {
@@ -621,6 +936,8 @@ class CyberCoreCard extends HTMLElement {
           <div class="n-sub">${n.sub}</div>`;
       }
     });
+
+    this._updateAmbientHud(nodes);
 
     if (this._activeId) {
       const body = this.shadowRoot.getElementById("detailBody");
