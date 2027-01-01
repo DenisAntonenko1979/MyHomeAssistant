@@ -226,6 +226,7 @@ class CyberCoreCard extends HTMLElement {
       const wanOk = this._s("binary_sensor.expertwifi_ebg15_internet") === "on";
       const dl = this._num("sensor.homepc_minipc_internet_download", 1);
       const ul = this._num("sensor.homepc_minipc_internet_upload", 1);
+      const spPing = this._num("sensor.homepc_minipc_internet_speedtest_ping", 0);
       const spTime = this._a("sensor.homepc_minipc_internet_download", "measured_at", "—");
       const wanDown = this._num("sensor.expertwifi_ebg15_wan_download_speed", 2);
       const wanUp = this._num("sensor.expertwifi_ebg15_wan_upload_speed", 2);
@@ -247,15 +248,15 @@ class CyberCoreCard extends HTMLElement {
       return `
         <div class="d-title">СЕТЬ // EXPERTWIFI EBG15 <span class="ro-tag">${wanOk ? "WAN ONLINE" : "WAN DOWN"}</span></div>
         <div class="speed-strip">
-          <div class="sp-box"><div class="sp-lbl">DOWNLOAD (КАНАЛ)</div><div class="sp-val">↓ ${dl} <span>Мбит/с</span></div></div>
-          <div class="sp-box"><div class="sp-lbl">UPLOAD (КАНАЛ)</div><div class="sp-val">↑ ${ul} <span>Мбит/с</span></div></div>
+          <div class="sp-box"><div class="sp-lbl">SPEEDTEST DOWNLOAD</div><div class="sp-val">↓ ${dl} <span>Мбит/с</span></div></div>
+          <div class="sp-box"><div class="sp-lbl">SPEEDTEST UPLOAD</div><div class="sp-val">↑ ${ul} <span>Мбит/с</span></div></div>
         </div>
         ${probeHtml}
         <div class="kv-grid">
           ${this._kv("ТРАФИК WAN СЕЙЧАС", `↓ ${wanDown} / ↑ ${wanUp} МБ/с`)}
           ${this._kv("ПИНГ 1.1.1.1 / WI-FI", `${wanPing} мс (loss ${wanLoss}%) · Wi-Fi ${wifiPing} мс`, "#69f0ae")}
           ${this._kv("КЛИЕНТЫ / AIMESH", `${devs} устр. · ${[n1, n2, n3].filter(Boolean).length}/3 узлов`)}
-          ${this._kv("ЗАМЕР SPEEDTEST", spTime)}
+          ${this._kv("ЗАМЕР SPEEDTEST", `${spTime} · ping ${spPing} мс`)}
         </div>`;
     }
 
