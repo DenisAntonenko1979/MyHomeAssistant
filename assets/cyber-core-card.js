@@ -388,7 +388,7 @@ class CyberCoreCard extends HTMLElement {
       <div class="stage" id="stage">
         <div class="hud-frame"></div>
         <div class="top-bar">
-          <span>◈ MYHOME INFRASTRUCTURE CORE // TELEMETRY HUD</span>
+          <span>◈ MYHOME INFRASTRUCTURE CORE // TELEMETRY HUD v2</span>
           <span class="hint">КРУТИ ЯДРО ПАЛЬЦЕМ · НАЖМИ НА УЗЕЛ ДЛЯ ДИАГНОСТИКИ</span>
         </div>
         <svg class="link-svg" id="linkSvg"></svg>
@@ -607,14 +607,19 @@ class CyberCoreCard extends HTMLElement {
 
     nodes.forEach((n, i) => {
       const el = layer.children[i];
-      el.className = `node ${n.status} ${this._activeId === n.id ? "active" : ""}`;
-      el.innerHTML = `
-        <div class="n-hdr">
-          <svg class="n-ico" viewBox="0 0 24 24"><path d="${n.icon}"/></svg>
-          <span class="n-name">${n.title}</span>
-          <span class="n-badge">${n.badge}</span>
-        </div>
-        <div class="n-sub">${n.sub}</div>`;
+      const cls = `node ${n.status} ${this._activeId === n.id ? "active" : ""}`;
+      if (el.className !== cls) el.className = cls;
+      const sig = `${n.title}|${n.badge}|${n.sub}`;
+      if (el.dataset.sig !== sig) {
+        el.dataset.sig = sig;
+        el.innerHTML = `
+          <div class="n-hdr">
+            <svg class="n-ico" viewBox="0 0 24 24"><path d="${n.icon}"/></svg>
+            <span class="n-name">${n.title}</span>
+            <span class="n-badge">${n.badge}</span>
+          </div>
+          <div class="n-sub">${n.sub}</div>`;
+      }
     });
 
     if (this._activeId) {
