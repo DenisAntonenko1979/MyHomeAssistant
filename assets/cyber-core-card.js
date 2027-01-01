@@ -305,9 +305,13 @@ class CyberCoreCard extends HTMLElement {
           position: relative; width: 100%; height: 100%;
           perspective: 1200px;
           background:
-            radial-gradient(circle at 50% 50%, rgba(0,240,255,0.13) 0%, rgba(3,16,32,0.94) 55%, #01060d 100%),
-            repeating-linear-gradient(0deg, rgba(0,240,255,0.032) 0 1px, transparent 1px 44px),
-            repeating-linear-gradient(90deg, rgba(0,240,255,0.032) 0 1px, transparent 1px 44px);
+            radial-gradient(circle at 22% 28%, rgba(0,225,255,0.22) 0%, transparent 38%),
+            radial-gradient(circle at 78% 72%, rgba(0,170,255,0.20) 0%, transparent 40%),
+            radial-gradient(circle at 76% 24%, rgba(105,240,174,0.12) 0%, transparent 34%),
+            radial-gradient(circle at 24% 76%, rgba(80,140,255,0.16) 0%, transparent 36%),
+            radial-gradient(circle at 50% 50%, rgba(0,240,255,0.16) 0%, rgba(3,16,32,0.92) 58%, #01060d 100%),
+            repeating-linear-gradient(0deg, rgba(0,240,255,0.04) 0 1px, transparent 1px 44px),
+            repeating-linear-gradient(90deg, rgba(0,240,255,0.04) 0 1px, transparent 1px 44px);
           background-color: #020812;
           overflow: hidden;
         }
@@ -322,16 +326,20 @@ class CyberCoreCard extends HTMLElement {
         }
         .top-bar .hint { color: rgba(128,235,255,0.68); font-size: 10.5px; letter-spacing: 0.8px; }
 
-        /* Ambient Corner HUD Widgets (fade softly when a card is expanded) */
+        /* Ambient Corner HUD Widgets — Liquid Glass */
         .corner-hud {
           position: absolute; z-index: 2; pointer-events: none;
-          background: linear-gradient(145deg, rgba(12,42,68,0.34), rgba(3,14,28,0.52));
-          backdrop-filter: blur(14px) saturate(150%);
-          -webkit-backdrop-filter: blur(14px) saturate(150%);
-          border: 1px solid rgba(0,240,255,0.22);
-          box-shadow: inset 0 1px 0 rgba(180,250,255,0.28), 0 8px 24px rgba(0,0,0,0.35);
+          background: linear-gradient(135deg, rgba(170,245,255,0.13) 0%, rgba(12,48,80,0.28) 50%, rgba(0,210,255,0.08) 100%);
+          backdrop-filter: blur(24px) saturate(200%) brightness(1.08);
+          -webkit-backdrop-filter: blur(24px) saturate(200%) brightness(1.08);
+          border: 1px solid rgba(160,248,255,0.34);
+          box-shadow:
+            inset 0 1.5px 1px rgba(235,254,255,0.58),
+            inset 1px 0 1px rgba(200,250,255,0.25),
+            inset 0 -1px 2px rgba(0,220,255,0.22),
+            0 10px 28px rgba(0,0,0,0.38);
           clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
-          padding: 10px 12px; color: #bfefff;
+          padding: 10px 12px; color: #dffaff;
           transition: opacity 0.45s ease, transform 0.45s ease;
         }
         .stage.expanded .corner-hud { opacity: 0.16; transform: scale(0.96); }
@@ -387,25 +395,26 @@ class CyberCoreCard extends HTMLElement {
 
         /* Liquid Glass Orbital Nodes */
         .node {
-          position: absolute; left: 50%; top: 50%; width: 152px;
+          position: absolute; left: 50%; top: 50%; width: 154px;
           padding: 8px 10px; cursor: pointer;
-          background: linear-gradient(145deg, rgba(22, 74, 112, 0.42), rgba(4, 18, 34, 0.72));
-          backdrop-filter: blur(16px) saturate(165%);
-          -webkit-backdrop-filter: blur(16px) saturate(165%);
-          border: 1px solid rgba(120, 244, 255, 0.48);
+          background: linear-gradient(135deg, rgba(185, 250, 255, 0.20) 0%, rgba(14, 58, 94, 0.34) 48%, rgba(0, 225, 255, 0.12) 100%);
+          backdrop-filter: blur(24px) saturate(210%) brightness(1.12);
+          -webkit-backdrop-filter: blur(24px) saturate(210%) brightness(1.12);
+          border: 1px solid rgba(175, 250, 255, 0.58);
           clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
           box-shadow:
-            inset 0 1px 0 rgba(210, 252, 255, 0.52),
-            inset 0 -1px 0 rgba(0, 240, 255, 0.25),
-            0 8px 22px rgba(0, 0, 0, 0.48),
-            0 0 14px rgba(0, 240, 255, 0.22);
+            inset 0 1.5px 1px rgba(240, 255, 255, 0.78),
+            inset 1.5px 0 1px rgba(200, 250, 255, 0.36),
+            inset 0 -1.5px 2px rgba(0, 230, 255, 0.34),
+            0 10px 26px rgba(0, 0, 0, 0.45),
+            0 0 18px rgba(0, 240, 255, 0.24);
           transition: border-color 0.25s, box-shadow 0.25s, background 0.25s, opacity 0.35s;
           will-change: transform;
         }
-        .node:hover { border-color: #00f0ff; box-shadow: inset 0 1px 0 rgba(230,255,255,0.75), 0 0 24px rgba(0,240,255,0.58); }
-        .node.active { border-color: #69f0ae; background: linear-gradient(145deg, rgba(0,110,128,0.55), rgba(4,32,48,0.82)); box-shadow: inset 0 1px 0 rgba(180,255,220,0.7), 0 0 28px rgba(0,240,255,0.75); }
-        .node.alert { border-color: #ff4757; box-shadow: inset 0 1px 0 rgba(255,180,190,0.55), 0 0 22px rgba(255,71,87,0.7); }
-        .node.warn { border-color: #ffbe2e; box-shadow: inset 0 1px 0 rgba(255,230,170,0.55), 0 0 18px rgba(255,190,46,0.5); }
+        .node:hover { border-color: #ffffff; box-shadow: inset 0 2px 1px rgba(255,255,255,0.9), 0 0 28px rgba(0,240,255,0.65); }
+        .node.active { border-color: #69f0ae; background: linear-gradient(135deg, rgba(140,255,230,0.28), rgba(6,54,76,0.48)); box-shadow: inset 0 2px 1px rgba(220,255,240,0.85), 0 0 30px rgba(0,240,255,0.8); }
+        .node.alert { border-color: #ff4757; box-shadow: inset 0 1.5px 1px rgba(255,200,210,0.72), 0 0 24px rgba(255,71,87,0.75); }
+        .node.warn { border-color: #ffbe2e; box-shadow: inset 0 1.5px 1px rgba(255,235,180,0.72), 0 0 20px rgba(255,190,46,0.55); }
         .n-hdr { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
         .n-ico { width: 16px; height: 16px; fill: #00f0ff; flex-shrink: 0; }
         .node.alert .n-ico { fill: #ff4757; }
@@ -416,22 +425,27 @@ class CyberCoreCard extends HTMLElement {
 
         /* Liquid Glass Expanded Panel with 3D Flip-In & Flip-Out */
         .detail-panel {
-          position: absolute; z-index: 9; color: #dffaff;
+          position: absolute; z-index: 9; color: #eefcff;
           width: 42%; max-width: 520px; min-width: 340px;
           padding: 16px 18px;
-          background: linear-gradient(135deg, rgba(16, 62, 98, 0.52) 0%, rgba(4, 18, 34, 0.80) 55%, rgba(8, 34, 58, 0.68) 100%);
-          backdrop-filter: blur(22px) saturate(175%);
-          -webkit-backdrop-filter: blur(22px) saturate(175%);
-          border: 1.5px solid rgba(120, 244, 255, 0.72);
+          background: linear-gradient(135deg, rgba(190, 250, 255, 0.19) 0%, rgba(10, 44, 74, 0.42) 42%, rgba(4, 22, 42, 0.58) 100%);
+          backdrop-filter: blur(30px) saturate(220%) brightness(1.12);
+          -webkit-backdrop-filter: blur(30px) saturate(220%) brightness(1.12);
+          border: 1.5px solid rgba(190, 252, 255, 0.72);
           clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
           box-shadow:
-            inset 0 1.5px 0 rgba(220, 253, 255, 0.62),
-            inset 1px 0 0 rgba(160, 245, 255, 0.25),
-            0 18px 46px rgba(0, 0, 0, 0.62),
-            0 0 36px rgba(0, 240, 255, 0.30);
+            inset 0 2px 1.5px rgba(245, 255, 255, 0.85),
+            inset 2px 0 1.5px rgba(200, 250, 255, 0.42),
+            inset 0 -2px 3px rgba(0, 225, 255, 0.35),
+            0 22px 54px rgba(0, 0, 0, 0.58),
+            0 0 42px rgba(0, 240, 255, 0.32);
           opacity: 0; pointer-events: none;
           transform-style: preserve-3d;
           overflow: hidden;
+        }
+        .detail-panel::before {
+          content: ""; position: absolute; left: 0; right: 0; top: 0; height: 42%; pointer-events: none;
+          background: linear-gradient(180deg, rgba(220,253,255,0.16) 0%, rgba(220,253,255,0) 100%);
         }
         .detail-panel::after {
           content: ""; position: absolute; inset: -40% -80%; pointer-events: none;
@@ -485,11 +499,17 @@ class CyberCoreCard extends HTMLElement {
         .anim-out-bottom { animation: flipOutB 0.34s ease-in forwards; }
 
         .shard {
-          position: absolute; width: 7px; height: 7px;
-          background: #00f0ff; box-shadow: 0 0 10px #00f0ff, 0 0 18px #69f0ae;
-          clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-          transition: transform 0.56s cubic-bezier(.3,0,.2,1), opacity 0.56s ease-out;
+          position: absolute;
+          background: linear-gradient(135deg, #ffffff 0%, #80f4ff 45%, #00e5ff 100%);
+          box-shadow: 0 0 12px #00f0ff, 0 0 22px rgba(105,240,174,0.85);
+          will-change: transform, opacity;
         }
+        @keyframes coreAbsorb {
+          0%   { filter: drop-shadow(0 0 16px rgba(0,240,255,0.48)); transform: scale(1); }
+          45%  { filter: drop-shadow(0 0 38px rgba(140,255,235,1)); transform: scale(1.12); }
+          100% { filter: drop-shadow(0 0 16px rgba(0,240,255,0.48)); transform: scale(1); }
+        }
+        .core-svg.absorb { animation: coreAbsorb 0.45s ease-out; }
 
         .close-x {
           position: absolute; top: 10px; right: 12px; width: 26px; height: 26px; cursor: pointer;
@@ -529,7 +549,7 @@ class CyberCoreCard extends HTMLElement {
       <div class="stage" id="stage">
         <div class="hud-frame"></div>
         <div class="top-bar">
-          <span>◈ MYHOME INFRASTRUCTURE CORE // TELEMETRY HUD v3</span>
+          <span>◈ MYHOME INFRASTRUCTURE CORE // TELEMETRY HUD v4</span>
           <span class="hint">КРУТИ ЯДРО ПАЛЬЦЕМ · НАЖМИ НА УЗЕЛ ДЛЯ ДИАГНОСТИКИ</span>
         </div>
 
@@ -683,6 +703,7 @@ class CyberCoreCard extends HTMLElement {
     const stage = this.shadowRoot.getElementById("stage");
     const panel = this.shadowRoot.getElementById("detailPanel");
     const core = this.shadowRoot.getElementById("coreBtn");
+    const coreSvg = this.shadowRoot.getElementById("coreSvg");
     if (!fx || !stage || !panel || !core) return;
 
     const sr = stage.getBoundingClientRect();
@@ -692,25 +713,58 @@ class CyberCoreCard extends HTMLElement {
 
     const coreX = cr.left - sr.left + cr.width / 2;
     const coreY = cr.top - sr.top + cr.height / 2;
+    const pCx = pr.left - sr.left + pr.width / 2;
+    const pCy = pr.top - sr.top + pr.height / 2;
 
-    const count = 26;
+    const shapes = [
+      "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)",
+      "polygon(15% 0, 100% 25%, 75% 100%, 0 70%)",
+      "polygon(50% 0, 100% 100%, 0 85%)",
+    ];
+
+    const count = 54;
     for (let i = 0; i < count; i++) {
       const sh = document.createElement("div");
       sh.className = "shard";
+      const sz = 7 + Math.random() * 12;
+      sh.style.width = `${sz.toFixed(0)}px`;
+      sh.style.height = `${sz.toFixed(0)}px`;
+      sh.style.clipPath = shapes[i % shapes.length];
+
       const sx = pr.left - sr.left + Math.random() * pr.width;
       const sy = pr.top - sr.top + Math.random() * pr.height;
-      sh.style.left = `${sx}px`;
-      sh.style.top = `${sy}px`;
-      sh.style.opacity = "0.95";
+      sh.style.left = `${sx.toFixed(1)}px`;
+      sh.style.top = `${sy.toFixed(1)}px`;
       fx.appendChild(sh);
 
-      const dx = coreX - sx + (Math.random() - 0.5) * 40;
-      const dy = coreY - sy + (Math.random() - 0.5) * 40;
-      requestAnimationFrame(() => {
-        sh.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotate(${Math.round(Math.random() * 540)}deg) scale(0.15)`;
-        sh.style.opacity = "0";
-      });
-      setTimeout(() => sh.remove(), 600);
+      // Phase 1: explode outward from panel center; Phase 2: get sucked into core
+      const outAng = Math.atan2(sy - pCy, sx - pCx) + (Math.random() - 0.5) * 0.8;
+      const outDist = 28 + Math.random() * 62;
+      const bx = Math.cos(outAng) * outDist;
+      const by = Math.sin(outAng) * outDist;
+      const dx = coreX - sx + (Math.random() - 0.5) * 26;
+      const dy = coreY - sy + (Math.random() - 0.5) * 26;
+      const rot1 = Math.round((Math.random() - 0.5) * 260);
+      const rot2 = rot1 + Math.round((Math.random() - 0.5) * 520);
+      const dur = 580 + Math.round(Math.random() * 240);
+
+      const anim = sh.animate(
+        [
+          { transform: "translate3d(0,0,0) rotate(0deg) scale(1)", opacity: 1 },
+          { transform: `translate3d(${bx.toFixed(1)}px,${by.toFixed(1)}px,0) rotate(${rot1}deg) scale(1.25)`, opacity: 0.95, offset: 0.30 },
+          { transform: `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) rotate(${rot2}deg) scale(0.1)`, opacity: 0 },
+        ],
+        { duration: dur, easing: "cubic-bezier(.25,.1,.25,1)", fill: "forwards" }
+      );
+      anim.onfinish = () => sh.remove();
+    }
+
+    if (coreSvg) {
+      setTimeout(() => {
+        coreSvg.classList.remove("absorb");
+        void coreSvg.offsetWidth;
+        coreSvg.classList.add("absorb");
+      }, 360);
     }
   }
 
