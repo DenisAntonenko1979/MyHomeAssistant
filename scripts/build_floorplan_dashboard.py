@@ -699,7 +699,10 @@ christmas_tree_element = {
 
 
 # 14. Всплывающее расширенное окно камер поверх 3D-плана ("Гость у калитки")
-def _zoomed_cam_tile(entity: str, title: str, scale: float, origin: str):
+# Используем прямой субсекундный MSE-поток из go2rtc (http://192.168.0.231:1984) —
+# старт за ~0.2-0.4 сек, без HLS-задержки 10с и без кешированных «вчерашних» постеров HA!
+def _zoomed_cam_tile(go2rtc_src: str, title: str, scale: float, origin: str):
+    url = f"http://192.168.0.231:1984/stream.html?src={go2rtc_src}&mode=mse"
     return {
         "type": "custom:button-card",
         "show_icon": False,
@@ -707,38 +710,24 @@ def _zoomed_cam_tile(entity: str, title: str, scale: float, origin: str):
         "show_state": False,
         "show_label": True,
         "tap_action": {"action": "none"},
-        "label": f"<div style='display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:700;color:#80e5ff;padding:0 2px;'><span>🎥 {title}</span><span style='color:#69f0ae;font-size:9.5px;'>🔍 {scale:.1f}x</span></div>",
-        "custom_fields": {
-            "feed": {
-                "card": {
-                    "type": "picture-entity",
-                    "entity": entity,
-                    "camera_view": "live",
-                    "show_name": False,
-                    "show_state": False,
-                    "aspect_ratio": "16:9",
-                    "tap_action": {"action": "more-info"},
-                    "card_mod": {
-                        "style": (
-                            "ha-card { border-radius: 10px !important; overflow: hidden !important; border: 1px solid rgba(0,229,255,0.32) !important; background: #000 !important; }"
-                            f"hui-image, ha-camera-stream {{ display: block !important; transform: scale({scale}) !important; transform-origin: {origin} !important; }}"
-                        )
-                    },
-                }
-            }
-        },
+        "label": (
+            f"<div style='display:flex;flex-direction:column;gap:3px;width:100%;'>"
+            f"<div style='display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:700;color:#80e5ff;padding:0 2px;'>"
+            f"<span>🎥 {title}</span><span style='color:#69f0ae;font-size:9.5px;'>🔍 {scale:.1f}x</span></div>"
+            f"<div style='position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;border:1px solid rgba(0,229,255,0.32);background:#000;'>"
+            f"<iframe src='{url}' allow='autoplay' style='width:100%;height:100%;border:0;display:block;pointer-events:none;transform:scale({scale});transform-origin:{origin};'></iframe>"
+            f"</div></div>"
+        ),
         "styles": {
             "card": [
-                {"background": "rgba(6,14,26,0.75)!important"},
+                {"background": "rgba(6,14,26,0.78)!important"},
                 {"border": "1px solid rgba(0,229,255,0.22)!important"},
                 {"border-radius": "12px!important"},
                 {"padding": "4px 5px 5px"},
                 {"width": "100%"},
                 {"cursor": "default"},
             ],
-            "grid": [{"grid-template-areas": '"l" "feed"'}, {"grid-template-columns": "1fr"}, {"grid-template-rows": "auto auto"}, {"row-gap": "3px"}],
             "label": [{"width": "100%"}],
-            "custom_fields": {"feed": [{"width": "100%"}]},
         },
     }
 
@@ -845,29 +834,16 @@ gate_visitor_popup_overlay = {
                         },
                     }
                 },
-                "main_cam": {
-                    "card": {
-                        "type": "picture-entity",
-                        "entity": "camera.ulitsa_camera_doorphone",
-                        "camera_view": "live",
-                        "show_name": False,
-                        "show_state": False,
-                        "aspect_ratio": "16:9",
-                        "tap_action": {"action": "more-info"},
-                        "card_mod": {
-                            "style": "ha-card { border-radius: 12px !important; overflow: hidden !important; border: 1.5px solid rgba(0,229,255,0.45) !important; background: #000 !important; }"
-                        },
-                    }
-                },
+                "main_cam": "<div style='position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;border:1.5px solid rgba(0,229,255,0.48);background:#000;'><iframe src='http://192.168.0.231:1984/stream.html?src=gate_main&mode=mse' allow='autoplay' style='width:100%;height:100%;border:0;display:block;'></iframe></div>",
                 "side_cams": {
                     "card": {
                         "type": "grid",
                         "columns": 1,
                         "square": False,
                         "cards": [
-                            _zoomed_cam_tile("camera.gates1_substream", "Ворота 1 (улица)", 2.0, "28% 58%"),
-                            _zoomed_cam_tile("camera.hikvision_ds_2cd1043g0_i_substream_2", "Ворота 2 (сбоку)", 2.1, "82% 48%"),
-                            _zoomed_cam_tile("camera.hikvision_ds_2cd1043g0_i_mainstream", "Вход (из двора)", 2.1, "44% 25%"),
+                            _zoomed_cam_tile("road_sub", "Ворота 1 (улица)", 2.0, "28% 58%"),
+                            _zoomed_cam_tile("yard_sub", "Ворота 2 (сбоку)", 2.1, "82% 48%"),
+                            _zoomed_cam_tile("entry_sub", "Вход (из двора)", 2.1, "44% 25%"),
                         ],
                     }
                 },
