@@ -702,7 +702,7 @@ christmas_tree_element = {
 # Используем прямой субсекундный MSE-поток из go2rtc (http://192.168.0.231:1984) —
 # старт за ~0.2-0.4 сек, без HLS-задержки 10с и без кешированных «вчерашних» постеров HA!
 def _zoomed_cam_tile(go2rtc_src: str, title: str, scale: float, origin: str):
-    url = f"http://192.168.0.231:1984/stream.html?src={go2rtc_src}&mode=mse"
+    url = f"http://192.168.0.231:1984/stream.html?src={go2rtc_src}&mode=mse&media=video"
     return {
         "type": "custom:button-card",
         "show_icon": False,
@@ -834,7 +834,7 @@ gate_visitor_popup_overlay = {
                         },
                     }
                 },
-                "main_cam": "<div style='position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;border:1.5px solid rgba(0,229,255,0.48);background:#000;'><iframe src='http://192.168.0.231:1984/stream.html?src=gate_main&mode=mse' allow='autoplay' style='width:100%;height:100%;border:0;display:block;'></iframe></div>",
+                "main_cam": "<div style='position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;border:1.5px solid rgba(0,229,255,0.48);background:#000;'><iframe src='http://192.168.0.231:1984/stream.html?src=gate_main&mode=mse&media=video' allow='autoplay' style='width:100%;height:100%;border:0;display:block;'></iframe></div>",
                 "side_cams": {
                     "card": {
                         "type": "grid",
